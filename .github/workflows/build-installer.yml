@@ -58,12 +58,42 @@ jobs:
         shell: cmd
         run: build-dist.bat
 
-      # 7. Install Inno Setup
+      # 7. Prepare bundled Java runtime
+      - name: Prepare Java Runtime
+        shell: powershell
+        run: |
+          $source = $env:JAVA_HOME
+          $destination = "apps/installer/dist/java"
+
+          if (!(Test-Path "$source/bin/java.exe")) {
+            throw "Java executable not found in JAVA_HOME"
+          }
+
+          New-Item -ItemType Directory -Force -Path $destination | Out-Null
+
+          Copy-Item "$source/*" -Destination $destination -Recurse -Force
+
+          # Development headers are not required at runtime
+          Remove-Item "$destination/include" -Recurse -Force -ErrorAction SilentlyContinue
+
+          Write-Host "Java runtime copied successfully."
+
+      # 8. Verify Java runtime
+      - name: Verify Java Runtime
+        shell: powershell
+        run: |
+          & "apps/installer/dist/java/bin/java.exe" -version
+
+          if ($LASTEXITCODE -ne 0) {
+            throw "Java runtime verification failed"
+          }
+
+      # 9. Install Inno Setup
       - name: Install Inno Setup
         shell: powershell
         run: choco install innosetup -y --no-progress
 
-      # 8. Compile installer
+      # 10. Compile installer
       - name: Compile SuperBatch Installer
         shell: powershell
         working-directory: apps/installer
@@ -80,7 +110,7 @@ jobs:
             throw "Installer compilation failed"
           }
 
-      # 9. Upload generated installer
+      # 11. Upload generated installer
       - name: Upload SuperBatch Installer
         uses: actions/upload-artifact@v4
         with:
