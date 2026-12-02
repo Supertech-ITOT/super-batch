@@ -56,10 +56,34 @@ jobs:
       - name: Build SuperBatch Distribution
         working-directory: apps/installer
         shell: cmd
-        run:
-          build-dist.bat
+        run: build-dist.bat
 
-          # Prepare bundled Node.js runtime
+      # 7. Prepare NSSM
+      - name: Prepare NSSM
+        shell: powershell
+        run: |
+          $destination = "apps/installer/dist/nssm"
+
+          New-Item -ItemType Directory -Force -Path $destination | Out-Null
+
+          $url = "https://nssm.cc/release/nssm-2.24.zip"
+          $zip = "$env:TEMP\nssm.zip"
+          $extract = "$env:TEMP\nssm-extract"
+
+          Invoke-WebRequest -Uri $url -OutFile $zip
+          Expand-Archive -Path $zip -DestinationPath $extract -Force
+
+          $nssm = "$extract\nssm-2.24\win64\nssm.exe"
+
+          if (!(Test-Path $nssm)) {
+            throw "NSSM executable not found in downloaded archive"
+          }
+
+          Copy-Item $nssm -Destination "$destination\nssm.exe" -Force
+
+          Write-Host "NSSM prepared successfully."
+
+      # 8. Prepare Node.js runtime
       - name: Prepare Node.js Runtime
         shell: powershell
         run: |
@@ -71,13 +95,11 @@ jobs:
           }
 
           New-Item -ItemType Directory -Force -Path $destination | Out-Null
-
           Copy-Item $source -Destination "$destination\node.exe" -Force
 
-          Write-Host "Node.js runtime copied successfully."
           & "$destination\node.exe" --version
 
-      # 7. Prepare bundled Java runtime
+      # 9. Prepare Java runtime
       - name: Prepare Java Runtime
         shell: powershell
         run: |
@@ -92,27 +114,39 @@ jobs:
 
           Copy-Item "$source/*" -Destination $destination -Recurse -Force
 
-          # Development headers are not required at runtime
           Remove-Item "$destination/include" -Recurse -Force -ErrorAction SilentlyContinue
 
-          Write-Host "Java runtime copied successfully."
+          Write-Host "Java runtime prepared successfully."
 
-      # 8. Verify Java runtime
-      - name: Verify Java Runtime
+      # 10. Verify runtime files
+      - name: Verify Installer Distribution
         shell: powershell
         run: |
-          & "apps/installer/dist/java/bin/java.exe" -version
+          $required = @(
+            "apps/installer/dist/backend/superbatch-backend.jar",
+            "apps/installer/dist/backend/application.properties",
+            "apps/installer/dist/java/bin/java.exe",
+            "apps/installer/dist/node/node.exe",
+            "apps/installer/dist/nssm/nssm.exe"
+          )
 
-          if ($LASTEXITCODE -ne 0) {
-            throw "Java runtime verification failed"
+          foreach ($file in $required) {
+            if (!(Test-Path $file)) {
+              throw "Required installer file missing: $file"
+            }
+
+            Write-Host "Verified: $file"
           }
 
-      # 9. Install Inno Setup
+          & "apps/installer/dist/java/bin/java.exe" -version
+          & "apps/installer/dist/node/node.exe" --version
+
+      # 11. Install Inno Setup
       - name: Install Inno Setup
         shell: powershell
         run: choco install innosetup -y --no-progress
 
-      # 10. Compile installer
+      # 12. Compile installer
       - name: Compile SuperBatch Installer
         shell: powershell
         working-directory: apps/installer
@@ -129,7 +163,7 @@ jobs:
             throw "Installer compilation failed"
           }
 
-      # 11. Upload generated installer
+      # 13. Upload generated installer
       - name: Upload SuperBatch Installer
         uses: actions/upload-artifact@v4
         with:
