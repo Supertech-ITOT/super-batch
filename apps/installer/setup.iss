@@ -8,7 +8,6 @@
 #include "code\client-installation.iss"
 #include "code\server-installation.iss"
 #include "code\database-installation.iss"
-#include "code\postgresql-installation.iss"
 #include "code\application-configuration.iss"
 #include "code\nssm-installation.iss"
 
@@ -86,7 +85,7 @@ begin
   { Database }
   if CurPageID = DatabasePage.ID then
   begin
-    if IsExistingDatabase and not DBTested then
+   if not DBTested then
     begin
       MsgBox(
         'Please test the PostgreSQL connection successfully before continuing.',
@@ -109,10 +108,6 @@ begin
     { Fresh installation only }
     if not IsUpdate then
     begin
-      if not IsExistingDatabase then
-        if not InstallPostgreSQL then
-          Abort;
-
       if not CreateSuperBatchDatabase then
         Abort;
     end;
@@ -147,9 +142,6 @@ begin
 end;
 
 [Files]
-
-Source: "dist\postgres\postgresql-16.15-2-windows-x64.exe"; \
-    Flags: dontcopy
   
 Source: "dist\backend\superbatch-backend.jar"; \
     DestDir: "{app}\backend"; \
