@@ -56,7 +56,26 @@ jobs:
       - name: Build SuperBatch Distribution
         working-directory: apps/installer
         shell: cmd
-        run: build-dist.bat
+        run:
+          build-dist.bat
+
+          # Prepare bundled Node.js runtime
+      - name: Prepare Node.js Runtime
+        shell: powershell
+        run: |
+          $source = (Get-Command node).Source
+          $destination = "apps/installer/dist/node"
+
+          if (!(Test-Path $source)) {
+            throw "Node.js executable not found"
+          }
+
+          New-Item -ItemType Directory -Force -Path $destination | Out-Null
+
+          Copy-Item $source -Destination "$destination\node.exe" -Force
+
+          Write-Host "Node.js runtime copied successfully."
+          & "$destination\node.exe" --version
 
       # 7. Prepare bundled Java runtime
       - name: Prepare Java Runtime
