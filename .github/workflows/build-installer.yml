@@ -1,0 +1,173 @@
+name: SuperBatch CI - Installer Build
+
+on:
+  push:
+    branches:
+      - main
+
+  pull_request:
+    branches:
+      - main
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-installer:
+    name: Build SuperBatch Installer
+    runs-on: windows-latest
+
+    steps:
+      # 1. Get source code
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      # 2. Setup Java
+      - name: Setup Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+
+      # 3. Setup Node.js
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: |
+            apps/frontend/package-lock.json
+            apps/desktop/package-lock.json
+
+      # 4. Install frontend dependencies
+      - name: Install Frontend Dependencies
+        working-directory: apps/frontend
+        run: npm ci
+
+      # 5. Install desktop dependencies
+      - name: Install Desktop Dependencies
+        working-directory: apps/desktop
+        run: npm ci
+
+      # 6. Build complete distribution
+      - name: Build SuperBatch Distribution
+        working-directory: apps/installer
+        shell: cmd
+        run: build-dist.bat
+
+      # 7. Prepare NSSM
+      - name: Prepare NSSM
+        shell: powershell
+        run: |
+          $destination = "apps/installer/dist/nssm"
+
+          New-Item -ItemType Directory -Force -Path $destination | Out-Null
+
+          $url = "https://nssm.cc/release/nssm-2.24.zip"
+          $zip = "$env:TEMP\nssm.zip"
+          $extract = "$env:TEMP\nssm-extract"
+
+          Invoke-WebRequest -Uri $url -OutFile $zip
+          Expand-Archive -Path $zip -DestinationPath $extract -Force
+
+          $nssm = "$extract\nssm-2.24\win64\nssm.exe"
+
+          if (!(Test-Path $nssm)) {
+            throw "NSSM executable not found in downloaded archive"
+          }
+
+          Copy-Item $nssm -Destination "$destination\nssm.exe" -Force
+
+          Write-Host "NSSM prepared successfully."
+
+      # 8. Prepare Node.js runtime
+      - name: Prepare Node.js Runtime
+        shell: powershell
+        run: |
+          $source = (Get-Command node).Source
+          $destination = "apps/installer/dist/node"
+
+          if (!(Test-Path $source)) {
+            throw "Node.js executable not found"
+          }
+
+          New-Item -ItemType Directory -Force -Path $destination | Out-Null
+          Copy-Item $source -Destination "$destination\node.exe" -Force
+
+          & "$destination\node.exe" --version
+
+      # 9. Prepare Java runtime
+      - name: Prepare Java Runtime
+        shell: powershell
+        run: |
+          $source = $env:JAVA_HOME
+          $destination = "apps/installer/dist/java"
+
+          if (!(Test-Path "$source/bin/java.exe")) {
+            throw "Java executable not found in JAVA_HOME"
+          }
+
+          New-Item -ItemType Directory -Force -Path $destination | Out-Null
+
+          Copy-Item "$source/*" -Destination $destination -Recurse -Force
+
+          Remove-Item "$destination/include" -Recurse -Force -ErrorAction SilentlyContinue
+
+          Write-Host "Java runtime prepared successfully."
+
+      # 10. Verify runtime files
+      - name: Verify Installer Distribution
+        shell: powershell
+        run: |
+          $required = @(
+            "apps/installer/dist/backend/superbatch-backend.jar",
+            "apps/installer/dist/backend/application.properties",
+            "apps/installer/dist/java/bin/java.exe",
+            "apps/installer/dist/node/node.exe",
+            "apps/installer/dist/nssm/nssm.exe"
+          )
+
+          foreach ($file in $required) {
+            if (!(Test-Path $file)) {
+              throw "Required installer file missing: $file"
+            }
+
+            Write-Host "Verified: $file"
+          }
+
+          & "apps/installer/dist/java/bin/java.exe" -version
+          & "apps/installer/dist/node/node.exe" --version
+
+      # 11. Install Inno Setup
+      - name: Install Inno Setup
+        shell: powershell
+        run: choco install innosetup -y --no-progress
+
+      # 12. Compile installer
+      - name: Compile SuperBatch Installer
+        shell: powershell
+        working-directory: apps/installer
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+
+          if (!(Test-Path $iscc)) {
+            throw "Inno Setup compiler not found"
+          }
+
+          & $iscc "setup.iss"
+
+          if ($LASTEXITCODE -ne 0) {
+            throw "Installer compilation failed"
+          }
+
+      # 13. Upload generated installer
+      - name: Upload SuperBatch Installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: SuperBatch-Installer
+          path: apps/installer/out/*.exe
+          if-no-files-found: error
+          retention-days: 14
