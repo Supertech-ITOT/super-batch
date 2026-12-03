@@ -26,4 +26,6 @@ public interface EquipmentService {
 
     void delete(Long id, Long currentUserId);
 
+    void deleteBulk(List<Long> ids, Long currentUserId);
+
 }

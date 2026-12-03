@@ -1,5 +1,6 @@
 package com.supertech.superbatch.plant.equipment.repository;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
@@ -65,4 +66,6 @@ public interface EquipmentRepository extends JpaRepository<Equipment, Long> {
                     AND u.deleted = false
             """)
     boolean existsActiveOtherUnit(@Param("equipmentId") Long equipmentId, @Param("unitId") Long unitId);
+
+    List<Equipment> findByIdInAndDeletedFalse(Collection<Long> ids);
 }
