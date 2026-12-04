@@ -1,0 +1,26 @@
+export enum TagDataType {
+  BOOLEAN = "BOOLEAN",
+  INTEGER = "INTEGER",
+  LONG = "LONG",
+  FLOAT = "FLOAT",
+  DOUBLE = "DOUBLE",
+  STRING = "STRING",
+}
+
+export interface TagResponse {
+  id: number;
+  name: string;
+  tagName: string;
+  description: string;
+  dataType: TagDataType;
+  controlModuleId: number;
+  controlModuleName: string;
+}
+
+export interface TagRequest {
+  name: string;
+  tagName: string;
+  description: string;
+  dataType: TagDataType;
+  controlModuleId: number;
+}

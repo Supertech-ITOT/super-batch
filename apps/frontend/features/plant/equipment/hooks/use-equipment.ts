@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   assignEquipment,
   createEquipment,
+  deleteBulkEquipment,
   deleteEquipment,
   getByUnitId,
   getEquipmentById,
@@ -10,10 +11,7 @@ import {
   updateEquipment,
 } from "../services/equipment.service";
 import { queryKeys } from "../../../common/hooks/query-keys";
-import {
-  invalidateQueries,
-  queryDeps,
-} from "@/features/common/hooks/query-deps";
+import { invalidateQueries, queryDeps } from "@/features/common/hooks/query-deps";
 
 export const useGetEquipment = () => {
   return useQuery({
@@ -62,6 +60,16 @@ export const useDeleteEquipment = () => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: deleteEquipment,
+    onSuccess: async () => {
+      await invalidateQueries(queryClient, queryDeps.equipments);
+    },
+  });
+};
+
+export const useDeleteBulkEquipment = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: deleteBulkEquipment,
     onSuccess: async () => {
       await invalidateQueries(queryClient, queryDeps.equipments);
     },

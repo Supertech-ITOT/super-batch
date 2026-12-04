@@ -183,7 +183,6 @@ export const queryKeys = {
     byBatchId: (batchId: number) => ["material-correction", batchId] as const,
   },
 
-
   reports: {
     all: ["reports"] as const,
     batches: {
@@ -204,6 +203,20 @@ export const queryKeys = {
     productionReport: (request: ReportFilterRequest) => ["reports-export", "production-report", request] as const,
     batchReport: (id: number) => ["reports-export", "batch-report", id] as const,
     metadata: ["reports-export", "metadata"] as const,
+  },
+
+  controlModules: {
+    all: ["control-modules"] as const,
+    list: () => [...queryKeys.controlModules.all, "list"] as const,
+    detail: (id: number) => [...queryKeys.controlModules.all, "detail", id] as const,
+    byEquipment: (equipmentId: number) => [...queryKeys.controlModules.all, "equipment", equipmentId] as const,
+  },
+
+  tags: {
+    all: ["tags"] as const,
+    list: () => [...queryKeys.tags.all, "list"] as const,
+    detail: (id: number) => [...queryKeys.tags.all, "detail", id] as const,
+    byControlModule: (controlModuleId: number) => [...queryKeys.tags.all, "control-module", controlModuleId] as const,
   },
 
   reportsConfiguration: {
