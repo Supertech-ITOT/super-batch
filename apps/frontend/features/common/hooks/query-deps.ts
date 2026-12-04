@@ -54,6 +54,10 @@ export const queryDeps = {
   batches: [queryKeys.batches.all],
 
   reportsConfiguration: [queryKeys.reportsConfiguration.logo(), queryKeys.reportsExport.metadata],
+
+  controlModules: [queryKeys.controlModules.all],
+
+  tags: [queryKeys.tags.all],
 } as const;
 
 import { QueryClient, QueryKey } from "@tanstack/react-query";
