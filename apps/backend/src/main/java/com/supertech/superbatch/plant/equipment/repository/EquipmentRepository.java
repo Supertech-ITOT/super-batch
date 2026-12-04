@@ -68,4 +68,13 @@ public interface EquipmentRepository extends JpaRepository<Equipment, Long> {
     boolean existsActiveOtherUnit(@Param("equipmentId") Long equipmentId, @Param("unitId") Long unitId);
 
     List<Equipment> findByIdInAndDeletedFalse(Collection<Long> ids);
+
+    @EntityGraph(attributePaths = { "controlModules", "controlModules.tags" })
+    @Query("""
+                SELECT DISTINCT e
+                FROM Equipment e
+                WHERE e.deleted = false
+                ORDER BY e.name ASC
+            """)
+    List<Equipment> findAllHierarchy();
 }

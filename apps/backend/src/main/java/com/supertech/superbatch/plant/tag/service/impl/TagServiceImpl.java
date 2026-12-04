@@ -44,7 +44,7 @@ public class TagServiceImpl implements TagService {
     @RequiresPermission(ModuleType.PLANT_MODEL)
     public void create(TagRequest request) {
         ControlModule controlModule = getControlModule(request.controlModuleId());
-        tagValidator.validateDuplicateTagName(request.tagName(), null);
+        tagValidator.validateDuplicateTagName(controlModule.getId(), request.tagName(), null);
         Tag tag = tagMapper.toEntity(request, controlModule);
         tagRepository.save(tag);
         audit(BatchAuditAction.CREATED, null, tagMapper.copy(tag));
@@ -57,7 +57,7 @@ public class TagServiceImpl implements TagService {
         List<Tag> tags = requests.stream()
                 .map(request -> {
                     ControlModule controlModule = getControlModule(request.controlModuleId());
-                    tagValidator.validateDuplicateTagName(request.tagName(), null);
+                    tagValidator.validateDuplicateTagName(controlModule.getId(), request.tagName(), null);
                     return tagMapper.toEntity(request, controlModule);
                 })
                 .toList();
@@ -92,7 +92,7 @@ public class TagServiceImpl implements TagService {
     public void update(Long id, TagRequest request) {
         Tag tag = getTag(id);
         ControlModule controlModule = getControlModule(request.controlModuleId());
-        tagValidator.validateDuplicateTagName(request.tagName(), id);
+        tagValidator.validateDuplicateTagName(controlModule.getId(), request.tagName(), id);
         TagAudit oldData = tagMapper.copy(tag);
         tagMapper.updateEntity(tag, request, controlModule);
         tagRepository.save(tag);

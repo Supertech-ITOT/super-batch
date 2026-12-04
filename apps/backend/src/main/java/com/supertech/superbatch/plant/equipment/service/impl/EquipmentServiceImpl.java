@@ -126,7 +126,9 @@ public class EquipmentServiceImpl implements EquipmentService {
 
         List<ControlModule> controlModules = controlModuleRepository.findByEquipmentIdAndDeletedFalse(id);
         List<Long> controlModuleIds = controlModules.stream().map(ControlModule::getId).toList();
-        List<Tag> tags = tagRepository.findByControlModuleIdInAndDeletedFalse(controlModuleIds);
+        List<Tag> tags = controlModuleIds.isEmpty()
+                ? List.of()
+                : tagRepository.findByControlModuleIdInAndDeletedFalse(controlModuleIds);
         softDelete(equipment, deletedBy, deletedAt);
         softDeleteControlModules(controlModules, deletedBy, deletedAt);
         softDeleteTags(tags, deletedBy, deletedAt);

@@ -23,6 +23,8 @@ import com.supertech.superbatch.manager.user.entity.User;
 import com.supertech.superbatch.manager.user.repository.UserRepository;
 import com.supertech.superbatch.plant.area.entity.Area;
 import com.supertech.superbatch.plant.area.repository.AreaRepository;
+import com.supertech.superbatch.plant.controlmodule.entity.ControlModule;
+import com.supertech.superbatch.plant.controlmodule.repository.ControlModuleRepository;
 import com.supertech.superbatch.plant.equipment.dto.CreateEquipmentRequest;
 import com.supertech.superbatch.plant.equipment.dto.EquipmentAudit;
 import com.supertech.superbatch.plant.equipment.dto.UpdateEquipmentRequest;
@@ -30,6 +32,8 @@ import com.supertech.superbatch.plant.equipment.entity.Equipment;
 import com.supertech.superbatch.plant.equipment.enums.EquipmentType;
 import com.supertech.superbatch.plant.equipment.mapper.EquipmentMapper;
 import com.supertech.superbatch.plant.equipment.repository.EquipmentRepository;
+import com.supertech.superbatch.plant.tag.entity.Tag;
+import com.supertech.superbatch.plant.tag.repository.TagRepository;
 import com.supertech.superbatch.plant.unit.dto.CreateUnitRequest;
 import com.supertech.superbatch.plant.unit.dto.UnitAudit;
 import com.supertech.superbatch.plant.unit.dto.UnitResponse;
@@ -56,6 +60,8 @@ public class UnitServiceImpl implements UnitService {
         private final UserRepository userRepository;
         private final RecipeRepository recipeRepository;
         private final LicenseRepository licenseRepository;
+        private final ControlModuleRepository controlModuleRepository;
+        private final TagRepository tagRepository;
 
         @Override
         @Transactional
@@ -202,6 +208,14 @@ public class UnitServiceImpl implements UnitService {
                                 .findByCreatorUnitIdAndEquipmentTypeAndDeletedFalse(id, EquipmentType.MAIN_EQUIPMENT)
                                 .orElseThrow(() -> new ResourceNotFoundException("Main equipment not found."));
 
+                List<ControlModule> controlModules = controlModuleRepository
+                                .findByEquipmentIdAndDeletedFalse(mainEquipment.getId());
+
+                List<Long> controlModuleIds = controlModules.stream().map(ControlModule::getId).toList();
+                List<Tag> tags = controlModuleIds.isEmpty()
+                                ? List.of()
+                                : tagRepository.findByControlModuleIdInAndDeletedFalse(controlModuleIds);
+
                 // Main equipment is still shared with other units
                 if (equipmentRepository.existsActiveOtherUnit(mainEquipment.getId(), id)) {
                         throw new BadRequestException(
@@ -213,15 +227,29 @@ public class UnitServiceImpl implements UnitService {
 
                 User deletedBy = userRepository.findByIdAndDeletedFalse(currentUserId)
                                 .orElseThrow(() -> new ResourceNotFoundException("Current user not found."));
+                LocalDateTime deletedAt = LocalDateTime.now();
+
                 unit.setDeleted(true);
-                unit.setDeletedAt(LocalDateTime.now());
+                unit.setDeletedAt(deletedAt);
                 unit.setDeletedBy(deletedBy);
                 unitRepository.save(unit);
 
                 mainEquipment.setDeleted(true);
-                mainEquipment.setDeletedAt(LocalDateTime.now());
+                mainEquipment.setDeletedAt(deletedAt);
                 mainEquipment.setDeletedBy(deletedBy);
                 equipmentRepository.save(mainEquipment);
+
+                controlModules.forEach(cm -> {
+                        cm.setDeleted(true);
+                        cm.setDeletedAt(deletedAt);
+                        cm.setDeletedBy(deletedBy);
+                });
+
+                tags.forEach(tag -> {
+                        tag.setDeleted(true);
+                        tag.setDeletedAt(deletedAt);
+                        tag.setDeletedBy(deletedBy);
+                });
 
                 license.setUnitCount(license.getUnitCount() - 1);
                 licenseRepository.save(license);

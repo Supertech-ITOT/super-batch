@@ -14,9 +14,11 @@ public interface TagRepository extends JpaRepository<Tag, Long> {
 
     Optional<Tag> findByIdAndDeletedFalse(Long id);
 
-    boolean existsByTagNameIgnoreCaseAndDeletedFalse(String tagName);
+    boolean existsByControlModuleIdAndTagNameIgnoreCaseAndDeletedFalse(
+            Long controlModuleId, String tagName);
 
-    boolean existsByTagNameIgnoreCaseAndDeletedFalseAndIdNot(String tagName, Long id);
+    boolean existsByControlModuleIdAndTagNameIgnoreCaseAndDeletedFalseAndIdNot(
+            Long controlModuleId, String tagName, Long id);
 
     List<Tag> findByControlModuleIdAndDeletedFalse(Long controlModuleId);
 

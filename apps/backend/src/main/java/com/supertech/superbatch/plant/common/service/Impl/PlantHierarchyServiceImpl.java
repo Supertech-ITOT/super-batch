@@ -1,3 +1,4 @@
+
 package com.supertech.superbatch.plant.common.service.Impl;
 
 import java.util.List;
@@ -22,65 +23,70 @@ import lombok.RequiredArgsConstructor;
 @RequiresPermission(ModuleType.PLANT_MODEL)
 @RequiresLicense()
 public class PlantHierarchyServiceImpl implements PlantHierarchyService {
+
         private final PlantRepository plantRepository;
 
         @Override
         public List<PlantHierarchyResponse> getHierarchy() {
 
-                List<Plant> plants = plantRepository.findAllHierarchy();
-
-                return plants.stream().map(this::mapPlant).toList();
+                return plantRepository.findAllHierarchy()
+                                .stream()
+                                .map(this::mapPlant)
+                                .toList();
         }
 
         private PlantHierarchyResponse mapPlant(Plant plant) {
 
-                return new PlantHierarchyResponse(
-                                plant.getId(),
-                                plant.getName(),
-                                "plant",
-                                plant.getAreas() == null
+                return PlantHierarchyResponse.builder()
+                                .id(plant.getId())
+                                .name(plant.getName())
+                                .type("plant")
+                                .children(plant.getAreas() == null
                                                 ? List.of()
-                                                : plant.getAreas()
-                                                                .stream()
+                                                : plant.getAreas().stream()
                                                                 .filter(area -> !area.isDeleted())
                                                                 .map(this::mapArea)
-                                                                .toList());
+                                                                .toList())
+                                .build();
         }
 
         private PlantHierarchyResponse mapArea(Area area) {
-                return new PlantHierarchyResponse(
-                                area.getId(),
-                                area.getName(),
-                                "area",
-                                area.getUnits() == null
+
+                return PlantHierarchyResponse.builder()
+                                .id(area.getId())
+                                .name(area.getName())
+                                .type("area")
+                                .children(area.getUnits() == null
                                                 ? List.of()
-                                                : area.getUnits()
-                                                                .stream()
+                                                : area.getUnits().stream()
                                                                 .filter(unit -> !unit.isDeleted())
                                                                 .map(this::mapUnit)
-                                                                .toList());
+                                                                .toList())
+                                .build();
         }
 
         private PlantHierarchyResponse mapUnit(Unit unit) {
-                return new PlantHierarchyResponse(
-                                unit.getId(),
-                                unit.getName(),
-                                "unit",
-                                unit.getEquipments() == null
+
+                return PlantHierarchyResponse.builder()
+                                .id(unit.getId())
+                                .name(unit.getName())
+                                .type("unit")
+                                .children(unit.getEquipments() == null
                                                 ? List.of()
-                                                : unit.getEquipments()
-                                                                .stream()
+                                                : unit.getEquipments().stream()
                                                                 .filter(equipment -> !equipment.isDeleted())
                                                                 .map(this::mapEquipment)
-                                                                .toList());
+                                                                .toList())
+                                .build();
         }
 
         private PlantHierarchyResponse mapEquipment(Equipment equipment) {
-                return new PlantHierarchyResponse(
-                                equipment.getId(),
-                                equipment.getName(),
-                                "equipment",
-                                List.of());
-        }
 
+                return PlantHierarchyResponse.builder()
+                                .id(equipment.getId())
+                                .name(equipment.getName())
+                                .type("equipment")
+                                .children(List.of())
+                                .build();
+        }
 }

@@ -9,6 +9,7 @@ import org.hibernate.annotations.UpdateTimestamp;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.supertech.superbatch.manager.user.entity.User;
+import com.supertech.superbatch.plant.controlmodule.entity.ControlModule;
 import com.supertech.superbatch.plant.equipment.enums.EquipmentType;
 import com.supertech.superbatch.plant.unit.entity.Unit;
 
@@ -56,6 +57,11 @@ public class Equipment {
     @JoinTable(name = "equipment_unit", joinColumns = @JoinColumn(name = "equipment_id"), inverseJoinColumns = @JoinColumn(name = "unit_id"))
     @JsonIgnore
     private Set<Unit> units = new HashSet<>();
+
+    @Builder.Default
+    @OneToMany(mappedBy = "equipment")
+    @OrderBy("name ASC")
+    private Set<ControlModule> controlModules = new HashSet<>();
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "creator_unit_id", nullable = false)

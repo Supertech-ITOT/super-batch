@@ -13,13 +13,17 @@ public class TagValidator {
 
     private final TagRepository tagRepository;
 
-    public void validateDuplicateTagName(String tagName, Long id) {
+    public void validateDuplicateTagName(Long controlModuleId, String tagName, Long id) {
+
         boolean exists = id == null
-                ? tagRepository.existsByTagNameIgnoreCaseAndDeletedFalse(tagName)
-                : tagRepository.existsByTagNameIgnoreCaseAndDeletedFalseAndIdNot(tagName, id);
+                ? tagRepository.existsByControlModuleIdAndTagNameIgnoreCaseAndDeletedFalse(
+                        controlModuleId, tagName)
+                : tagRepository.existsByControlModuleIdAndTagNameIgnoreCaseAndDeletedFalseAndIdNot(
+                        controlModuleId, tagName, id);
 
         if (exists) {
-            throw new BadRequestException("Tag name already exists");
+            throw new BadRequestException(
+                    "Tag name already exists for this control module");
         }
     }
 }
