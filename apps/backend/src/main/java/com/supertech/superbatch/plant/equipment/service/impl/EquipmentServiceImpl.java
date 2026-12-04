@@ -18,6 +18,8 @@ import com.supertech.superbatch.manager.module.enums.ModuleType;
 import com.supertech.superbatch.manager.permission.annotation.RequiresPermission;
 import com.supertech.superbatch.manager.user.entity.User;
 import com.supertech.superbatch.manager.user.repository.UserRepository;
+import com.supertech.superbatch.plant.controlmodule.entity.ControlModule;
+import com.supertech.superbatch.plant.controlmodule.repository.ControlModuleRepository;
 import com.supertech.superbatch.plant.equipment.dto.AssignEquipmentRequest;
 import com.supertech.superbatch.plant.equipment.dto.CreateEquipmentRequest;
 import com.supertech.superbatch.plant.equipment.dto.EquipmentAudit;
@@ -32,7 +34,8 @@ import com.supertech.superbatch.plant.equipment.service.EquipmentService;
 import com.supertech.superbatch.plant.unit.entity.Unit;
 import com.supertech.superbatch.plant.unit.repository.UnitRepository;
 import com.supertech.superbatch.recipe.recipe_sop.repository.RecipeSOPRepository;
-
+import com.supertech.superbatch.plant.tag.entity.Tag;
+import com.supertech.superbatch.plant.tag.repository.TagRepository;
 import lombok.RequiredArgsConstructor;
 
 @Service
@@ -46,6 +49,8 @@ public class EquipmentServiceImpl implements EquipmentService {
     private final BatchAuditService batchAuditService;
     private final UserRepository userRepository;
     private final RecipeSOPRepository recipeSOPRepository;
+    private final ControlModuleRepository controlModuleRepository;
+    private final TagRepository tagRepository;
 
     @Override
     @Transactional
@@ -57,13 +62,10 @@ public class EquipmentServiceImpl implements EquipmentService {
         if (equipmentRepository.existsByCodeIgnoreCaseAndDeletedFalse(request.code())) {
             throw new DuplicateResourceException("Equipment code already exists");
         }
-        Unit unit = unitRepository.findByIdAndDeletedFalse(request.unitId())
-                .orElseThrow(() -> new ResourceNotFoundException("Unit not found"));
+        Unit unit = getUnit(request.unitId());
         Equipment equipment = equipmentMapper.toEntity(request, unit, EquipmentType.SUB_EQUIPMENT);
         equipmentRepository.save(equipment);
-
         audit(BatchAuditAction.CREATED, null, equipmentMapper.copy(equipment));
-
     }
 
     @Override
@@ -73,8 +75,7 @@ public class EquipmentServiceImpl implements EquipmentService {
 
     @Override
     public EquipmentResponse getById(Long id) {
-        Equipment equipment = equipmentRepository.findByIdAndDeletedFalse(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Equipment not found"));
+        Equipment equipment = getEquipment(id);
         return equipmentMapper.toResponse(equipment);
     }
 
@@ -88,21 +89,16 @@ public class EquipmentServiceImpl implements EquipmentService {
     @Transactional
     @RequiresPermission(ModuleType.PLANT_MODEL)
     public void update(Long id, UpdateEquipmentRequest request) {
-
-        Equipment equipment = equipmentRepository.findByIdAndDeletedFalse(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Equipment not found"));
-
-        if (equipment.getEquipmentType() == EquipmentType.MAIN_EQUIPMENT) {
-            throw new BadRequestException("Main equipment can only be updated through its unit.");
-        }
-
         if (equipmentRepository.existsByNameIgnoreCaseAndDeletedFalseAndIdNot(request.name(), id)) {
             throw new DuplicateResourceException("Equipment name already exists");
         }
         if (equipmentRepository.existsByCodeIgnoreCaseAndDeletedFalseAndIdNot(request.code(), id)) {
             throw new DuplicateResourceException("Equipment code already exists");
         }
-
+        Equipment equipment = getEquipment(id);
+        if (equipment.getEquipmentType() == EquipmentType.MAIN_EQUIPMENT) {
+            throw new BadRequestException("Main equipment can only be updated through its unit.");
+        }
         EquipmentAudit oldData = equipmentMapper.copy(equipment);
         equipmentMapper.updateEntity(equipment, request);
         equipmentRepository.save(equipment);
@@ -114,8 +110,9 @@ public class EquipmentServiceImpl implements EquipmentService {
     @Transactional
     @RequiresPermission(ModuleType.PLANT_MODEL)
     public void delete(Long id, Long currentUserId) {
-        Equipment equipment = equipmentRepository.findByIdAndDeletedFalse(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Equipment not found"));
+        User deletedBy = getUser(currentUserId);
+        LocalDateTime deletedAt = LocalDateTime.now();
+        Equipment equipment = getEquipment(id);
         if (equipment.getEquipmentType() == EquipmentType.MAIN_EQUIPMENT) {
             throw new BadRequestException(
                     "Main equipment cannot be deleted directly. Delete the creator unit to remove this equipment.");
@@ -126,35 +123,89 @@ public class EquipmentServiceImpl implements EquipmentService {
                     "Cannot delete equipment. It is used in one or more active recipes.");
         }
         audit(BatchAuditAction.DELETED, equipmentMapper.copy(equipment), null);
-        User deletedBy = userRepository.findByIdAndDeletedFalse(currentUserId)
-                .orElseThrow(() -> new ResourceNotFoundException("Current user not found."));
+
+        List<ControlModule> controlModules = controlModuleRepository.findByEquipmentIdAndDeletedFalse(id);
+        List<Long> controlModuleIds = controlModules.stream().map(ControlModule::getId).toList();
+        List<Tag> tags = tagRepository.findByControlModuleIdInAndDeletedFalse(controlModuleIds);
+        softDelete(equipment, deletedBy, deletedAt);
+        softDeleteControlModules(controlModules, deletedBy, deletedAt);
+        softDeleteTags(tags, deletedBy, deletedAt);
+    }
+
+    @Override
+    @Transactional
+    @RequiresPermission(ModuleType.PLANT_MODEL)
+    public void deleteBulk(List<Long> ids, Long currentUserId) {
+        User deletedBy = getUser(currentUserId);
+        LocalDateTime deletedAt = LocalDateTime.now();
+        List<Equipment> equipments = equipmentRepository.findByIdInAndDeletedFalse(ids);
+
+        if (equipments.size() != ids.stream().distinct().count()) {
+            throw new ResourceNotFoundException("One or more equipment not found.");
+        }
+
+        for (Equipment equipment : equipments) {
+
+            if (equipment.getEquipmentType() == EquipmentType.MAIN_EQUIPMENT) {
+                throw new BadRequestException(
+                        "Main equipment cannot be deleted directly. Delete the creator unit to remove this equipment.");
+            }
+
+            if (recipeSOPRepository.existsByActiveRecipeAndEquipmentId(equipment.getId())) {
+                throw new BadRequestException(
+                        "Cannot delete equipment. It is used in one or more active recipes.");
+            }
+        }
+
+        equipments.forEach(equipment -> audit(BatchAuditAction.DELETED, equipmentMapper.copy(equipment), null));
+
+        List<Long> equipmentIds = equipments.stream().map(Equipment::getId).toList();
+        List<ControlModule> controlModules = controlModuleRepository.findByEquipmentIdInAndDeletedFalse(equipmentIds);
+        List<Long> controlModuleIds = controlModules.stream().map(ControlModule::getId).toList();
+        List<Tag> tags = controlModuleIds.isEmpty()
+                ? List.of()
+                : tagRepository.findByControlModuleIdInAndDeletedFalse(controlModuleIds);
+
+        equipments.forEach(equipment -> softDelete(equipment, deletedBy, deletedAt));
+        softDeleteControlModules(controlModules, deletedBy, deletedAt);
+        softDeleteTags(tags, deletedBy, deletedAt);
+    }
+
+    private void softDelete(Equipment equipment, User deletedBy, LocalDateTime deletedAt) {
         equipment.setDeleted(true);
-        equipment.setDeletedAt(LocalDateTime.now());
+        equipment.setDeletedAt(deletedAt);
         equipment.setDeletedBy(deletedBy);
-        equipmentRepository.save(equipment);
+    }
+
+    private void softDeleteControlModules(List<ControlModule> controlModules, User deletedBy, LocalDateTime deletedAt) {
+        controlModules.forEach(controlModule -> {
+            controlModule.setDeleted(true);
+            controlModule.setDeletedAt(deletedAt);
+            controlModule.setDeletedBy(deletedBy);
+        });
+    }
+
+    private void softDeleteTags(List<Tag> tags, User deletedBy, LocalDateTime deletedAt) {
+        tags.forEach(tag -> {
+            tag.setDeleted(true);
+            tag.setDeletedAt(deletedAt);
+            tag.setDeletedBy(deletedBy);
+        });
     }
 
     @Override
     @Transactional
     @RequiresPermission(ModuleType.PLANT_MODEL)
     public void assign(AssignEquipmentRequest request) {
-
-        Equipment equipment = equipmentRepository.findByIdAndDeletedFalse(request.equipmentId())
-                .orElseThrow(() -> new ResourceNotFoundException("Equipment not found"));
-
-        Unit unit = unitRepository.findByIdAndDeletedFalse(request.unitId())
-                .orElseThrow(() -> new ResourceNotFoundException("Unit not found"));
-
+        Equipment equipment = getEquipment(request.equipmentId());
+        Unit unit = getUnit(request.unitId());
         boolean alreadyAssigned = equipment.getUnits()
                 .stream()
                 .anyMatch(u -> u.getId().equals(unit.getId()));
-
         if (alreadyAssigned) {
             throw new DuplicateResourceException("Equipment already assigned");
         }
-
         equipment.getUnits().add(unit);
-
         equipmentRepository.save(equipment);
     }
 
@@ -162,9 +213,7 @@ public class EquipmentServiceImpl implements EquipmentService {
     @Transactional
     @RequiresPermission(ModuleType.PLANT_MODEL)
     public void unassign(UnAssignEquipmentRequest request) {
-
-        Equipment equipment = equipmentRepository.findByIdAndDeletedFalse(request.equipmentId())
-                .orElseThrow(() -> new ResourceNotFoundException("Equipment not found"));
+        Equipment equipment = getEquipment(request.equipmentId());
 
         if (equipment.getCreatorUnit() != null &&
                 equipment.getCreatorUnit().getId().equals(request.unitId())
@@ -172,15 +221,26 @@ public class EquipmentServiceImpl implements EquipmentService {
             throw new BadRequestException("Main equipment cannot be unassigned from its creator unit.");
         }
 
-        boolean removed = equipment.getUnits()
-                .removeIf(unit -> unit.getId().equals(request.unitId()));
-
+        boolean removed = equipment.getUnits().removeIf(unit -> unit.getId().equals(request.unitId()));
         if (!removed) {
-            throw new ResourceNotFoundException(
-                    "Equipment is not assigned to the specified unit");
+            throw new ResourceNotFoundException("Equipment is not assigned to the specified unit");
         }
-
         equipmentRepository.save(equipment);
+    }
+
+    private Equipment getEquipment(Long id) {
+        return equipmentRepository.findByIdAndDeletedFalse(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Equipment not found"));
+    }
+
+    private Unit getUnit(Long id) {
+        return unitRepository.findByIdAndDeletedFalse(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Unit not found"));
+    }
+
+    private User getUser(Long id) {
+        return userRepository.findByIdAndDeletedFalse(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Current user not found."));
     }
 
     private void audit(BatchAuditAction action, EquipmentAudit oldData, EquipmentAudit newData) {

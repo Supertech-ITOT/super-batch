@@ -48,7 +48,7 @@ function TreeNodeContent({ node, level = 0, onSelect, onAction, selectedNodeKey 
 
   return (
     <div>
-      <div className="flex items-center rounded-md cursor-pointer select-none" style={{ paddingLeft: `${level * 20 + 8}px` }}>
+      <div className="flex items-center rounded-md cursor-pointer select-none" style={{ paddingLeft: `${level * 20}px` }}>
         {hasChildren ? (
           <Button
             variant="ghost"
@@ -56,9 +56,9 @@ function TreeNodeContent({ node, level = 0, onSelect, onAction, selectedNodeKey 
               e.stopPropagation();
               setOpen((prev) => !prev);
             }}
-            className="flex items-center justify-center w-8"
+            className="flex items-center justify-center size-6! p-0!"
           >
-            {open ? <ChevronDown className="w-4 h-4" /> : <ChevronRight className="w-4 h-4" />}
+            {open ? <ChevronDown className="size-4" /> : <ChevronRight className="size-4" />}
           </Button>
         ) : (
           <div className="w-8" />
@@ -71,13 +71,13 @@ function TreeNodeContent({ node, level = 0, onSelect, onAction, selectedNodeKey 
               onClick={() => router.push(`/PlantModel/${node.type}?id=${node.id}`)}
               onContextMenu={() => onSelect(node)}
               className={cn(
-                "flex h-8 flex-1 items-center justify-start gap-2 rounded-md text-primary px-2 transition-all",
+                "flex h-6 flex-1 items-center justify-start gap-1 rounded-md text-primary p-0! transition-all",
                 "hover:bg-muted",
                 isActive && "bg-primary/5",
               )}
             >
               <Icon className={cn("w-4! h-4!", isActive ? "text-primary" : "text-muted-foreground")} />
-              <span className={cn("text-sm w-44 text-left truncate", isActive ? "text-primary" : "text-muted-foreground")}>{node.name}</span>
+              <span className={cn("text-xs w-full text-left truncate", isActive ? "text-primary" : "text-muted-foreground")}>{node.name}</span>
             </Button>
           </ContextMenuTrigger>
 
@@ -103,7 +103,7 @@ function TreeNodeContent({ node, level = 0, onSelect, onAction, selectedNodeKey 
 
       {open && hasChildren && (
         <div className="relative">
-          <div className="absolute top-0 bottom-0 w-px bg-border" style={{ left: `${level * 20 + 25}px` }} />
+          <div className="absolute top-0 bottom-0 w-px bg-border" style={{ left: `${level * 20 + 8}px` }} />
 
           {node.children?.map((child) => (
             <TreeNode
