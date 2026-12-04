@@ -18,6 +18,8 @@ import com.supertech.superbatch.manager.user.entity.User;
 import com.supertech.superbatch.manager.user.repository.UserRepository;
 import com.supertech.superbatch.plant.controlmodule.entity.ControlModule;
 import com.supertech.superbatch.plant.controlmodule.repository.ControlModuleRepository;
+import com.supertech.superbatch.plant.opcua.entity.OpcUaServerConfig;
+import com.supertech.superbatch.plant.opcua.repository.OpcUaServerConfigRepository;
 import com.supertech.superbatch.plant.tag.dto.TagAudit;
 import com.supertech.superbatch.plant.tag.dto.TagRequest;
 import com.supertech.superbatch.plant.tag.dto.TagResponse;
@@ -40,14 +42,16 @@ public class TagServiceImpl implements TagService {
     private final TagMapper tagMapper;
     private final TagValidator tagValidator;
     private final BatchAuditService batchAuditService;
+    private final OpcUaServerConfigRepository opcUaServerConfigRepository;
 
     @Override
     @Transactional
     @RequiresPermission(ModuleType.PLANT_MODEL)
     public void create(TagRequest request) {
         ControlModule controlModule = getControlModule(request.controlModuleId());
+        OpcUaServerConfig opcUaServerConfig = getOpcUaServerConfig(request.opcUaServerConfigId());
         tagValidator.validateDuplicateTagName(controlModule.getId(), request.tagName(), null);
-        Tag tag = tagMapper.toEntity(request, controlModule);
+        Tag tag = tagMapper.toEntity(request, controlModule, opcUaServerConfig);
         tagRepository.save(tag);
         audit(BatchAuditAction.CREATED, null, tagMapper.copy(tag));
     }
@@ -59,8 +63,9 @@ public class TagServiceImpl implements TagService {
         List<Tag> tags = requests.stream()
                 .map(request -> {
                     ControlModule controlModule = getControlModule(request.controlModuleId());
+                    OpcUaServerConfig opcUaServerConfig = getOpcUaServerConfig(request.opcUaServerConfigId());
                     tagValidator.validateDuplicateTagName(controlModule.getId(), request.tagName(), null);
-                    return tagMapper.toEntity(request, controlModule);
+                    return tagMapper.toEntity(request, controlModule, opcUaServerConfig);
                 })
                 .toList();
         tagRepository.saveAll(tags);
@@ -94,9 +99,10 @@ public class TagServiceImpl implements TagService {
     public void update(Long id, TagRequest request) {
         Tag tag = getTag(id);
         ControlModule controlModule = getControlModule(request.controlModuleId());
+        OpcUaServerConfig opcUaServerConfig = getOpcUaServerConfig(request.opcUaServerConfigId());
         tagValidator.validateDuplicateTagName(controlModule.getId(), request.tagName(), id);
         TagAudit oldData = tagMapper.copy(tag);
-        tagMapper.updateEntity(tag, request, controlModule);
+        tagMapper.updateEntity(tag, request, controlModule, opcUaServerConfig);
         tagRepository.save(tag);
         audit(BatchAuditAction.UPDATED, oldData, tagMapper.copy(tag));
     }
@@ -134,6 +140,11 @@ public class TagServiceImpl implements TagService {
     private Tag getTag(Long id) {
         return tagRepository.findByIdAndDeletedFalse(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Tag not found"));
+    }
+
+    private OpcUaServerConfig getOpcUaServerConfig(Long id) {
+        return opcUaServerConfigRepository.findByIdAndDeletedFalse(id)
+                .orElseThrow(() -> new ResourceNotFoundException("OPC UA Server not found"));
     }
 
     private ControlModule getControlModule(Long id) {

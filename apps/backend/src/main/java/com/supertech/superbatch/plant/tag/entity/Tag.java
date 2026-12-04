@@ -5,6 +5,7 @@ import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 import com.supertech.superbatch.manager.user.entity.User;
 import com.supertech.superbatch.plant.controlmodule.entity.ControlModule;
+import com.supertech.superbatch.plant.opcua.entity.OpcUaServerConfig;
 import com.supertech.superbatch.plant.tag.enums.TagDataType;
 import jakarta.persistence.*;
 import lombok.*;
@@ -27,6 +28,13 @@ public class Tag {
 
     @Column(nullable = false, unique = true)
     private String tagName;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "opcua_server_config_id")
+    private OpcUaServerConfig opcUaServerConfig;
+
+    @Column(name = "node_id", length = 500)
+    private String nodeId;
 
     @Column(length = 500)
     private String description;
