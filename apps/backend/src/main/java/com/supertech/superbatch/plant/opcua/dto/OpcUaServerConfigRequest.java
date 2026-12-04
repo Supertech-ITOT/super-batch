@@ -18,4 +18,15 @@ public record OpcUaServerConfigRequest(
         @Size(max = 500, message = "Password cannot exceed 500 characters") String password,
 
         @NotNull(message = "Security policy is required") OpcUaSecurityPolicy securityPolicy) {
+
+    public OpcUaServerConfigRequest {
+        if (name != null)
+            name = name.trim();
+        if (endpointUrl != null)
+            endpointUrl = endpointUrl.trim();
+        if (username != null)
+            username = username.trim();
+        if (password != null)
+            password = password.trim();
+    }
 }

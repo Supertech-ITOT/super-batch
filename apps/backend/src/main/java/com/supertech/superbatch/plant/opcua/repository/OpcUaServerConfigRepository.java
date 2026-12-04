@@ -1,5 +1,6 @@
 package com.supertech.superbatch.plant.opcua.repository;
 
+import java.util.List;
 import java.util.Optional;
 
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -12,4 +13,6 @@ public interface OpcUaServerConfigRepository extends JpaRepository<OpcUaServerCo
     boolean existsByNameIgnoreCaseAndIdNotAndDeletedFalse(String name, Long id);
 
     Optional<OpcUaServerConfig> findByIdAndDeletedFalse(Long id);
+
+    List<OpcUaServerConfig> findAllByDeletedFalse();
 }
