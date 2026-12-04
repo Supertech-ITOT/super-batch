@@ -7,7 +7,6 @@
 #include "code\installation-type.iss"
 #include "code\client-installation.iss"
 #include "code\server-installation.iss"
-#include "code\database-installation.iss"
 #include "code\application-configuration.iss"
 #include "code\nssm-installation.iss"
 
@@ -18,7 +17,6 @@ begin
   InitializeInstallationTypePage;
   InitializeClientInstallationPage;
   InitializeServerInstallationPage;
-  InitializeDatabasePage;
  
 end;
 
@@ -30,8 +28,7 @@ begin
   if IsUpdate then
   begin
     if (PageID = ClientServerPage.ID) or
-       (PageID = ServerConfigurationPage.ID) or
-       (PageID = DatabasePage.ID) then
+       (PageID = ServerConfigurationPage.ID) then
     begin
       Result := True;
       Exit;
@@ -41,14 +38,6 @@ begin
   { Normal installation }
   if IsServerInstallation and
      (PageID = ClientServerPage.ID) then
-    Result := True;
-
-  if IsClientInstallation and
-     (PageID = ServerConfigurationPage.ID) then
-    Result := True;
-
-  if IsClientInstallation and
-     (PageID = DatabasePage.ID) then
     Result := True;
 end;
 
@@ -82,36 +71,12 @@ begin
     Exit;
   end;
 
-  { Database }
-  if CurPageID = DatabasePage.ID then
-  begin
-   if not DBTested then
-    begin
-      MsgBox(
-        'Please test the PostgreSQL connection successfully before continuing.',
-        mbError,
-        MB_OK
-      );
-      Result := False;
-      Exit;
-    end;
-  end;
 end;
 
 procedure CurStepChanged(CurStep: TSetupStep);
 begin
   if not IsServerInstallation then
     Exit;
-
-  if CurStep = ssInstall then
-  begin
-    { Fresh installation only }
-    if not IsUpdate then
-    begin
-      if not CreateSuperBatchDatabase then
-        Abort;
-    end;
-  end;
 
   if CurStep = ssPostInstall then
   begin
