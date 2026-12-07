@@ -63,6 +63,7 @@ public class SecurityConfig {
                                                 .requestMatchers("/actuator/health").permitAll()
                                                 .requestMatchers("/api/application/**").permitAll()
                                                 .requestMatchers("/api/license/**").permitAll()
+                                                .requestMatchers("/internal/**").permitAll()
                                                 .anyRequest()
                                                 .authenticated())
                                 .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class)
