@@ -16,6 +16,7 @@ AppUpdatesURL=
 AppCopyright="Copyright © 2026 {#CompanyName}"
 AppComments={#AppDescription}
 DefaultDirName={autopf}\{#CompanyName}\{#AppName}
+ChangesEnvironment=yes
 OutputDir=out
 OutputBaseFilename=SuperBatchSetupV{#AppVersion}
 Compression=lzma

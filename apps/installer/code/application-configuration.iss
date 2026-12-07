@@ -33,34 +33,9 @@ begin
     True
   );
 
-  StringChangeEx(
-    Content,
-    'spring.datasource.url=${DB_URL:jdbc:postgresql://localhost:5432/superbatch}',
-    'spring.datasource.url=jdbc:postgresql://' +
-      Trim(DBHostEdit.Text) + ':' +
-      Trim(DBPortEdit.Text) + '/' +
-      Trim(DBNameEdit.Text),
-    True
-  );
-
-  StringChangeEx(
-    Content,
-    'spring.datasource.username=${DB_USERNAME:postgres}',
-    'spring.datasource.username=' +
-      Trim(DBUserEdit.Text),
-    True
-  );
-
-  StringChangeEx(
-    Content,
-    'spring.datasource.password=${DB_PASSWORD:root}',
-    'spring.datasource.password=' +
-      DBPasswordEdit.Text,
-    True
-  );
-
   SaveStringToFile(FileName, Content, False);
 end;
+
 
 
 function GetInstalledHost: string;

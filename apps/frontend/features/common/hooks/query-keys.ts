@@ -219,6 +219,12 @@ export const queryKeys = {
     byControlModule: (controlModuleId: number) => [...queryKeys.tags.all, "control-module", controlModuleId] as const,
   },
 
+  opcuaServerConfigs: {
+    all: ["opcuaServerConfigs"] as const,
+    list: () => [...queryKeys.opcuaServerConfigs.all, "list"] as const,
+    detail: (id: number) => [...queryKeys.opcuaServerConfigs.all, "detail", id] as const,
+  },
+
   reportsConfiguration: {
     logo: () => ["reports", "configuration", "logo"],
   },

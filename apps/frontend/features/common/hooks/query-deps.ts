@@ -58,6 +58,8 @@ export const queryDeps = {
   controlModules: [queryKeys.controlModules.all],
 
   tags: [queryKeys.tags.all],
+
+  opcuaServerConfigs: [queryKeys.opcuaServerConfigs.all],
 } as const;
 
 import { QueryClient, QueryKey } from "@tanstack/react-query";

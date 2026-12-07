@@ -1,8 +1,6 @@
 #include "code\app-info.iss"
 
 [Code]
-
-
 #include "code\update-config.iss"
 #include "code\installation-type.iss"
 #include "code\client-installation.iss"
@@ -153,6 +151,54 @@ Filename: "{cmd}"; \
 Parameters: "/C setx PORT ""{code:GetPort}"" /M"; \
 Flags: runhidden waituntilterminated; \
 Check: IsNotUpdate
+
+; Generate Base64 256-bit JWT Secret
+Filename: "powershell.exe"; \
+Parameters: "-NoProfile -ExecutionPolicy Bypass -Command ""$bytes = New-Object byte[] 32; $rng = [System.Security.Cryptography.RandomNumberGenerator]::Create(); $rng.GetBytes($bytes); $secret = [Convert]::ToBase64String($bytes); [Environment]::SetEnvironmentVariable('JWT_SECRET', $secret, 'Machine'); $rng.Dispose()"""; \
+Flags: runhidden waituntilterminated; \
+Check: IsServerInstallation and IsNotUpdate
+
+; Generate Base64 256-bit OPC UA encryption key
+Filename: "powershell.exe"; \
+Parameters: "-NoProfile -ExecutionPolicy Bypass -Command ""$bytes = New-Object byte[] 32; $rng = [System.Security.Cryptography.RandomNumberGenerator]::Create(); $rng.GetBytes($bytes); $secret = [Convert]::ToBase64String($bytes); [Environment]::SetEnvironmentVariable('OPCUA_ENCRYPTION_SECRET', $secret, 'Machine'); $rng.Dispose()"""; \
+Flags: runhidden waituntilterminated; \
+Check: IsServerInstallation and IsNotUpdate
+
+; Generate Base64 256-bit Gateway Internal Secret
+Filename: "powershell.exe"; \
+Parameters: "-NoProfile -ExecutionPolicy Bypass -Command ""$bytes = New-Object byte[] 32; $rng = [System.Security.Cryptography.RandomNumberGenerator]::Create(); $rng.GetBytes($bytes); $secret = [Convert]::ToBase64String($bytes); [Environment]::SetEnvironmentVariable('GATEWAY_INTERNAL_SECRET', $secret, 'Machine'); $rng.Dispose()"""; \
+Flags: runhidden waituntilterminated; \
+Check: IsServerInstallation and IsNotUpdate
+
+Filename: "{cmd}"; \
+Parameters: "/C setx DB_URL ""jdbc:postgresql://localhost:5432/superbatch"" /M"; \
+Flags: runhidden waituntilterminated; \
+Check: IsServerInstallation and IsNotUpdate
+
+Filename: "{cmd}"; \
+Parameters: "/C setx DB_USERNAME ""postgres"" /M"; \
+Flags: runhidden waituntilterminated; \
+Check: IsServerInstallation and IsNotUpdate
+
+Filename: "{cmd}"; \
+Parameters: "/C setx DB_PASSWORD ""root"" /M"; \
+Flags: runhidden waituntilterminated; \
+Check: IsServerInstallation and IsNotUpdate
+
+Filename: "{cmd}"; \
+Parameters: "/C setx JWT_EXP ""86400000"" /M"; \
+Flags: runhidden waituntilterminated; \
+Check: IsServerInstallation and IsNotUpdate
+
+Filename: "{cmd}"; \
+Parameters: "/C setx LICENSE_SERVER_URL ""http://localhost:8081"" /M"; \
+Flags: runhidden waituntilterminated; \
+Check: IsServerInstallation and IsNotUpdate
+
+Filename: "{cmd}"; \
+Parameters: "/C setx LICENSE_PUBLIC_KEY ""MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAnrAnCKRTPo37G6zCXFZj86BIq//bkP3PpMqXGf16seps5wzkXGCvoYxvdhbQTVd5Etf7CSis3BIfOpXTity/24Ei9TitEThVjNxoauc9fAXGbh07zWaFBhg2bz2rgwFlL3wyYPx2LbrLyR6J5lBUuvpZEm7LVvoQysB9iYc5lVXofVdyE2zEgXO2o2vuxXqlbKj8pPJnpLgRRTcfg8L3VYHG/+vYIwA+g2WYUw/x9aLtKhSUVVeP3qoizzGwiJCfp3QxY6nT7CMzT2ssPMD6wygemadn3sKQ+dofIEyeHvEV9Y3W201TGvepvMKJeFuMdXSC3SbhLuP5Hj+edDMrlwIDAQAB"" /M"; \
+Flags: runhidden waituntilterminated; \
+Check: IsServerInstallation and IsNotUpdate
 
 [Icons]
 
