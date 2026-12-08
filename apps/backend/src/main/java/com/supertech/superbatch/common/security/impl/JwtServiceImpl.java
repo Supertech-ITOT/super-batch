@@ -6,13 +6,8 @@ import javax.crypto.SecretKey;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
-
-import com.supertech.superbatch.common.exception.UnauthorizedException;
 import com.supertech.superbatch.common.security.JwtService;
 import com.supertech.superbatch.manager.user.entity.User;
-
-import io.jsonwebtoken.Claims;
-import io.jsonwebtoken.ExpiredJwtException;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
 import lombok.RequiredArgsConstructor;
@@ -45,44 +40,4 @@ public class JwtServiceImpl implements JwtService {
                 .compact();
     }
 
-    @Override
-    public Long extractUserId(String token) {
-        return extractAllClaims(token).get("userId", Long.class);
-    }
-
-    @Override
-    public String extractRole(String token) {
-        return extractAllClaims(token).get("role", String.class);
-    }
-
-   @Override
-public boolean validateToken(String token) {
-    try {
-        Claims claims = extractAllClaims(token);
-
-        if (claims.getExpiration() == null ||
-                !claims.getExpiration().after(new Date())) {
-            throw new UnauthorizedException("TOKEN_EXPIRED");
-        }
-
-        return true;
-
-    } catch (ExpiredJwtException e) {
-        throw new UnauthorizedException("TOKEN_EXPIRED");
-
-    } catch (UnauthorizedException e) {
-        throw e;
-
-    } catch (Exception e) {
-        throw new UnauthorizedException("INVALID_TOKEN");
-    }
-}
-
-    private Claims extractAllClaims(String token) {
-        return Jwts.parser()
-                .verifyWith(getSigningKey())
-                .build()
-                .parseSignedClaims(token)
-                .getPayload();
-    }
 }

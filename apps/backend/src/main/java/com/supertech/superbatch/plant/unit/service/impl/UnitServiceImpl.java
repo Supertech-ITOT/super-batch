@@ -115,6 +115,7 @@ public class UnitServiceImpl implements UnitService {
         }
 
         @Override
+        @RequiresPermission(anyOf = { ModuleType.PLANT_MODEL, ModuleType.SCHEDULER, ModuleType.RECIPE })
         public List<UnitResponse> getAll() {
                 return unitRepository.findAllHierarchy().stream().map(unitMapper::toResponse).toList();
         }

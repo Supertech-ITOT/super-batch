@@ -6,6 +6,9 @@ const nextConfig: NextConfig = {
   trailingSlash: true,
   output: "standalone",
   allowedDevOrigins: ["192.168.1.125"],
+  turbopack: {
+    root: process.cwd(),
+  },
 };
 
 export default nextConfig;

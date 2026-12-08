@@ -52,6 +52,8 @@ public class UserServiceImpl implements UserService {
 
         @Override
         @RequiresLicense()
+        @RequiresPermission(anyOf = { ModuleType.PLANT_MODEL, ModuleType.SCHEDULER, ModuleType.AUDIT,
+                        ModuleType.MANAGER })
         public List<UserResponse> getAll() {
                 return userRepository.findByDeletedFalseAndSystemAccountFalse()
                                 .stream()

@@ -25,11 +25,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html
-      lang="en"
-      suppressHydrationWarning
-      className={cn("antialiased", "font-sans", inter.variable)}
-    >
+    <html lang="en" suppressHydrationWarning className={cn("antialiased", "font-sans", inter.variable)}>
       <body className="h-dvh overflow-hidden">
         <Script src="/config.js" strategy="beforeInteractive" />
 
@@ -39,10 +35,7 @@ export default function RootLayout({
               <SidebarProvider>
                 <div className="flex h-full flex-col">
                   <TitleBar />
-
-                  <main className="min-h-0 flex-1 overflow-hidden">
-                    {children}
-                  </main>
+                  <main className="min-h-0 flex-1 overflow-hidden">{children}</main>
                 </div>
               </SidebarProvider>
             </AuthGuardProvider>

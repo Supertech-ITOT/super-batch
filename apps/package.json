@@ -1,0 +1,13 @@
+{
+  "scripts": {
+    "dev:gateway": "cd gateway && mvnw.cmd -q spring-boot:run",
+    "dev:backend": "cd backend && mvnw.cmd -q spring-boot:run",
+    "dev:acquisition": "cd acquisition && mvnw.cmd -q spring-boot:run",
+    "dev:frontend": "npm --prefix frontend run dev",
+    "dev:desktop": "npm --prefix desktop run dev",
+    "dev:all": "concurrently --names \"GATEWAY,BACKEND,ACQUISITION,FRONTEND,DESKTOP\" --prefix \"[{name}]\" --prefix-colors \"blue,green,yellow,cyan,magenta\" \"npm run dev:gateway\" \"npm run dev:backend\" \"npm run dev:acquisition\" \"npm run dev:frontend\" \"npm run dev:desktop\""
+  },
+  "devDependencies": {
+    "concurrently": "^9.0.0"
+  }
+}

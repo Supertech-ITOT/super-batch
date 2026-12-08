@@ -1,3 +1,4 @@
+
 package com.supertech.superbatch.common.config;
 
 import org.springframework.context.annotation.Bean;
@@ -13,7 +14,7 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.supertech.superbatch.common.dto.ApiResponse;
-import com.supertech.superbatch.common.security.JwtAuthenticationFilter;
+import com.supertech.common.security.JwtAuthenticationFilter;
 
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
@@ -29,17 +30,15 @@ public class SecurityConfig {
         SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
 
                 AuthenticationEntryPoint authenticationEntryPoint = (request, response, authException) -> {
-
                         response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
                         response.setContentType("application/json;charset=UTF-8");
 
                         objectMapper.writeValue(
                                         response.getWriter(),
-                                        ApiResponse.error("TOKEN_EXPIRED", null, 401));
+                                        ApiResponse.error("AUTHENTICATION_REQUIRED", null, 401));
                 };
 
                 AccessDeniedHandler accessDeniedHandler = (request, response, accessDeniedException) -> {
-
                         response.setStatus(HttpServletResponse.SC_FORBIDDEN);
                         response.setContentType("application/json;charset=UTF-8");
 
@@ -51,21 +50,23 @@ public class SecurityConfig {
                 return http
                                 .cors(Customizer.withDefaults())
                                 .csrf(csrf -> csrf.disable())
-                                .sessionManagement(session -> session.sessionCreationPolicy(
-                                                SessionCreationPolicy.STATELESS))
+                                .sessionManagement(session -> session
+                                                .sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                                 .exceptionHandling(exception -> exception
                                                 .authenticationEntryPoint(authenticationEntryPoint)
                                                 .accessDeniedHandler(accessDeniedHandler))
                                 .authorizeHttpRequests(auth -> auth
                                                 .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
-                                                .requestMatchers("/api/auth/**").permitAll()
-                                                .requestMatchers("/api/setup", "/api/setup/**").permitAll()
-                                                .requestMatchers("/actuator/health").permitAll()
-                                                .requestMatchers("/api/application/**").permitAll()
-                                                .requestMatchers("/api/license/**").permitAll()
-                                                .requestMatchers("/internal/**").permitAll()
-                                                .anyRequest()
-                                                .authenticated())
+                                                .requestMatchers(
+                                                                "/api/auth/**",
+                                                                "/api/setup",
+                                                                "/api/setup/**",
+                                                                "/api/application/**",
+                                                                "/api/license/**",
+                                                                "/api/metadata/**",
+                                                                "/actuator/health")
+                                                .permitAll()
+                                                .anyRequest().authenticated())
                                 .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class)
                                 .build();
         }

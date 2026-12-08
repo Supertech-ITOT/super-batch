@@ -57,7 +57,7 @@ export default function AuthGuardProvider({ children }: { children: React.ReactN
     const currentRoute = getBasePath(pathname);
 
     // Not logged in
-    if (!user) {
+    if (!user?.accessToken) {
       if (currentRoute !== ROUTE.login && currentRoute !== ROUTE.resetPassword) {
         router.replace(ROUTE.login);
       }

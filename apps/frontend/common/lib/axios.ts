@@ -11,7 +11,12 @@ const api = axios.create({
 
 api.interceptors.request.use((config) => {
   if (typeof window !== "undefined") {
-    const user = JSON.parse(localStorage.getItem("user") ?? "null");
+    let user = null;
+    try {
+      user = JSON.parse(localStorage.getItem("user") ?? "null");
+    } catch {
+      localStorage.removeItem("user");
+    }
 
     if (user?.accessToken) {
       config.headers.Authorization = `Bearer ${user.accessToken}`;
@@ -22,6 +27,7 @@ api.interceptors.request.use((config) => {
 });
 
 
+
 let isRedirectingForAuth = false;
 
 api.interceptors.response.use(
@@ -29,6 +35,8 @@ api.interceptors.response.use(
   (error) => {
     const message = error.response?.data?.message;
     const status = error.response?.status;
+
+    console.log("API ERROR:", status, error.response?.data);
 
     if (
       typeof window !== "undefined" &&
@@ -45,13 +53,12 @@ api.interceptors.response.use(
           ? "Your session has expired. Please log in again."
           : "Your session is invalid. Please log in again."
       );
-
-      window.location.replace("/");
     }
 
     return Promise.reject(error);
   }
 );
+
 
 
 export default api;

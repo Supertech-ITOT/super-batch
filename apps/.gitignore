@@ -1,0 +1,9 @@
+# VS Code workspace settings
+.vscode/
+
+# node
+node_modules/
+
+# Logs
+*.log
+

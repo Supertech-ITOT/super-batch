@@ -91,6 +91,11 @@
 			<artifactId>milo-sdk-client</artifactId>
 			<version>1.1.6</version>
 		</dependency>
+		<dependency>
+			<groupId>com.supertech</groupId>
+			<artifactId>common</artifactId>
+			<version>1.0.0</version>
+		</dependency>
 	</dependencies>
 
 	<build>
