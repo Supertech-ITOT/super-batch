@@ -1,10 +1,11 @@
 package com.supertech.acquisition.opcua.client.impl;
 
+import java.util.List;
 import org.springframework.stereotype.Component;
-import org.springframework.web.client.RestClient;
-
 import com.supertech.acquisition.common.exception.ResourceNotFoundException;
+import com.supertech.acquisition.opcua.client.OpcUaClientManager;
 import com.supertech.acquisition.opcua.client.OpcUaConfigClient;
+import com.supertech.acquisition.opcua.dto.OpcUaBrowseResponse;
 import com.supertech.acquisition.opcua.dto.OpcUaConnectionConfig;
 import com.supertech.acquisition.opcua.entity.OpcUaServerConfig;
 import com.supertech.acquisition.opcua.repository.OpcUaServerConfigRepository;
@@ -15,7 +16,6 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class OpcUaConfigClientImpl implements OpcUaConfigClient {
 
-    private final RestClient backendRestClient;
     private final OpcUaServerConfigRepository opcUaServerConfigRepository;
 
     @Override
