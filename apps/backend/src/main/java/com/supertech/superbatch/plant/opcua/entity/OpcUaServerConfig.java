@@ -1,14 +1,11 @@
 package com.supertech.superbatch.plant.opcua.entity;
 
 import java.time.LocalDateTime;
-
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
-
 import com.supertech.superbatch.manager.user.entity.User;
 import com.supertech.superbatch.plant.opcua.enums.OpcUaAuthenticationType;
 import com.supertech.superbatch.plant.opcua.enums.OpcUaSecurityPolicy;
-
 import jakarta.persistence.*;
 import lombok.*;
 

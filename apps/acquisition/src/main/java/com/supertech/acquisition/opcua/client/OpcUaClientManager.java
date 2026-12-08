@@ -1,16 +1,17 @@
-
 package com.supertech.acquisition.opcua.client;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
-
 import org.eclipse.milo.opcua.sdk.client.OpcUaClient;
 import org.springframework.stereotype.Component;
-
+import com.supertech.acquisition.opcua.dto.OpcUaBrowseResponse;
 import com.supertech.acquisition.opcua.dto.OpcUaConnectionConfig;
-
 import jakarta.annotation.PreDestroy;
 import lombok.extern.slf4j.Slf4j;
+import org.eclipse.milo.opcua.stack.core.types.builtin.NodeId;
+import org.eclipse.milo.opcua.stack.core.types.structured.ReferenceDescription;
 
 @Component
 @Slf4j
@@ -140,5 +141,26 @@ public class OpcUaClientManager {
         }
 
         log.info("OPC UA client shutdown completed.");
+    }
+
+    public List<OpcUaBrowseResponse> browse(Long serverConfigId) throws Exception {
+
+        OpcUaClient client = getClient(serverConfigId);
+
+        List<OpcUaBrowseResponse> result = new ArrayList<>();
+
+        NodeId objectsFolder = new NodeId(0, 85);
+
+        List<ReferenceDescription> browseResult = client.getAddressSpace()
+                .browse(objectsFolder);
+
+        for (ReferenceDescription reference : browseResult) {
+
+            result.add(new OpcUaBrowseResponse(
+                    reference.getNodeId().toParseableString(),
+                    reference.getBrowseName().getName()));
+        }
+
+        return result;
     }
 }
