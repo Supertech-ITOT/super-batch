@@ -4,6 +4,7 @@ import java.util.List;
 
 import org.springframework.stereotype.Service;
 
+import com.supertech.acquisition.common.exception.BadRequestException;
 import com.supertech.acquisition.opcua.client.OpcUaClientManager;
 import com.supertech.acquisition.opcua.client.OpcUaConfigClient;
 import com.supertech.acquisition.opcua.dto.OpcUaBrowseResponse;
@@ -36,7 +37,7 @@ public class OpcUaConnectionServiceImpl implements OpcUaConnectionService {
             opcUaClientManager.connect(config);
             return opcUaClientManager.browse(serverConfigId);
         } catch (Exception e) {
-            throw new IllegalStateException("Failed to browse OPC UA server.", e);
+            throw new BadRequestException("Failed to browse OPC UA server: {}" + e);
         }
     }
 

@@ -19,7 +19,7 @@
 
     <packaging>jar</packaging>
 
-    <name>common</name>
+    <name>Common</name>
     <description>Shared components and security for SuperBatch microservices</description>
 
     <properties>
