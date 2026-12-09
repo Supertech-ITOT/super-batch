@@ -5,9 +5,12 @@
     "dev:acquisition": "cd acquisition && mvnw.cmd -q spring-boot:run",
     "dev:frontend": "npm --prefix frontend run dev",
     "dev:desktop": "npm --prefix desktop run dev",
-    "dev:all": "concurrently --names \"GATEWAY,BACKEND,ACQUISITION,FRONTEND,DESKTOP\" --prefix \"[{name}]\" --prefix-colors \"blue,green,yellow,cyan,magenta\" \"npm run dev:gateway\" \"npm run dev:backend\" \"npm run dev:acquisition\" \"npm run dev:frontend\" \"npm run dev:desktop\""
+    "dev:all": "concurrently --names \"GATEWAY,BACKEND,ACQUISITION,FRONTEND,DESKTOP\" --prefix \"[{name}]\" --prefix-colors \"blue,green,yellow,cyan,magenta\" \"npm run dev:gateway\" \"npm run dev:backend\" \"npm run dev:acquisition\" \"npm run dev:frontend\" \"npm run dev:desktop\"",
+    "build:all": "tsx installer/build-dist.ts"
   },
   "devDependencies": {
-    "concurrently": "^9.0.0"
+    "@types/node": "^26.6.11",
+    "concurrently": "^9.0.0",
+    "tsx": "^4.23.15"
   }
 }

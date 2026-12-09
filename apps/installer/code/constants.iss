@@ -1,0 +1,19 @@
+const
+  SettingsRegistryKey = '{#SettingsKey}';
+  UninstallRegistryKey = 'Software\Microsoft\Windows\CurrentVersion\Uninstall\{#AppId}_is1';
+  InstallTypeServer = 'server';
+  InstallTypeClient = 'client';
+  BackendServiceName = '{#AppName} Backend';
+  GatewayServiceName = '{#AppName} Gateway';
+  FrontendServiceName = '{#AppName} Frontend';
+  DefaultHost = '127.0.0.1';
+  DefaultBackendPort = '8080';
+  DefaultFrontendPort = '3030';
+  DefaultDatabasePort = '5432';
+  DefaultDatabaseName = 'superbatch';
+  DefaultDatabaseUser = 'postgres';
+  LowerLetters = 'abcdefghijklmnopqrstuvwxyz';
+  UpperLetters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+  DigitCharacters = '0123456789';
+  FieldRowHeight = 48;
+  ColumnGap = 16;

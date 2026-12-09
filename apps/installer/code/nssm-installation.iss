@@ -1,142 +1,52 @@
-procedure NSSMService(Name, Exe, Params, Dir: string);
-var
-  NSSM: string;
-  ResultCode: Integer;
+function NssmPath: string;
 begin
-  NSSM := ExpandConstant('{app}\nssm\nssm.exe');
-
-  { Stop existing service if it exists }
-  Exec(
-    NSSM,
-    'stop "' + Name + '"',
-    '',
-    SW_HIDE,
-    ewWaitUntilTerminated,
-    ResultCode
-  );
-
-  { Remove existing service if it exists }
-  Exec(
-    NSSM,
-    'remove "' + Name + '" confirm',
-    '',
-    SW_HIDE,
-    ewWaitUntilTerminated,
-    ResultCode
-  );
-
-  { Create service }
-  Exec(
-    NSSM,
-    'install "' + Name + '" "' + Exe + '"',
-    '',
-    SW_HIDE,
-    ewWaitUntilTerminated,
-    ResultCode
-  );
-
-  { Set parameters }
-  Exec(
-    NSSM,
-    'set "' + Name + '" AppParameters "' + Params + '"',
-    '',
-    SW_HIDE,
-    ewWaitUntilTerminated,
-    ResultCode
-  );
-
-  { Set working directory }
-  Exec(
-    NSSM,
-    'set "' + Name + '" AppDirectory "' + Dir + '"',
-    '',
-    SW_HIDE,
-    ewWaitUntilTerminated,
-    ResultCode
-  );
-
-  { Start service }
-  Exec(
-    NSSM,
-    'start "' + Name + '"',
-    '',
-    SW_HIDE,
-    ewWaitUntilTerminated,
-    ResultCode
-  );
+  Result := ExpandConstant('{app}\nssm\nssm.exe');
 end;
 
+procedure RunNssm(const Arguments: string);
+begin
+  RunProgram(NssmPath, Arguments);
+end;
+
+procedure RemoveService(const ServiceName: string);
+begin
+  RunNssm('stop "' + ServiceName + '"');
+  RunNssm('remove "' + ServiceName + '" confirm');
+end;
+
+procedure InstallService(const ServiceName, Executable, Parameters, WorkingDirectory: string);
+begin
+  RemoveService(ServiceName);
+  RunNssm('install "' + ServiceName + '" "' + Executable + '"');
+  RunNssm('set "' + ServiceName + '" AppParameters "' + Parameters + '"');
+  RunNssm('set "' + ServiceName + '" AppDirectory "' + WorkingDirectory + '"');
+  RunNssm('start "' + ServiceName + '"');
+end;
+
+procedure InstallJavaService(const ServiceName, JarName, FolderName: string);
+begin
+  InstallService(ServiceName, ExpandConstant('{app}\java\bin\java.exe'), '-jar ' + JarName + ' --spring.config.location=file:application.properties', ExpandConstant('{app}\' + FolderName));
+end;
 
 procedure InstallSuperBatchServices;
 begin
-
-  NSSMService(
-    'SuperBatch Backend',
-    ExpandConstant('{app}\java\bin\java.exe'),
-    '-jar superbatch-backend.jar --spring.config.location=application.properties',
-    ExpandConstant('{app}\backend')
-  );
-
-  NSSMService(
-    'SuperBatch Frontend',
-    ExpandConstant('{app}\node\node.exe'),
-    'server.js',
-    ExpandConstant('{app}\frontend')
-  );
-
+  InstallJavaService(BackendServiceName, 'superbatch-backend.jar', 'backend');
+  InstallJavaService(GatewayServiceName, 'superbatch-gateway.jar', 'gateway');
+  InstallService(FrontendServiceName, ExpandConstant('{app}\node\node.exe'), 'server.js', ExpandConstant('{app}\frontend'));
 end;
 
+procedure StopSuperBatchServices;
+begin
+  RunProgram(ExpandConstant('{cmd}'), '/C net stop "' + FrontendServiceName + '"');
+  RunProgram(ExpandConstant('{cmd}'), '/C net stop "' + GatewayServiceName + '"');
+  RunProgram(ExpandConstant('{cmd}'), '/C net stop "' + BackendServiceName + '"');
+end;
 
 procedure RemoveSuperBatchServices;
-var
-  NSSM: string;
-  ResultCode: Integer;
 begin
-  NSSM := ExpandConstant('{app}\nssm\nssm.exe');
-
-  if not FileExists(NSSM) then
+  if not FileExists(NssmPath) then
     Exit;
-
-  Exec(
-    NSSM,
-    'stop "SuperBatch Backend"',
-    '',
-    SW_HIDE,
-    ewWaitUntilTerminated,
-    ResultCode
-  );
-
-  Exec(
-    NSSM,
-    'stop "SuperBatch Frontend"',
-    '',
-    SW_HIDE,
-    ewWaitUntilTerminated,
-    ResultCode
-  );
-
-  Exec(
-    NSSM,
-    'remove "SuperBatch Backend" confirm',
-    '',
-    SW_HIDE,
-    ewWaitUntilTerminated,
-    ResultCode
-  );
-
-  Exec(
-    NSSM,
-    'remove "SuperBatch Frontend" confirm',
-    '',
-    SW_HIDE,
-    ewWaitUntilTerminated,
-    ResultCode
-  );
-end;
-
-
-procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
-begin
-  if CurUninstallStep = usUninstall then
-    RemoveSuperBatchServices;
+  RemoveService(FrontendServiceName);
+  RemoveService(GatewayServiceName);
+  RemoveService(BackendServiceName);
 end;

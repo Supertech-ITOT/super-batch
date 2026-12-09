@@ -3,201 +3,69 @@ var
   ServerIPEdit: TNewEdit;
   BackendPortEdit: TNewEdit;
   FrontendPortEdit: TNewEdit;
-  PortTestButton: TNewButton;
+  ServerStatusLabel: TNewStaticText;
   ServerPortsTested: Boolean;
 
-
-procedure TestServerPorts(Sender: TObject); forward;
-
-
-procedure InitializeServerInstallationPage;
-var
-  LabelControl: TNewStaticText;
+procedure ResetServerPortsTest(Sender: TObject);
 begin
   ServerPortsTested := False;
-
-  ServerConfigurationPage := CreateCustomPage(
-    InstallationTypePage.ID,
-    'Server Configuration',
-    'Configure the SuperBatch server.'
-  );
-
-  { Server IP }
-
-  LabelControl := TNewStaticText.Create(ServerConfigurationPage);
-  LabelControl.Parent := ServerConfigurationPage.Surface;
-  LabelControl.Left := 0;
-  LabelControl.Top := 0;
-  LabelControl.Caption := 'Server IP Address';
-
-  ServerIPEdit := TNewEdit.Create(ServerConfigurationPage);
-  ServerIPEdit.Parent := ServerConfigurationPage.Surface;
-  ServerIPEdit.Left := 0;
-  ServerIPEdit.Top := 20;
-  ServerIPEdit.Width := ServerConfigurationPage.SurfaceWidth;
-  ServerIPEdit.Text := '127.0.0.1';
-
-
-  { Backend Port }
-
-  LabelControl := TNewStaticText.Create(ServerConfigurationPage);
-  LabelControl.Parent := ServerConfigurationPage.Surface;
-  LabelControl.Left := 0;
-  LabelControl.Top := 55;
-  LabelControl.Caption := 'Backend Port';
-
-  BackendPortEdit := TNewEdit.Create(ServerConfigurationPage);
-  BackendPortEdit.Parent := ServerConfigurationPage.Surface;
-  BackendPortEdit.Left := 0;
-  BackendPortEdit.Top := 75;
-  BackendPortEdit.Width := ServerConfigurationPage.SurfaceWidth;
-  BackendPortEdit.Text := '8080';
-
-
-  { Frontend Port }
-
-  LabelControl := TNewStaticText.Create(ServerConfigurationPage);
-  LabelControl.Parent := ServerConfigurationPage.Surface;
-  LabelControl.Left := 0;
-  LabelControl.Top := 110;
-  LabelControl.Caption := 'Frontend Port';
-
-  FrontendPortEdit := TNewEdit.Create(ServerConfigurationPage);
-  FrontendPortEdit.Parent := ServerConfigurationPage.Surface;
-  FrontendPortEdit.Left := 0;
-  FrontendPortEdit.Top := 130;
-  FrontendPortEdit.Width := ServerConfigurationPage.SurfaceWidth;
-  FrontendPortEdit.Text := '3030';
-
-
-  { Test Ports }
-
-  PortTestButton := TNewButton.Create(ServerConfigurationPage);
-  PortTestButton.Parent := ServerConfigurationPage.Surface;
-  PortTestButton.Left := 0;
-  PortTestButton.Top := 170;
-  PortTestButton.Width := 120;
-  PortTestButton.Caption := 'Test Ports';
-  PortTestButton.OnClick := @TestServerPorts;
 end;
 
-
-procedure TestServerPorts(Sender: TObject);
+function ValidateServerPorts(var StatusText: string): Boolean;
 var
-  ResultCode: Integer;
-  Command: string;
   BackendPort: string;
   FrontendPort: string;
 begin
-  ServerPortsTested := False;
-
+  Result := False;
   BackendPort := Trim(BackendPortEdit.Text);
   FrontendPort := Trim(FrontendPortEdit.Text);
-
-  { Validate backend port }
-
-  if BackendPort = '' then
+  if not IsValidHost(Trim(ServerIPEdit.Text)) then
+    StatusText := 'Enter a valid server IP address or host name.'
+  else if not IsValidPort(BackendPort) then
+    StatusText := 'Backend port must be a number between 1 and 65535.'
+  else if not IsValidPort(FrontendPort) then
+    StatusText := 'Frontend port must be a number between 1 and 65535.'
+  else if BackendPort = FrontendPort then
+    StatusText := 'Backend and frontend ports must be different.'
+  else if not IsPortFree(BackendPort) then
+    StatusText := 'Backend port ' + BackendPort + ' is already in use.'
+  else if not IsPortFree(FrontendPort) then
+    StatusText := 'Frontend port ' + FrontendPort + ' is already in use.'
+  else
   begin
-    MsgBox(
-      'Please enter the backend port.',
-      mbError,
-      MB_OK
-    );
-    Exit;
+    StatusText := 'Ports are available. Backend: ' + BackendPort + ', Frontend: ' + FrontendPort + '.';
+    Result := True;
   end;
+end;
 
+procedure TestServerPorts(Sender: TObject);
+var
+  StatusText: string;
+begin
+  ServerPortsTested := ValidateServerPorts(StatusText);
+  ShowStatus(ServerStatusLabel, StatusText, ServerPortsTested);
+end;
 
-  { Validate frontend port }
+function ValidateServerPage: Boolean;
+begin
+  if not ServerPortsTested then
+    TestServerPorts(nil);
+  Result := ServerPortsTested;
+end;
 
-  if FrontendPort = '' then
-  begin
-    MsgBox(
-      'Please enter the frontend port.',
-      mbError,
-      MB_OK
-    );
-    Exit;
-  end;
-
-
-  { Backend and frontend cannot use same port }
-
-  if BackendPort = FrontendPort then
-  begin
-    MsgBox(
-      'Backend and frontend ports must be different.',
-      mbError,
-      MB_OK
-    );
-    Exit;
-  end;
-
-
-  { Check Backend Port }
-
-  Command :=
-    '-NoProfile -ExecutionPolicy Bypass -Command "' +
-    '$p=Get-NetTCPConnection -LocalPort ' +
-    BackendPort +
-    ' -ErrorAction SilentlyContinue; ' +
-    'if ($p) { exit 1 } else { exit 0 }"';
-
-  if not (
-    Exec(
-      ExpandConstant('{sys}\WindowsPowerShell\v1.0\powershell.exe'),
-      Command,
-      '',
-      SW_HIDE,
-      ewWaitUntilTerminated,
-      ResultCode
-    ) and (ResultCode = 0)
-  ) then
-  begin
-    MsgBox(
-      'Backend port ' + BackendPort + ' is already in use.',
-      mbError,
-      MB_OK
-    );
-    Exit;
-  end;
-
-
-  { Check Frontend Port }
-
-  Command :=
-    '-NoProfile -ExecutionPolicy Bypass -Command "' +
-    '$p=Get-NetTCPConnection -LocalPort ' +
-    FrontendPort +
-    ' -ErrorAction SilentlyContinue; ' +
-    'if ($p) { exit 1 } else { exit 0 }"';
-
-  if not (
-    Exec(
-      ExpandConstant('{sys}\WindowsPowerShell\v1.0\powershell.exe'),
-      Command,
-      '',
-      SW_HIDE,
-      ewWaitUntilTerminated,
-      ResultCode
-    ) and (ResultCode = 0)
-  ) then
-  begin
-    MsgBox(
-      'Frontend port ' + FrontendPort + ' is already in use.',
-      mbError,
-      MB_OK
-    );
-    Exit;
-  end;
-
-
-  ServerPortsTested := True;
-
-  MsgBox(
-    'Ports are available.' + #13#10#13#10 +
-    'Backend: ' + BackendPort + #13#10 +
-    'Frontend: ' + FrontendPort,
-    mbInformation,
-    MB_OK
-  );
+procedure InitializeServerInstallationPage(AfterPageID: Integer);
+var
+  TestButton: TNewButton;
+begin
+  ServerPortsTested := False;
+  ServerConfigurationPage := CreateCustomPage(AfterPageID, 'Server Configuration', 'Set the address and ports used by the {#AppName} services.');
+  ServerIPEdit := AddField(ServerConfigurationPage, 0, 1, 0, 'Server IP address', DefaultHost);
+  BackendPortEdit := AddField(ServerConfigurationPage, 0, 2, 1, 'Backend port', DefaultBackendPort);
+  FrontendPortEdit := AddField(ServerConfigurationPage, 1, 2, 1, 'Frontend port', DefaultFrontendPort);
+  TestButton := AddButton(ServerConfigurationPage, 0, 2, 2, 'Test ports');
+  TestButton.OnClick := @TestServerPorts;
+  ServerStatusLabel := AddStatus(ServerConfigurationPage, 3);
+  ServerIPEdit.OnChange := @ResetServerPortsTest;
+  BackendPortEdit.OnChange := @ResetServerPortsTest;
+  FrontendPortEdit.OnChange := @ResetServerPortsTest;
 end;

@@ -1,46 +1,45 @@
-````md
-# SuperBatch Installer – Java Runtime
+# SuperBatch installer build (TypeScript)
 
-SuperBatch uses a custom Java 21 runtime created with `jlink`.
+This folder contains the modular TypeScript build orchestration files.
 
-## JDK
+## Install
 
-```text
-C:\Program Files\Java\jdk-21.0.11
-```
-````
+From the `apps` directory, install `tsx` as a development dependency:
 
-## Runtime Output
-
-```text
-apps\installer\dist\java
+```bash
+npm install --save-dev tsx
 ```
 
-## Build Runtime
+Add this script to the existing `apps/package.json` scripts:
 
-Run in PowerShell:
-
-```powershell
-& "C:\Program Files\Java\jdk-21.0.11\bin\jlink.exe" `
-  --module-path "C:\Program Files\Java\jdk-21.0.11\jmods" `
-  --add-modules java.base,java.desktop,java.logging,java.sql,java.naming,java.management,java.security.jgss,java.instrument,java.compiler,jdk.unsupported `
-  --output "C:\Users\Admin\Desktop\Code\super-batch\apps\installer\dist\java"
+```json
+"build:all": "tsx installer/build-dist.ts"
 ```
 
-## Verify
+Then run:
 
-```cmd
-java\bin\java.exe -version
+```bash
+npm run build:all
 ```
 
-## Run Backend
+## Add a microservice
 
-```cmd
-java\bin\java.exe -jar backend\superbatch-1.0.0.jar
-```
+Edit `installer/scripts/config.ts` and add its folder name to `SERVICES`.
+Each service is expected to have:
+- a Maven wrapper (`mvnw.cmd` on Windows or `mvnw` on Unix),
+- a Spring Boot `target` JAR after packaging,
+- `src/main/resources/application.properties`.
 
-The bundled runtime means the customer does **not** need Java installed separately.
+## Installer requirements
 
-```
+- The installer stage requires Windows and Inno Setup.
+- Ensure `ISCC.exe` is on PATH, or set `ISCC_PATH` to its full executable path.
+- `setup.iss` must exist at `apps/installer/setup.iss`.
+- Configure `setup.iss` to read files from `dist` and write its installer output to the desired `out` directory.
 
-```
+## Notes
+
+- The desktop stage retains the expected output `desktop/release/win-unpacked`.
+- The frontend stage expects Next.js `output: "standalone"` and `.next/static`.
+- The build is sequential: services, frontend, desktop, then Inno Setup.
+- This package contains build scripts only; it does not include application source code or `setup.iss`.
