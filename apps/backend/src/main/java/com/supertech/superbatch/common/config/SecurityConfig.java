@@ -7,16 +7,11 @@ import org.springframework.http.HttpMethod;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
-import org.springframework.security.web.AuthenticationEntryPoint;
 import org.springframework.security.web.SecurityFilterChain;
-import org.springframework.security.web.access.AccessDeniedHandler;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
-
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.supertech.superbatch.common.dto.ApiResponse;
 import com.supertech.common.security.JwtAuthenticationFilter;
-
-import jakarta.servlet.http.HttpServletResponse;
+import com.supertech.common.security.handler.CommonAccessDeniedHandler;
+import com.supertech.common.security.handler.CommonAuthenticationEntryPoint;
 import lombok.RequiredArgsConstructor;
 
 @Configuration
@@ -24,28 +19,13 @@ import lombok.RequiredArgsConstructor;
 public class SecurityConfig {
 
         private final JwtAuthenticationFilter jwtFilter;
-        private final ObjectMapper objectMapper;
+
+        private final CommonAuthenticationEntryPoint authenticationEntryPoint;
+
+        private final CommonAccessDeniedHandler accessDeniedHandler;
 
         @Bean
         SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
-
-                AuthenticationEntryPoint authenticationEntryPoint = (request, response, authException) -> {
-                        response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
-                        response.setContentType("application/json;charset=UTF-8");
-
-                        objectMapper.writeValue(
-                                        response.getWriter(),
-                                        ApiResponse.error("AUTHENTICATION_REQUIRED", null, 401));
-                };
-
-                AccessDeniedHandler accessDeniedHandler = (request, response, accessDeniedException) -> {
-                        response.setStatus(HttpServletResponse.SC_FORBIDDEN);
-                        response.setContentType("application/json;charset=UTF-8");
-
-                        objectMapper.writeValue(
-                                        response.getWriter(),
-                                        ApiResponse.error("FORBIDDEN", null, 403));
-                };
 
                 return http
                                 .cors(Customizer.withDefaults())
