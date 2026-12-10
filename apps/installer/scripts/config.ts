@@ -11,4 +11,5 @@ export const config = {
   FRONTEND: path.join(ROOT, "frontend"),
   DESKTOP: path.join(ROOT, "desktop"),
   SETUP: path.join(INSTALLER, "setup.iss"),
+  VERSION_FILE: path.join(INSTALLER, "version.txt"),
 };

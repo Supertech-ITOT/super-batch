@@ -43,7 +43,21 @@ end;
 
 procedure CreateMachineSecrets;
 begin
-  RunPowerShell('foreach ($name in ''JWT_SECRET'',''OPCUA_ENCRYPTION_SECRET'',''GATEWAY_INTERNAL_SECRET'') { $bytes = New-Object byte[] 32; $rng = [System.Security.Cryptography.RandomNumberGenerator]::Create(); $rng.GetBytes($bytes); [Environment]::SetEnvironmentVariable($name, [Convert]::ToBase64String($bytes), ''Machine''); $rng.Dispose() }');
+  RunPowerShell('foreach ($name in ''' + SecretNames + '''.Split('','')) { $bytes = New-Object byte[] 32; $rng = [System.Security.Cryptography.RandomNumberGenerator]::Create(); $rng.GetBytes($bytes); [Environment]::SetEnvironmentVariable($name, [Convert]::ToBase64String($bytes), ''Machine''); $rng.Dispose() }');
+end;
+
+procedure RemoveMachineSecrets;
+var
+  Remaining: string;
+  Separator: Integer;
+begin
+  Remaining := SecretNames + ',';
+  while Remaining <> '' do
+  begin
+    Separator := Pos(',', Remaining);
+    RegDeleteValue(HKLM, EnvironmentRegistryKey, Copy(Remaining, 1, Separator - 1));
+    Delete(Remaining, 1, Separator);
+  end;
 end;
 
 procedure ConfigureGateway;
@@ -55,7 +69,25 @@ begin
   SetPropertyValue(PropertiesPath, 'server.port', GetBackendPort);
 end;
 
+
 procedure ConfigureFrontend;
+var
+  ConfigPath: string;
+  ConfigContent: string;
 begin
-  SetPropertyValue(ExpandConstant('{app}\frontend\.env.production'), 'BACKEND_URL', 'http://' + GetHost('') + ':' + GetBackendPort);
+  ConfigPath := ExpandConstant('{app}\frontend\public\config.js');
+
+  ConfigContent :=
+    'window.__SUPERBATCH_CONFIG__ = {' + #13#10 +
+    '    API_URL: "http://' + GetHost('') + ':' + GetBackendPort + '/api",' + #13#10 +
+    '};' + #13#10;
+
+  if not SaveStringToFile(ConfigPath, ConfigContent, False) then
+    RaiseException('Unable to write frontend configuration: ' + ConfigPath);
+end;
+
+
+function GetCorsOrigins(Param: string): string;
+begin
+  Result := 'http://' + GetHost('') + ':' + GetPort('') + ',http://localhost:' + GetPort('');
 end;

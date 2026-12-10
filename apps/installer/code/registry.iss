@@ -1,10 +1,17 @@
+#define EnvLine(VarName, VarData, Condition) \
+  "Root: HKLM; Subkey: """ + EnvironmentKey + """; ValueType: string; ValueName: """ + VarName + """; ValueData: """ + VarData + """; Flags: uninsdeletevalue; Check: " + Condition
+
+#define EnvCode(VarName, Func, Condition) \
+  EnvLine(VarName, "{code:" + Func + "}", Condition)
+
 [Registry]
 Root: HKLM; Subkey: "{#SettingsKey}"; Flags: uninsdeletekey
-Root: HKLM; Subkey: "{#EnvironmentKey}"; ValueType: string; ValueName: "HOSTNAME"; ValueData: "{code:GetHost}"; Flags: uninsdeletevalue; Check: IsFreshInstall
-Root: HKLM; Subkey: "{#EnvironmentKey}"; ValueType: string; ValueName: "PORT"; ValueData: "{code:GetPort}"; Flags: uninsdeletevalue; Check: IsFreshInstall
-Root: HKLM; Subkey: "{#EnvironmentKey}"; ValueType: string; ValueName: "DB_URL"; ValueData: "{code:GetDbUrl}"; Flags: uninsdeletevalue; Check: IsFreshServerInstall
-Root: HKLM; Subkey: "{#EnvironmentKey}"; ValueType: string; ValueName: "DB_USERNAME"; ValueData: "{code:GetDbUser}"; Flags: uninsdeletevalue; Check: IsFreshServerInstall
-Root: HKLM; Subkey: "{#EnvironmentKey}"; ValueType: string; ValueName: "DB_PASSWORD"; ValueData: "{code:GetDbPassword}"; Flags: uninsdeletevalue; Check: IsFreshServerInstall
-Root: HKLM; Subkey: "{#EnvironmentKey}"; ValueType: string; ValueName: "JWT_EXP"; ValueData: "86400000"; Flags: uninsdeletevalue; Check: IsFreshServerInstall
-Root: HKLM; Subkey: "{#EnvironmentKey}"; ValueType: string; ValueName: "LICENSE_SERVER_URL"; ValueData: "http://localhost:8081"; Flags: uninsdeletevalue; Check: IsFreshServerInstall
-Root: HKLM; Subkey: "{#EnvironmentKey}"; ValueType: string; ValueName: "LICENSE_PUBLIC_KEY"; ValueData: "{#LicensePublicKey}"; Flags: uninsdeletevalue; Check: IsFreshServerInstall
+{#EnvCode("HOSTNAME", "GetHost", "IsFreshInstall")}
+{#EnvCode("PORT", "GetPort", "IsFreshInstall")}
+{#EnvCode("DB_URL", "GetDbUrl", "IsFreshServerInstall")}
+{#EnvCode("DB_USERNAME", "GetDbUser", "IsFreshServerInstall")}
+{#EnvCode("DB_PASSWORD", "GetDbPassword", "IsFreshServerInstall")}
+{#EnvLine("JWT_EXP", "86400000", "IsFreshServerInstall")}
+{#EnvLine("LICENSE_SERVER_URL", "http://localhost:8081", "IsFreshServerInstall")}
+{#EnvLine("LICENSE_PUBLIC_KEY", LicensePublicKey, "IsFreshServerInstall")}
+{#EnvCode("CORS_ALLOWED_ORIGINS", "GetCorsOrigins", "IsFreshServerInstall")}

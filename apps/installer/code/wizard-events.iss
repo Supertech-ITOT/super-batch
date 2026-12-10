@@ -76,5 +76,8 @@ end;
 procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
 begin
   if CurUninstallStep = usUninstall then
+  begin
     RemoveSuperBatchServices;
+    RemoveMachineSecrets;
+  end;
 end;

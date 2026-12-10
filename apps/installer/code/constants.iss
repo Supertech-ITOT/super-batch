@@ -17,3 +17,5 @@ const
   DigitCharacters = '0123456789';
   FieldRowHeight = 48;
   ColumnGap = 16;
+  SecretNames = 'JWT_SECRET,OPCUA_ENCRYPTION_SECRET,GATEWAY_INTERNAL_SECRET';
+  EnvironmentRegistryKey = '{#EnvironmentKey}';
