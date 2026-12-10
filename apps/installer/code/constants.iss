@@ -19,3 +19,5 @@ const
   ColumnGap = 16;
   SecretNames = 'JWT_SECRET,OPCUA_ENCRYPTION_SECRET,GATEWAY_INTERNAL_SECRET';
   EnvironmentRegistryKey = '{#EnvironmentKey}';
+  FrontendFirewallRule = '{#AppName} Frontend Port';
+  BackendFirewallRule = '{#AppName} Backend Port';

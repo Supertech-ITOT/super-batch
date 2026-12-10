@@ -71,6 +71,7 @@ begin
   ConfigureGateway;
   ConfigureFrontend;
   InstallSuperBatchServices;
+  OpenFirewallPorts(GetPort(''), GetBackendPort);
 end;
 
 procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
@@ -79,5 +80,6 @@ begin
   begin
     RemoveSuperBatchServices;
     RemoveMachineSecrets;
+    CloseFirewallPorts;
   end;
 end;

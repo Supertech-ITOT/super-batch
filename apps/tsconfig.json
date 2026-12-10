@@ -9,5 +9,5 @@
     "types": ["node"],
     "noEmit": true
   },
-  "include": ["installer/**/*.ts"]
+  "include": ["installer/**/*.ts", "dev-env.ts"]
 }

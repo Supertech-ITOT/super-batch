@@ -17,5 +17,6 @@
 #include "code\client-installation.iss"
 #include "code\update-installation.iss"
 #include "code\nssm-installation.iss"
+#include "code\firewall.iss"
 #include "code\app-config.iss"
 #include "code\wizard-events.iss"

@@ -1,9 +1,19 @@
 import fs from "node:fs";
 import { log } from "./logger.js";
+import path from "node:path";
 
 export function clean(directory: string): void {
-  fs.rmSync(directory, { recursive: true, force: true });
   fs.mkdirSync(directory, { recursive: true });
+
+  for (const entry of fs.readdirSync(directory)) {
+    fs.rmSync(path.join(directory, entry), {
+      recursive: true,
+      force: true,
+      maxRetries: 10,
+      retryDelay: 300,
+    });
+  }
+
   log.success("Cleaned distribution directory.");
 }
 
