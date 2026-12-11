@@ -73,6 +73,10 @@ export const queryKeys = {
     all: ["plant-hierarchy"] as const,
   },
 
+  equipmentHierarchy: {
+    all: ["equipment-hierarchy"] as const,
+  },
+
   modules: {
     all: ["modules"] as const,
   },

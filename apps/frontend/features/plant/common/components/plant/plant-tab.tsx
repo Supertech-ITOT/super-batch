@@ -1,6 +1,6 @@
 "use client";
 
-import { LayoutGrid, LucideClipboardCheck, MessageSquareQuoteIcon, Package, Workflow } from "lucide-react";
+import { LayoutGrid, LucideClipboardCheck, MessageSquareQuoteIcon, Network, Package, SlidersHorizontal, Workflow } from "lucide-react";
 
 import CommonTabs, { TabItem } from "@/common/components/common-tabs";
 
@@ -29,6 +29,16 @@ const tabs: TabItem[] = [
     label: "Check Parameter",
     path: "/PlantModel/check-parameter/",
     icon: LucideClipboardCheck,
+  },
+  {
+    label: "Opc UA",
+    path: "/PlantModel/opc-ua/",
+    icon: Network,
+  },
+  {
+    label: "Control Module",
+    path: "/PlantModel/control-module/",
+    icon: SlidersHorizontal,
   },
 ];
 
