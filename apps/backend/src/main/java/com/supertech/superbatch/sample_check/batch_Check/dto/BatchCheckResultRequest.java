@@ -5,9 +5,11 @@ import jakarta.validation.constraints.NotNull;
 
 public record BatchCheckResultRequest(
 
-        @NotNull(message = "Check Parameter is required") Long checkParameterId,
+                @NotNull(message = "Check Parameter is required") Long checkParameterId,
 
-        @NotBlank(message = "Value is required") String value
+                @NotBlank(message = "Value is required") String value,
+
+                Boolean isPassed
 
 ) {
 }

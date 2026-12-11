@@ -71,11 +71,14 @@ export const columns = (setDialog: React.Dispatch<React.SetStateAction<CheckPara
     header: "Range / Options",
     cell: ({ row }) => {
       const checkParameter = row.original;
+
       if (checkParameter.type === CheckParameterType.QUANTITATIVE) {
-        return (
+        return checkParameter.isMinMax ? (
           <span>
             {checkParameter.min} - {checkParameter.max}
           </span>
+        ) : (
+          <span>N/A</span>
         );
       }
 
@@ -94,7 +97,6 @@ export const columns = (setDialog: React.Dispatch<React.SetStateAction<CheckPara
           <div>
             <span className="font-medium">Allowed:</span> {allowedOptions || "-"}
           </div>
-
           <div>
             <span className="font-medium">Not Allowed:</span> {notAllowedOptions || "-"}
           </div>

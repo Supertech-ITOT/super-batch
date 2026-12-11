@@ -58,7 +58,7 @@ export const batchQualityCheckPdfColunns: PDFColumnDef<QualityCheckSampleResult>
     cell: ({ row }) => {
       const checkParameter = row.original;
       if (checkParameter.type === CheckParameterType.QUANTITATIVE) {
-        return <Text style={cellStyle}>{`${checkParameter.min ?? "-"} - ${checkParameter.max ?? "-"}`}</Text>;
+        return <Text style={cellStyle}>{checkParameter.isMinMax ? `${checkParameter.min ?? "-"} - ${checkParameter.max ?? "-"}` : "N/A"}</Text>;
       }
       const allowedOptions = checkParameter.allowedOptions?.join(", ") || "-";
       const notAllowedOptions = checkParameter.notAllowedOptions?.join(", ") || "-";

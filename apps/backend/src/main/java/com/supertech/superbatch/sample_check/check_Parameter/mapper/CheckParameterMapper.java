@@ -22,7 +22,6 @@ public class CheckParameterMapper {
         public CheckParameterResponse toResponse(CheckParameter checkParameter) {
                 List<CheckParameterOptionsResponse> options = checkParameter.getCheckParameterOptions().stream()
                                 .map(this::toOptionsResponse).toList();
-
                 return CheckParameterResponse.builder()
                                 .id(checkParameter.getId())
                                 .name(checkParameter.getName())
@@ -33,6 +32,7 @@ public class CheckParameterMapper {
                                 .type(checkParameter.getType())
                                 .min(checkParameter.getMin())
                                 .max(checkParameter.getMax())
+                                .isMinMax(checkParameter.isMinMax())
                                 .options(options)
                                 .build();
         }
@@ -42,8 +42,9 @@ public class CheckParameterMapper {
                 return CheckParameter.builder()
                                 .name(request.name())
                                 .type(request.type())
-                                .min(quantitative ? request.min() : 0)
-                                .max(quantitative ? request.max() : 0)
+                                .min(quantitative && request.isMinMax() ? request.min() : 0)
+                                .max(quantitative && request.isMinMax() ? request.max() : 0)
+                                .isMinMax(request.isMinMax())
                                 .materials(new LinkedHashSet<>(materials))
                                 .build();
         }
@@ -55,8 +56,9 @@ public class CheckParameterMapper {
 
                 checkParameter.setName(request.name());
                 checkParameter.setType(request.type());
-                checkParameter.setMin(quantitative ? request.min() : 0);
-                checkParameter.setMax(quantitative ? request.max() : 0);
+                checkParameter.setMin(quantitative && request.isMinMax() ? request.min() : 0);
+                checkParameter.setMax(quantitative && request.isMinMax() ? request.max() : 0);
+                checkParameter.setMinMax(request.isMinMax());
                 checkParameter.setMaterials(new LinkedHashSet<>(materials));
         }
 
@@ -80,6 +82,7 @@ public class CheckParameterMapper {
                                 .type(checkParameter.getType().name())
                                 .min(checkParameter.getMin())
                                 .max(checkParameter.getMax())
+                                .isMinMax(checkParameter.isMinMax())
                                 .options(
                                                 checkParameter.getCheckParameterOptions().stream()
                                                                 .map(option -> option.getValue() + " (allowed: "

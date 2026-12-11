@@ -23,6 +23,8 @@ import {
 } from "../schemas/checkParameter.schema";
 import { CheckParameterType } from "../types/checkParameter.types";
 import QualitativeOptions from "./qualitative-options";
+import { Switch } from "@/common/components/ui/switch";
+import { Label } from "@/common/components/ui/label";
 
 type Props = {
   open: boolean;
@@ -48,12 +50,10 @@ export default function CreateCheckParameterDialog({ open, onClose }: Props) {
   });
 
   const parameterType = watch("type");
-
   const allowedOptions = watch("allowedOptions") ?? [];
   const notAllowedOptions = watch("notAllowedOptions") ?? [];
-
+  const isMinMax = watch("isMinMax");
   const loading = materialsIsLoading || isCreating || isSubmitting;
-
   const finishedProducts = materials?.filter((material) => material.materialType === MaterialType.FINISHED_PRODUCT) ?? [];
 
   const onSubmit = async (formData: CheckParameterFormValues) => {
@@ -66,6 +66,7 @@ export default function CreateCheckParameterDialog({ open, onClose }: Props) {
         max: formData.type === CheckParameterType.QUANTITATIVE ? formData.max : undefined,
         allowedOptions: formData.type === CheckParameterType.QUALITATIVE ? formData.allowedOptions : undefined,
         notAllowedOptions: formData.type === CheckParameterType.QUALITATIVE ? formData.notAllowedOptions : undefined,
+        isMinMax: formData.isMinMax,
       });
 
       toast.success(res.message ?? "Quality check parameter created successfully");
@@ -160,43 +161,41 @@ export default function CreateCheckParameterDialog({ open, onClose }: Props) {
         />
 
         {parameterType === CheckParameterType.QUANTITATIVE && (
-          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-            <TextInput
-              label="Minimum Value"
-              icon={Ruler}
-              type="number"
-              placeholder="Enter minimum value"
-              disabled={loading}
-              value={watch("min") !== undefined ? String(watch("min")) : ""}
-              onChange={(e) => {
-                const value = e.target.value;
+          <div className="space-y-2">
+            <div className="flex items-center justify-between">
+              <Label htmlFor="isMinMax">Minimum & Maximum Range</Label>
+              <Controller
+                control={control}
+                name="isMinMax"
+                render={({ field }) => <Switch id="isMinMax" checked={field.value} onCheckedChange={field.onChange} disabled={loading} />}
+              />
+            </div>
 
-                setValue("min", value === "" ? undefined : Number(value), {
-                  shouldValidate: true,
-                  shouldDirty: true,
-                });
-              }}
-            />
-
-            <TextInput
-              label="Maximum Value"
-              icon={Ruler}
-              type="number"
-              placeholder="Enter maximum value"
-              disabled={loading}
-              value={watch("max") !== undefined ? String(watch("max")) : ""}
-              onChange={(e) => {
-                const value = e.target.value;
-
-                setValue("max", value === "" ? undefined : Number(value), {
-                  shouldValidate: true,
-                  shouldDirty: true,
-                });
-              }}
-            />
+            {isMinMax && (
+              <div className="flex items-center gap-2">
+                <TextInput
+                  type="number"
+                  placeholder="Min"
+                  disabled={loading}
+                  {...register("min", {
+                    setValueAs: (value) => (value === "" ? undefined : Number(value)),
+                  })}
+                />
+                <span className="text-muted-foreground">-</span>
+                <TextInput
+                  type="number"
+                  placeholder="Max"
+                  disabled={loading}
+                  {...register("max", {
+                    setValueAs: (value) => (value === "" ? undefined : Number(value)),
+                  })}
+                />
+              </div>
+            )}
           </div>
         )}
 
+        
         {parameterType === CheckParameterType.QUALITATIVE && (
           <QualitativeOptions
             loading={loading}

@@ -63,44 +63,6 @@ export const qualityCheckColumns = ({ register, setValue, remove }: QualityCheck
   },
 
   {
-    id: "specifications",
-    header: "Specifications",
-    cell: ({ row }) => {
-      const parameter = row.original.parameter;
-      if (parameter.type === CheckParameterType.QUANTITATIVE) {
-        return (
-          <span>
-            {parameter.min ?? "—"} - {parameter.max ?? "—"}
-          </span>
-        );
-      }
-
-      const allowed = parameter.options
-        ?.filter((option) => option.isAllowed)
-        .map((option) => option.value)
-        .join(", ");
-
-      const notAllowed = parameter.options
-        ?.filter((option) => !option.isAllowed)
-        .map((option) => option.value)
-        .join(", ");
-
-      return (
-        <div className="text-sm">
-          <div>
-            <span className="font-medium">Allowed:</span> {allowed || "-"}
-          </div>
-          <div>
-            <span className="font-medium">Not Allowed:</span> {notAllowed || "-"}
-          </div>
-        </div>
-      );
-    },
-    meta: {
-      align: "left",
-    },
-  },
-  {
     id: "result",
     header: "Result",
     cell: ({ row }) => {
@@ -144,7 +106,61 @@ export const qualityCheckColumns = ({ register, setValue, remove }: QualityCheck
       align: "left",
     },
   },
+  {
+    id: "rangeOptions",
+    header: "Range / Options",
+    cell: ({ row }) => {
+      const field = row.original;
+      const parameter = field.parameter;
 
+      if (parameter.type === CheckParameterType.QUANTITATIVE) {
+        return parameter.isMinMax ? (
+          <span>
+            {parameter.min ?? "—"} - {parameter.max ?? "—"}
+          </span>
+        ) : (
+          <SearchableSelect<string>
+            value={field.isPassed === true ? "PASS" : field.isPassed === false ? "FAIL" : ""}
+            onChange={(value) => {
+              setValue(`results.${field.formIndex}.isPassed`, value === "PASS" ? true : value === "FAIL" ? false : null, {
+                shouldValidate: true,
+                shouldDirty: true,
+              });
+            }}
+            options={[
+              { value: "PASS", label: "Pass" },
+              { value: "FAIL", label: "Fail" },
+            ]}
+            placeholder="Select status"
+          />
+        );
+      }
+
+      const allowed = parameter.options
+        ?.filter((option) => option.isAllowed)
+        .map((option) => option.value)
+        .join(", ");
+
+      const notAllowed = parameter.options
+        ?.filter((option) => !option.isAllowed)
+        .map((option) => option.value)
+        .join(", ");
+
+      return (
+        <div className="space-y-1 text-sm">
+          <div>
+            <span className="font-medium">Allowed:</span> {allowed || "-"}
+          </div>
+          <div>
+            <span className="font-medium">Not Allowed:</span> {notAllowed || "-"}
+          </div>
+        </div>
+      );
+    },
+    meta: {
+      align: "left",
+    },
+  },
   {
     id: "actions",
     header: "Action",

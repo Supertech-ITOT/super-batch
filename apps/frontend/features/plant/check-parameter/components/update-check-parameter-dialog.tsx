@@ -21,6 +21,8 @@ import { ClipboardCheck, Package, Ruler, Settings2 } from "lucide-react";
 import { TextInput } from "@/common/components/form/text-input";
 import SearchableSelect from "@/common/components/form/searchable-select";
 import QualitativeOptions from "./qualitative-options";
+import { Label } from "@/common/components/ui/label";
+import { Switch } from "@/common/components/ui/switch";
 
 type Props = {
   open: boolean;
@@ -52,6 +54,7 @@ export default function UpdateCheckParameterDialog({ open, onClose, checkParamet
 
   const allowedOptions = watch("allowedOptions") ?? [];
   const notAllowedOptions = watch("notAllowedOptions") ?? [];
+  const isMinMax = watch("isMinMax");
 
   const finishedProducts = materials?.filter((material) => material.materialType === MaterialType.FINISHED_PRODUCT) ?? [];
 
@@ -73,6 +76,7 @@ export default function UpdateCheckParameterDialog({ open, onClose, checkParamet
       max: parameter.max ?? undefined,
       allowedOptions: allowed,
       notAllowedOptions: notAllowed,
+      isMinMax: parameter.isMinMax,
     });
   }, [parameter, open, reset]);
 
@@ -92,6 +96,7 @@ export default function UpdateCheckParameterDialog({ open, onClose, checkParamet
           max: formData.type === CheckParameterType.QUANTITATIVE ? formData.max : undefined,
           allowedOptions: formData.type === CheckParameterType.QUALITATIVE ? formData.allowedOptions : undefined,
           notAllowedOptions: formData.type === CheckParameterType.QUALITATIVE ? formData.notAllowedOptions : undefined,
+          isMinMax: formData.isMinMax,
         },
       });
 
@@ -194,40 +199,37 @@ export default function UpdateCheckParameterDialog({ open, onClose, checkParamet
         {/* QUANTITIVE */}
 
         {parameterType === CheckParameterType.QUANTITATIVE && (
-          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-            <TextInput
-              label="Minimum Value"
-              icon={Ruler}
-              type="number"
-              placeholder="Enter minimum value"
-              disabled={loading}
-              value={watch("min") !== undefined ? String(watch("min")) : ""}
-              onChange={(e) => {
-                const value = e.target.value;
+          <div className="space-y-2">
+            <div className="flex items-center justify-between">
+              <Label htmlFor="isMinMax">Minimum & Maximum Range</Label>
+              <Controller
+                control={control}
+                name="isMinMax"
+                render={({ field }) => <Switch id="isMinMax" checked={field.value} onCheckedChange={field.onChange} disabled={loading} />}
+              />
+            </div>
 
-                setValue("min", value === "" ? undefined : Number(value), {
-                  shouldValidate: true,
-                  shouldDirty: true,
-                });
-              }}
-            />
-
-            <TextInput
-              label="Maximum Value"
-              icon={Ruler}
-              type="number"
-              placeholder="Enter maximum value"
-              disabled={loading}
-              value={watch("max") !== undefined ? String(watch("max")) : ""}
-              onChange={(e) => {
-                const value = e.target.value;
-
-                setValue("max", value === "" ? undefined : Number(value), {
-                  shouldValidate: true,
-                  shouldDirty: true,
-                });
-              }}
-            />
+            {isMinMax && (
+              <div className="flex items-center gap-2">
+                <TextInput
+                  type="number"
+                  placeholder="Min"
+                  disabled={loading}
+                  {...register("min", {
+                    setValueAs: (value) => (value === "" ? undefined : Number(value)),
+                  })}
+                />
+                <span className="text-muted-foreground">-</span>
+                <TextInput
+                  type="number"
+                  placeholder="Max"
+                  disabled={loading}
+                  {...register("max", {
+                    setValueAs: (value) => (value === "" ? undefined : Number(value)),
+                  })}
+                />
+              </div>
+            )}
           </div>
         )}
 

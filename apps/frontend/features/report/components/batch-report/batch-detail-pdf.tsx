@@ -9,7 +9,7 @@ import { BatchReportResponse, ReportMetadataResponse } from "../../types/report.
 import { minutesToADuration } from "@/common/utils/duration.util";
 import batchSopsPdfColumns from "./batch-sops-pdf-columns";
 import { batchMaterialPdfColunns } from "./batch-material-pdf-columns";
-import { batchQualityCheckPdfColunns } from "./batch-quality-check-pdf";
+import { batchQualityCheckPdfColunns } from "./batch-quality-check-pdf-columns";
 import PDFStatsCard from "@/common/components/pdf/elements/PDFStatsCard";
 import { PDFBadge } from "@/common/components/pdf/elements/PDFBadge";
 

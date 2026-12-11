@@ -31,6 +31,8 @@ export const checkParameterSchema = z
 
     max: z.number().optional(),
 
+    isMinMax: z.boolean(),
+
     allowedOptions: z
       .array(
         z
@@ -65,20 +67,22 @@ export const checkParameterSchema = z
   })
   .superRefine((data, ctx) => {
     if (data.type === CheckParameterType.QUANTITATIVE) {
-      if (data.min === undefined) {
-        ctx.addIssue({
-          code: "custom",
-          path: ["min"],
-          message: "Minimum value is required",
-        });
-      }
+      if (data.isMinMax) {
+        if (data.min === undefined) {
+          ctx.addIssue({
+            code: "custom",
+            path: ["min"],
+            message: "Minimum value is required",
+          });
+        }
 
-      if (data.max === undefined) {
-        ctx.addIssue({
-          code: "custom",
-          path: ["max"],
-          message: "Maximum value is required",
-        });
+        if (data.max === undefined) {
+          ctx.addIssue({
+            code: "custom",
+            path: ["max"],
+            message: "Maximum value is required",
+          });
+        }
       }
 
       if (
@@ -111,8 +115,9 @@ export const checkParameterDefaultValues: CheckParameterFormValues = {
   name: "",
   materialIds: [],
   type: CheckParameterType.QUANTITATIVE,
-  min: 0,
-  max: 0,
+  min: undefined,
+  max: undefined,
+  isMinMax: true,
   allowedOptions: [],
   notAllowedOptions: [],
 };

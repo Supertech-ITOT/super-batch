@@ -27,6 +27,8 @@ type Prop = {
 export default function QualityCheckDialog({ id }: Prop) {
   const { mutateAsync: createBatchCheck, isPending: isCreating } = useCreateBatchCheck();
   const { data: checkParameters } = useGetCheckParameters();
+  const schema = useMemo(() => batchCheckSchema(checkParameters ?? []), [checkParameters]);
+
   const {
     handleSubmit,
     reset,
@@ -35,7 +37,7 @@ export default function QualityCheckDialog({ id }: Prop) {
     setValue,
     formState: { isSubmitting, errors },
   } = useForm<BatchCheckFormValues>({
-    resolver: zodResolver(batchCheckSchema),
+    resolver: zodResolver(schema),
     defaultValues: batchCheckDefaultValues,
   });
   const { fields, replace, remove } = useFieldArray({ control, name: "results" });
@@ -50,6 +52,7 @@ export default function QualityCheckDialog({ id }: Prop) {
       checkParameters.map((parameter) => ({
         checkParameterId: parameter.id,
         value: "",
+        isPassed: null,
       })),
     );
   }, [checkParameters, replace]);
@@ -64,6 +67,7 @@ export default function QualityCheckDialog({ id }: Prop) {
         {
           ...field,
           value: watchedResults?.[formIndex]?.value ?? "",
+          isPassed: watchedResults?.[formIndex]?.isPassed ?? null,
           parameter,
           formIndex,
         },
@@ -90,6 +94,7 @@ export default function QualityCheckDialog({ id }: Prop) {
         results: (checkParameters ?? []).map((parameter) => ({
           checkParameterId: parameter.id,
           value: "",
+          isPassed: null,
         })),
       });
     } catch (error) {

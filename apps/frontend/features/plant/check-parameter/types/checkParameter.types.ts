@@ -16,6 +16,7 @@ export interface CheckParameterResponse {
   type: CheckParameterType;
   min: number;
   max: number;
+  isMinMax: boolean;
   options: CheckParameterOption[];
 }
 
@@ -25,6 +26,7 @@ export interface CheckParameterRequest {
   type: CheckParameterType;
   min?: number;
   max?: number;
+  isMinMax: boolean;
   allowedOptions?: string[];
   notAllowedOptions?: string[];
 }

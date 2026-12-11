@@ -1,6 +1,7 @@
 export interface BatchCheckResultRequest {
   checkParameterId: number;
   value: string;
+  isPassed: boolean | null;
 }
 
 export interface BatchCheckRequest {

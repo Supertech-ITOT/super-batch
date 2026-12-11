@@ -44,6 +44,7 @@ public record QualityCheckResponse(
                         Integer loop,
                         Double min,
                         Double max,
+                        Boolean isMinMax,
                         List<String> allowedOptions,
                         List<String> notAllowedOptions,
                         ResultStatus resultStatus) {

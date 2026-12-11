@@ -176,6 +176,7 @@ export interface QualityCheckSampleResult {
     type: CheckParameterType;
     min?: number;
     max?: number;
+    isMinMax: boolean;
     allowedOptions?: string[];
     notAllowedOptions?: string[];
     resultStatus: ResultStatus;

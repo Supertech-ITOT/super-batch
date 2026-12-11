@@ -12,18 +12,20 @@ import lombok.Builder;
 
 @Builder
 public record CheckParameterRequest(
-                @NotBlank(message = "Name is required") @Size(max = 100, message = "Name must not exceed 100 characters") String name,
+        @NotBlank(message = "Name is required") @Size(max = 100, message = "Name must not exceed 100 characters") String name,
 
-                @NotEmpty(message = "At least one material is required") List<@NotNull(message = "Material ID cannot be null") Long> materialIds,
+        @NotEmpty(message = "At least one material is required") List<@NotNull(message = "Material ID cannot be null") Long> materialIds,
 
-                @NotNull(message = "Type is required") CheckParameterType type,
+        @NotNull(message = "Type is required") CheckParameterType type,
 
-                Double min,
+        Double min,
 
-                Double max,
+        Double max,
 
-                List<String> allowedOptions,
+        @NotNull(message = "isMinMax is required") Boolean isMinMax,
 
-                List<String> notAllowedOptions) {
+        List<String> allowedOptions,
+
+        List<String> notAllowedOptions) {
 
 }

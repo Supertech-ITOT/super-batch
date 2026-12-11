@@ -42,7 +42,8 @@ public class ReportSpecification {
                 predicates.add(cb.greaterThanOrEqualTo(root.get("startDateTime"), request.fromDate()));
             }
             if (request.toDate() != null) {
-                predicates.add(cb.lessThanOrEqualTo(root.get("endDateTime"), request.toDate()));
+                predicates.add(
+                        cb.lessThanOrEqualTo(root.get("endDateTime"), request.toDate().plusDays(1).atStartOfDay()));
             }
             return cb.and(predicates.toArray(new Predicate[0]));
         };

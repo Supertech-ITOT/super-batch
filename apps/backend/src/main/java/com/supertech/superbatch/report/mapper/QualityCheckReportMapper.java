@@ -88,6 +88,7 @@ public class QualityCheckReportMapper {
                                 .type(parameter.getType())
                                 .min(parameter.getMin())
                                 .max(parameter.getMax())
+                                .isMinMax(parameter.isMinMax())
                                 .allowedOptions(options.stream()
                                                 .filter(CheckParameterOptions::isAllowed)
                                                 .map(CheckParameterOptions::getValue)

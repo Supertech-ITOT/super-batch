@@ -29,6 +29,9 @@ public class CheckParameter {
 
     private Double max;
 
+    @Builder.Default
+    private boolean isMinMax = true;
+
     @OneToMany(mappedBy = "checkParameter")
     @OrderBy("value ASC")
     @Builder.Default
