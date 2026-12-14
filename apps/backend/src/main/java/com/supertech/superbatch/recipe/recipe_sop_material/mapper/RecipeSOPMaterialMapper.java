@@ -42,4 +42,12 @@ public class RecipeSOPMaterialMapper {
                 .stdQty(recipeSOPMaterial.getStdQty())
                 .build();
     }
+
+    public RecipeSOPMaterial copyFor(RecipeSOPMaterial source, RecipeSOP newSOP) {
+        return RecipeSOPMaterial.builder()
+                .recipeSOP(newSOP)
+                .material(source.getMaterial())
+                .stdQty(source.getStdQty())
+                .build();
+    }
 }

@@ -42,4 +42,12 @@ public class RecipeSOPParameterMapper {
                 .stdValue(recipeSOPParameter.getStdValue())
                 .build();
     }
+
+    public RecipeSOPParameter copyFor(RecipeSOPParameter source, RecipeSOP newSOP) {
+        return RecipeSOPParameter.builder()
+                .recipeSOP(newSOP)
+                .parameter(source.getParameter())
+                .stdValue(source.getStdValue())
+                .build();
+    }
 }

@@ -60,8 +60,16 @@ export const updateRecipeSchema = baseRecipeSchema.omit({
     unitId: true,
 });
 
+export const saveAsRecipeSchema = baseRecipeSchema.omit({
+    batchSize: true,
+    materialId: true,
+    unitId: true,
+    status: true,
+});
+
 export type CreateRecipeSchema = z.infer<typeof createRecipeSchema>;
 export type UpdateRecipeSchema = z.infer<typeof updateRecipeSchema>;
+export type SaveAsRecipeSchema = z.infer<typeof saveAsRecipeSchema>;
 
 export const recipeDefaultValues: CreateRecipeSchema = {
     name: "",
@@ -69,4 +77,5 @@ export const recipeDefaultValues: CreateRecipeSchema = {
     batchSize: 0,
     materialId: 0,
     unitId: 0,
+
 };

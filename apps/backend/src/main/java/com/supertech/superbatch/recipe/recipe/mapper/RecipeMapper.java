@@ -1,9 +1,11 @@
 package com.supertech.superbatch.recipe.recipe.mapper;
 
+import java.util.LinkedHashSet;
+import java.util.Set;
+import java.util.stream.Collectors;
+
 import org.springframework.stereotype.Component;
-
 import lombok.RequiredArgsConstructor;
-
 import com.supertech.superbatch.manager.user.entity.User;
 import com.supertech.superbatch.plant.material.entity.Material;
 import com.supertech.superbatch.plant.unit.entity.Unit;
@@ -11,15 +13,19 @@ import com.supertech.superbatch.recipe.recipe.dto.CreateRecipeRequest;
 import com.supertech.superbatch.recipe.recipe.dto.MaterialRecipeResponse;
 import com.supertech.superbatch.recipe.recipe.dto.RecipeAudit;
 import com.supertech.superbatch.recipe.recipe.dto.RecipeResponse;
+import com.supertech.superbatch.recipe.recipe.dto.SaveAsRecipeRequest;
 import com.supertech.superbatch.recipe.recipe.dto.UnitRecipeResponse;
 import com.supertech.superbatch.recipe.recipe.dto.UpdateRecipeRequest;
 import com.supertech.superbatch.recipe.recipe.dto.UserRecipeResponse;
 import com.supertech.superbatch.recipe.recipe.entity.Recipe;
 import com.supertech.superbatch.recipe.recipe.enums.RecipeStatus;
+import com.supertech.superbatch.recipe.recipe_sop.entity.RecipeSOP;
+import com.supertech.superbatch.recipe.recipe_sop.mapper.RecipeSOPMapper;
 
 @Component
 @RequiredArgsConstructor
 public class RecipeMapper {
+    private final RecipeSOPMapper recipeSOPMapper;
 
     public RecipeResponse toResponse(Recipe recipe) {
         return RecipeResponse.builder()
@@ -96,6 +102,26 @@ public class RecipeMapper {
                 .createdBy(recipe.getCreatedBy().getName())
                 .build();
 
+    }
+
+    public Recipe saveAs(Recipe recipe, SaveAsRecipeRequest request, User user) {
+        Recipe newRecipe = Recipe.builder()
+                .name(request.name())
+                .description(request.description())
+                .batchSize(recipe.getBatchSize())
+                .material(recipe.getMaterial())
+                .unit(recipe.getUnit())
+                .createdBy(user)
+                .status(RecipeStatus.UNRELEASED)
+                .build();
+
+        Set<RecipeSOP> copiedSops = recipe.getSops().stream()
+                .map(sop -> recipeSOPMapper.copyFor(sop, newRecipe))
+                .collect(Collectors.toCollection(LinkedHashSet::new));
+
+        newRecipe.setSops(copiedSops);
+
+        return newRecipe;
     }
 
 }

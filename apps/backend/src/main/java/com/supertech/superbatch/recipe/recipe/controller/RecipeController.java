@@ -16,6 +16,7 @@ import com.supertech.superbatch.common.dto.ApiResponse;
 import com.supertech.superbatch.common.security.UserContextService;
 import com.supertech.superbatch.recipe.recipe.dto.CreateRecipeRequest;
 import com.supertech.superbatch.recipe.recipe.dto.RecipeResponse;
+import com.supertech.superbatch.recipe.recipe.dto.SaveAsRecipeRequest;
 import com.supertech.superbatch.recipe.recipe.dto.UpdateRecipeRequest;
 import com.supertech.superbatch.recipe.recipe.enums.RecipeStatus;
 import com.supertech.superbatch.recipe.recipe.service.RecipeService;
@@ -54,6 +55,14 @@ public class RecipeController {
                         @Valid @RequestBody UpdateRecipeRequest request) {
                 recipeService.update(id, request);
                 return ResponseEntity.ok(ApiResponse.success("Recipe updated successfully", null));
+        }
+
+        @PostMapping("/{id}/save-as")
+        public ResponseEntity<ApiResponse<Void>> saveAs(@PathVariable Long id,
+                        @Valid @RequestBody SaveAsRecipeRequest request) {
+                Long userId = userContextService.getCurrentUserId();
+                recipeService.saveAs(id, request, userId);
+                return ResponseEntity.ok(ApiResponse.success("Recipe save as successfully", null));
         }
 
         @DeleteMapping("/{id}")

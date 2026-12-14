@@ -30,6 +30,11 @@ export interface UpdateRecipeRequest {
     status: string;
 }
 
+export interface SaveAsRecipeRequest {
+    name: string;
+    description: string;
+}
+
 
 
 export interface MaterialRecipeResponse {

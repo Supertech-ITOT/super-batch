@@ -10,14 +10,15 @@ import FeedbackState from "@/common/components/feedback-state";
 import RecipeSkeleton from "./recipe-skeleton";
 import DataTableSearch from "@/common/components/data-table/data-table-search";
 import { Button } from "@/common/components/ui/button";
-import { Eye, PencilLine, Plus, Rocket, Trash2 } from "lucide-react";
+import { Eye, PencilLine, Plus, Rocket, Save, Trash2 } from "lucide-react";
 import { DataTable } from "@/common/components/data-table/data-table";
 import columns from "./columns";
 import ReleaseRecipeDialog from "./release-recipe-dialog";
 import { RecipeStatus } from "../types/recipe.types";
+import SaveAsRecipeDialog from "./save-as-recipe-dialog";
 
 export type DialogProp = {
-  action: "create" | "edit" | "delete" | "release" | null;
+  action: "create" | "edit" | "delete" | "release" | "save-as" | null;
   id: number | null;
   open: boolean;
 };
@@ -69,6 +70,11 @@ export default function RecipeView() {
               onClick: (row) => setDialog({ action: "edit", id: row.id, open: true }),
             },
             {
+              label: "Save As",
+              icon: Save,
+              onClick: (row) => setDialog({ action: "save-as", id: row.id, open: true }),
+            },
+            {
               label: "Release",
               icon: Rocket,
               onClick: (row) => setDialog({ action: "release", id: row.id, open: true }),
@@ -88,6 +94,7 @@ export default function RecipeView() {
           {dialog.action === "create" && <CreateRecipeDialog open onClose={closeDialog} />}
           {dialog.action === "edit" && dialog.id !== null && <UpdateRecipeDialog open={dialog.open} recipeId={dialog.id} onClose={closeDialog} />}
           {dialog.action === "delete" && dialog.id !== null && <DeleteRecipeDialog open={dialog.open} recipeId={dialog.id} onClose={closeDialog} />}
+          {dialog.action === "save-as" && dialog.id !== null && <SaveAsRecipeDialog open={dialog.open} recipeId={dialog.id} onClose={closeDialog} />}
           {dialog.action === "release" && dialog.id !== null && <ReleaseRecipeDialog open={dialog.open} recipeId={dialog.id} onClose={closeDialog} />}
         </>
       }

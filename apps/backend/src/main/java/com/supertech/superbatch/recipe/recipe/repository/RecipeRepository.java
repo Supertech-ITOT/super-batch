@@ -37,6 +37,8 @@ public interface RecipeRepository extends JpaRepository<Recipe, Long> {
 
     boolean existsByNameIgnoreCaseAndDeletedFalse(String name);
 
+    boolean existsByNameIgnoreCaseAndDeletedFalseAndIdNot(String name, Long id);
+
     @Query(" SELECT DISTINCT r FROM Recipe r WHERE r.id = :id AND r.deleted = false")
     @EntityGraph(attributePaths = { "sops", "sops.fromEquipment", "sops.toEquipment", "unit" })
     Optional<Recipe> findByIdWithSopsAndEquipment(Long id);
