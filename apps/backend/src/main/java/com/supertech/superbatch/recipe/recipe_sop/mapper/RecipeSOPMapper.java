@@ -101,7 +101,6 @@ public class RecipeSOPMapper {
         recipeSOP.setFromEquipment(fromEquipment);
         recipeSOP.setToEquipment(toEquipment);
 
-
         // build materials
         if (request.materials() != null) {
             for (RecipeSOPMaterialRequest rm : request.materials()) {
@@ -150,5 +149,27 @@ public class RecipeSOPMapper {
                 .name(equipment.getName())
                 .code(equipment.getCode())
                 .build();
+    }
+
+    public RecipeSOP copyFor(RecipeSOP source, Recipe newRecipe) {
+
+        RecipeSOP newSOP = RecipeSOP.builder()
+                .stepNo(source.getStepNo())
+                .stdTime(source.getStdTime())
+                .recipe(newRecipe)
+                .transition(source.getTransition())
+                .action(source.getAction())
+                .message(source.getMessage())
+                .fromEquipment(source.getFromEquipment() != null ? source.getFromEquipment() : null)
+                .toEquipment(source.getToEquipment() != null ? source.getToEquipment() : null)
+                .build();
+
+        source.getMaterials().forEach(material -> newSOP.getMaterials().add(
+                recipeSOPMaterialMapper.copyFor(material, newSOP)));
+
+        source.getParameters().forEach(parameter -> newSOP.getParameters().add(
+                recipeSOPParameterMapper.copyFor(parameter, newSOP)));
+
+        return newSOP;
     }
 }

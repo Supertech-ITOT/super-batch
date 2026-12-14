@@ -1,15 +1,11 @@
 import { app } from "electron";
 import path from "path";
-
 import { PROTOCOL, isDev } from "./config";
 import { createWindow } from "./window/window-manager";
 import { registerIpcHandlers } from "./ipc/ipc-handlers";
-import {
-  getInitialDeepLink,
-  handleDeepLink,
-  handleSecondInstance,
-} from "./deep-links/deep-link-handler";
+import { getInitialDeepLink, handleDeepLink, handleSecondInstance, } from "./deep-links/deep-link-handler";
 import { parseDeepLink } from "./deep-links/deep-link.parser";
+import { registerDownloadEvents } from "./window/download-manager";
 
 const gotTheLock = app.requestSingleInstanceLock();
 
@@ -40,6 +36,7 @@ if (!gotTheLock) {
 
   app.whenReady().then(() => {
     registerIpcHandlers();
+    registerDownloadEvents();
     createWindow(parsedInitialLink?.url);
   });
 

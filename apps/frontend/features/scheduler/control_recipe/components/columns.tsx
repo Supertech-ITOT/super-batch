@@ -1,27 +1,13 @@
 import { ColumnDef } from "@tanstack/react-table";
-import { Button } from "@/common/components/ui/button";
-import { DialogProp } from "./control-recipe-view";
-import { BookCopy, BookOpenText, Boxes, CalendarDays, Circle, Eye, MoveRight, Package, PencilLine, Scale, Trash2 } from "lucide-react";
+import { BookCopy, BookOpenText, Boxes, CalendarDays, Circle, Package, Scale } from "lucide-react";
 import { format } from "date-fns";
 import { Badge } from "@/common/components/ui/badge";
-import { AppRouterInstance } from "next/dist/shared/lib/app-router-context.shared-runtime";
 import { getColorByText } from "@/common/utils/color.util";
 import { ControlRecipeResponse, ControlRecipeStatus, ControlRecipeStatusBadgeStyles } from "../types/control-recipe.types";
 import { Separator } from "@/common/components/ui/separator";
 import UserAvatar from "@/common/components/user-avatar";
 
-export const columns = (
-  setDialog: React.Dispatch<React.SetStateAction<DialogProp>>,
-  router: AppRouterInstance,
-): ColumnDef<ControlRecipeResponse>[] => [
-  {
-    id: "srNo",
-    header: "Sr. No.",
-    cell: ({ row }) => row.index + 1,
-    meta: {
-      align: "center",
-    },
-  },
+export const columns: ColumnDef<ControlRecipeResponse>[] = [
   {
     header: "Batch",
     id: "batch",
@@ -175,42 +161,6 @@ export const columns = (
       }
 
       return format(new Date(value), "dd MMM yyyy hh:mm a");
-    },
-  },
-
-  {
-    id: "actions",
-    header: "Actions",
-    cell: ({ row }) => {
-      const controlRecipe = row.original;
-
-      return (
-        <div className="flex items-center justify-center flex-col gap-0.5">
-          <Button variant="ghost" size="icon" onClick={() => router.push(`/Scheduler/edit?id=${controlRecipe.id}`)}>
-            <Eye className="size-5!" />
-          </Button>
-          <Button
-            variant="ghost"
-            size="icon"
-            disabled={controlRecipe.status === ControlRecipeStatus.TRANSFERRED}
-            onClick={() =>
-              setDialog({
-                action: "transfer",
-                id: controlRecipe.id,
-                open: true,
-              })
-            }
-          >
-            <MoveRight className="size-5! text-primary" />
-          </Button>
-          <Button variant="ghost" size="icon" onClick={() => setDialog({ action: "edit", id: controlRecipe.id, open: true })}>
-            <PencilLine className="size-4! text-blue-800" />
-          </Button>
-          <Button variant="ghost" size="icon" onClick={() => setDialog({ action: "delete", id: controlRecipe.id, open: true })}>
-            <Trash2 className="size-4.5! text-destructive" />
-          </Button>
-        </div>
-      );
     },
   },
 ];

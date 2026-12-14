@@ -6,6 +6,7 @@ import {
   getRecipeById,
   getRecipesByMaterialAndStatus,
   releaseRecipe,
+  saveAsRecipe,
   updateRecipe,
 } from "../services/recipe.service";
 import { queryKeys } from "../../../common/hooks/query-keys";
@@ -51,6 +52,15 @@ export const useUpdateRecipe = () => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: updateRecipe,
+    onSuccess: async () => {
+      await invalidateQueries(queryClient, queryDeps.recipes);
+    },
+  });
+};
+export const useSaveAsRecipe = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: saveAsRecipe,
     onSuccess: async () => {
       await invalidateQueries(queryClient, queryDeps.recipes);
     },

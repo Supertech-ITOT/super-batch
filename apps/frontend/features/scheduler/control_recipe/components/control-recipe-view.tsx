@@ -11,65 +11,93 @@ import ControlRecipeSkeleton from "./control-recipe-skeleton";
 import FeedbackState from "@/common/components/feedback-state";
 import DataTableSearch from "@/common/components/data-table/data-table-search";
 import { Button } from "@/common/components/ui/button";
-import { Plus } from "lucide-react";
+import { ArrowRight, Eye, PencilLine, Plus, Trash2 } from "lucide-react";
 import { DataTable } from "@/common/components/data-table/data-table";
 import columns from "./columns";
+import { ControlRecipeStatus } from "../types/control-recipe.types";
 
 export type DialogProp = {
-    action: "create" | "edit" | "delete" | "transfer" | null;
-    id: number | null;
-    open: boolean;
+  action: "create" | "edit" | "delete" | "transfer" | null;
+  id: number | null;
+  open: boolean;
 };
 
 export default function ControlRecipeView() {
-    const [dialog, setDialog] = useState<DialogProp>({ action: null, id: null, open: false, });
-    const closeDialog = () => setDialog({ open: false, action: null, id: null, });
-    const { data: controlRecipes, isLoading: controlRecipeIsLoading, isError: controlRecipeIsError } = useGetControlRecipes();
-    const loading = controlRecipeIsLoading;
-    const error = controlRecipeIsError;
-    const router = useRouter();
+  const [dialog, setDialog] = useState<DialogProp>({ action: null, id: null, open: false });
+  const closeDialog = () => setDialog({ open: false, action: null, id: null });
+  const { data: controlRecipes, isLoading: controlRecipeIsLoading, isError: controlRecipeIsError } = useGetControlRecipes();
+  const loading = controlRecipeIsLoading;
+  const error = controlRecipeIsError;
+  const router = useRouter();
 
-    if (loading) {
-        return (<ControlRecipeSkeleton />);
-    }
-    if (error) {
-        return <FeedbackState variant="error" />;
-    }
-    if (!controlRecipes) {
-        return <FeedbackState variant="empty" />;
-    }
+  if (loading) {
+    return <ControlRecipeSkeleton />;
+  }
+  if (error) {
+    return <FeedbackState variant="error" />;
+  }
+  if (!controlRecipes) {
+    return <FeedbackState variant="empty" />;
+  }
 
-
-    return (
-        <div className="flex flex-col rounded-2xl border shadow  bg-card p-2 sm:p-4 flex-1">
-            <DataTable
-                columns={columns(setDialog, router)}
-                data={controlRecipes ?? []}
-                rowClassName="h-40"
-                pageSize={10}
-                toolbar={(table) => (
-                    <div className="flex items-center gap-2">
-                        <DataTableSearch table={table} column="batch" placeholder="Search batches..." />
-                        <Button className="ml-auto text-white h-8 sm:h-10" onClick={() => setDialog({ open: true, action: "create", id: null })}>
-                            <Plus className="mr-2 h-4 w-4" />
-                            Schedule
-                        </Button>
-                    </div>
-                )}
-            />
+  return (
+    <div className="flex flex-col rounded-2xl border shadow  bg-card p-2 sm:p-4 flex-1">
+      <DataTable
+        columns={columns}
+        data={controlRecipes ?? []}
+        rowClassName="h-40"
+        pageSize={10}
+        toolbar={(table) => (
+          <div className="flex items-center gap-2">
+            <DataTableSearch table={table} column="batch" placeholder="Search batches..." />
+            <Button className="ml-auto text-white h-8 sm:h-10" onClick={() => setDialog({ open: true, action: "create", id: null })}>
+              <Plus className="mr-2 h-4 w-4" />
+              Schedule
+            </Button>
+          </div>
+        )}
+        contextMenu={{
+          label: "Action",
+          items: [
             {
-                <>
-                    {dialog.action === "create" && (
-                        <CreateControlRecipeDialog open onClose={closeDialog} />)}
-                    {dialog.action === "edit" && dialog.id !== null && (
-                        <UpdateControlRecipeDialog open={dialog.open} controlRecipeId={dialog.id} onClose={closeDialog} />)}
-                    {dialog.action === "delete" && dialog.id !== null && (
-                        <DeleteControlRecipeDialog open={dialog.open} controlRecipeId={dialog.id} onClose={closeDialog} />)}
-                    {dialog.action === "transfer" && dialog.id !== null && (
-                        <TransferControlRecipeDialog open={dialog.open} controlRecipeId={dialog.id} onClose={closeDialog} />)}
-                </>
-            }
-
-        </div>
-    );
+              label: "View",
+              icon: Eye,
+              onClick: (row) => router.push(`/Scheduler/edit?id=${row.id}`),
+            },
+            {
+              label: "Edit",
+              icon: PencilLine,
+              onClick: (row) => setDialog({ action: "edit", id: row.id, open: true }),
+            },
+            {
+              label: "Transfer",
+              icon: ArrowRight,
+              onClick: (row) => setDialog({ action: "transfer", id: row.id, open: true }),
+              show: (row) => row.status === ControlRecipeStatus.SCHEDULED,
+            },
+            {
+              label: "Delete",
+              icon: Trash2,
+              onClick: (row) => setDialog({ action: "delete", id: row.id, open: true }),
+              variant: "destructive",
+            },
+          ],
+        }}
+      />
+      {
+        <>
+          {dialog.action === "create" && <CreateControlRecipeDialog open onClose={closeDialog} />}
+          {dialog.action === "edit" && dialog.id !== null && (
+            <UpdateControlRecipeDialog open={dialog.open} controlRecipeId={dialog.id} onClose={closeDialog} />
+          )}
+          {dialog.action === "delete" && dialog.id !== null && (
+            <DeleteControlRecipeDialog open={dialog.open} controlRecipeId={dialog.id} onClose={closeDialog} />
+          )}
+          {dialog.action === "transfer" && dialog.id !== null && (
+            <TransferControlRecipeDialog open={dialog.open} controlRecipeId={dialog.id} onClose={closeDialog} />
+          )}
+        </>
+      }
+    </div>
+  );
 }

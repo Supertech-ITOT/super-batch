@@ -4,11 +4,14 @@ import java.util.List;
 
 import com.supertech.superbatch.recipe.recipe.dto.CreateRecipeRequest;
 import com.supertech.superbatch.recipe.recipe.dto.RecipeResponse;
+import com.supertech.superbatch.recipe.recipe.dto.SaveAsRecipeRequest;
 import com.supertech.superbatch.recipe.recipe.dto.UpdateRecipeRequest;
 import com.supertech.superbatch.recipe.recipe.enums.RecipeStatus;
 
 public interface RecipeService {
     void create(CreateRecipeRequest request, Long userId);
+
+    void saveAs(Long id, SaveAsRecipeRequest request, Long userId);
 
     List<RecipeResponse> getAll();
 

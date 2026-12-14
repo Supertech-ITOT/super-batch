@@ -10,7 +10,6 @@ import com.supertech.superbatch.audit.dto.BatchAuditRequest;
 import com.supertech.superbatch.audit.enums.BatchAuditAction;
 import com.supertech.superbatch.audit.service.BatchAuditService;
 import com.supertech.superbatch.common.exception.BadRequestException;
-import com.supertech.superbatch.common.exception.DuplicateResourceException;
 import com.supertech.superbatch.common.exception.ResourceNotFoundException;
 import com.supertech.superbatch.manager.license.annotation.RequiresLicense;
 import com.supertech.superbatch.manager.module.enums.EntityType;
@@ -18,24 +17,21 @@ import com.supertech.superbatch.manager.module.enums.ModuleType;
 import com.supertech.superbatch.manager.permission.annotation.RequiresPermission;
 import com.supertech.superbatch.manager.user.entity.User;
 import com.supertech.superbatch.manager.user.repository.UserRepository;
-import com.supertech.superbatch.plant.action.enums.ActionType;
 import com.supertech.superbatch.plant.material.entity.Material;
 import com.supertech.superbatch.plant.material.repository.MaterialRepository;
-import com.supertech.superbatch.plant.transition.enums.TransitionType;
 import com.supertech.superbatch.plant.unit.entity.Unit;
-import com.supertech.superbatch.plant.unit.enums.RecipeQuantityType;
 import com.supertech.superbatch.plant.unit.repository.UnitRepository;
 import com.supertech.superbatch.recipe.recipe.dto.CreateRecipeRequest;
 import com.supertech.superbatch.recipe.recipe.dto.RecipeAudit;
 import com.supertech.superbatch.recipe.recipe.dto.RecipeResponse;
+import com.supertech.superbatch.recipe.recipe.dto.SaveAsRecipeRequest;
 import com.supertech.superbatch.recipe.recipe.dto.UpdateRecipeRequest;
 import com.supertech.superbatch.recipe.recipe.entity.Recipe;
 import com.supertech.superbatch.recipe.recipe.enums.RecipeStatus;
 import com.supertech.superbatch.recipe.recipe.mapper.RecipeMapper;
 import com.supertech.superbatch.recipe.recipe.repository.RecipeRepository;
 import com.supertech.superbatch.recipe.recipe.service.RecipeService;
-import com.supertech.superbatch.recipe.recipe_sop.entity.RecipeSOP;
-import com.supertech.superbatch.recipe.recipe_sop.repository.RecipeSOPRepository;
+import com.supertech.superbatch.recipe.recipe.validation.RecipeValidator;
 
 import lombok.RequiredArgsConstructor;
 
@@ -50,14 +46,13 @@ public class RecipeServiceImpl implements RecipeService {
         private final RecipeMapper recipeMapper;
         private final UserRepository userRepository;
         private final BatchAuditService batchAuditService;
-        private final RecipeSOPRepository recipeSOPRepository;
+        private final RecipeValidator recipeValidator;
 
         @Override
         @Transactional
         @RequiresPermission(ModuleType.RECIPE)
         public void delete(Long id, Long currentUserId) {
-                Recipe recipe = recipeRepository.findByIdAndDeletedFalse(id)
-                                .orElseThrow(() -> new RuntimeException("Recipe not found."));
+                Recipe recipe = getRecipe(id);
 
                 User deletedBy = userRepository.findByIdAndDeletedFalse(currentUserId)
                                 .orElseThrow(() -> new ResourceNotFoundException("User not found."));
@@ -74,25 +69,14 @@ public class RecipeServiceImpl implements RecipeService {
         @Transactional
         @RequiresPermission(ModuleType.RECIPE)
         public void create(CreateRecipeRequest request, Long userId) {
-                if (recipeRepository.existsByNameIgnoreCaseAndDeletedFalse(request.name())) {
-                        throw new DuplicateResourceException("Recipe already exists.");
-                }
-                Material material = materialRepository.findByIdAndDeletedFalse(request.materialId())
-                                .orElseThrow(() -> new ResourceNotFoundException("Product not found."));
-
-                Unit unit = unitRepository.findByIdAndDeletedFalse(request.unitId())
-                                .orElseThrow(() -> new ResourceNotFoundException("Unit not found"));
-                if (request.batchSize() > unit.getCapacity()) {
-                        throw new BadRequestException("Batch size must be below unit capacity.");
-                }
-                User user = userRepository.findByIdAndDeletedFalse(userId)
-                                .orElseThrow(() -> new ResourceNotFoundException("User not found."));
-
+                recipeValidator.validateName(request.name(), null);
+                Unit unit = getUnit(request.unitId());
+                recipeValidator.validateSize(request.batchSize(), unit.getCapacity());
+                Material material = getMaterial(request.materialId());
+                User user = getUser(userId);
                 Recipe recipe = recipeMapper.toEntity(request, material, user, unit, RecipeStatus.UNRELEASED);
                 recipeRepository.save(recipe);
-
                 audit(BatchAuditAction.CREATED, null, recipeMapper.copy(recipe));
-
         }
 
         @Override
@@ -115,36 +99,17 @@ public class RecipeServiceImpl implements RecipeService {
         @Transactional
         @RequiresPermission(ModuleType.RECIPE)
         public void update(Long id, UpdateRecipeRequest request) {
-                Material material = materialRepository.findByIdAndDeletedFalse(request.materialId())
-                                .orElseThrow(() -> new ResourceNotFoundException("Material not found."));
-                Recipe recipe = recipeRepository.findByIdAndDeletedFalse(id)
-                                .orElseThrow(() -> new ResourceNotFoundException("Recipe not found."));
-
-                if (request.batchSize() > recipe.getUnit().getCapacity()) {
-                        throw new BadRequestException("Batch size must be below unit capacity.");
-                }
-                if (recipeRepository.existsByNameIgnoreCaseAndDeletedFalse(request.name()) &&
-                                !recipe.getName().equalsIgnoreCase(request.name())) {
-                        throw new DuplicateResourceException("Recipe already exists.");
-                }
+                Material material = getMaterial(request.materialId());
+                Recipe recipe = getRecipe(id);
+                recipeValidator.validateSize(request.batchSize(), recipe.getUnit().getCapacity());
+                recipeValidator.validateName(request.name(), id);
                 RecipeAudit oldData = recipeMapper.copy(recipe);
                 recipeMapper.updateEntity(recipe, request, material);
                 if (recipe.getStatus() == RecipeStatus.RELEASED) {
-                        validateRelease(recipe);
+                        recipeValidator.validateRelease(recipe);
                 }
                 recipeRepository.save(recipe);
                 audit(BatchAuditAction.UPDATED, oldData, recipeMapper.copy(recipe));
-        }
-
-        private void audit(BatchAuditAction action, RecipeAudit oldData, RecipeAudit newData) {
-                batchAuditService.save(
-                                BatchAuditRequest.builder()
-                                                .entity(EntityType.RECIPE)
-                                                .module(ModuleType.RECIPE)
-                                                .action(action)
-                                                .oldData(oldData)
-                                                .newData(newData)
-                                                .build());
         }
 
         @Override
@@ -156,72 +121,61 @@ public class RecipeServiceImpl implements RecipeService {
                                 .toList();
         }
 
-        private static final double QUANTITY_TOLERANCE = 0.01;
-
         @Override
         @Transactional
         @RequiresPermission(ModuleType.RECIPE)
         public void release(Long id) {
-                Recipe recipe = recipeRepository.findByIdAndDeletedFalse(id)
-                                .orElseThrow(() -> new ResourceNotFoundException("Recipe not found."));
+                Recipe recipe = getRecipe(id);
                 if (recipe.getStatus() == RecipeStatus.RELEASED) {
                         throw new BadRequestException("Recipe is already released.");
                 }
                 RecipeAudit oldData = recipeMapper.copy(recipe);
-                validateRelease(recipe);
+                recipeValidator.validateRelease(recipe);
                 recipe.setStatus(RecipeStatus.RELEASED);
                 recipeRepository.save(recipe);
                 RecipeAudit newData = recipeMapper.copy(recipe);
                 audit(BatchAuditAction.RECIPE_RELEASED, oldData, newData);
         }
 
-        private void validateRelease(Recipe recipe) {
+        @Override
+        @Transactional
+        @RequiresPermission(ModuleType.RECIPE)
+        public void saveAs(Long id, SaveAsRecipeRequest request, Long userId) {
+                recipeValidator.validateName(request.name(), null);
+                Recipe recipe = getRecipe(id);
+                User user = getUser(userId);
+                Recipe newRecipe = recipeMapper.saveAs(recipe, request, user);
+                recipeRepository.save(newRecipe);
+        }
 
-                // Last Step
-                List<RecipeSOP> sops = recipeSOPRepository.findWithRelationsByRecipeId(recipe.getId());
+        private Recipe getRecipe(Long id) {
+                return recipeRepository.findByIdAndDeletedFalse(id)
+                                .orElseThrow(() -> new ResourceNotFoundException("Recipe not found."));
+        }
 
-                if (sops == null || sops.isEmpty()) {
-                        throw new BadRequestException("Recipe must contain at least one step.");
-                }
+        private Material getMaterial(Long id) {
+                return materialRepository.findByIdAndDeletedFalse(id)
+                                .orElseThrow(() -> new ResourceNotFoundException("Material not found."));
+        }
 
-                RecipeSOP lastStep = sops.stream()
-                                .max(Comparator.comparing(RecipeSOP::getStepNo))
-                                .orElseThrow(() -> new BadRequestException("step not found."));
+        private Unit getUnit(Long id) {
+                return unitRepository.findByIdAndDeletedFalse(id)
+                                .orElseThrow(() -> new ResourceNotFoundException("Unit not found"));
+        }
 
-                if (!lastStep.getTransition().getName()
-                                .equals(TransitionType.RELEASE_EQUIPMENT.getDisplayName())) {
-                        throw new BadRequestException("The last step must have Release Equipment transition.");
-                }
+        private User getUser(Long id) {
+                return userRepository.findByIdAndDeletedFalse(id)
+                                .orElseThrow(() -> new ResourceNotFoundException("User not found."));
+        }
 
-                if (!lastStep.getAction().getName().equals(ActionType.OPERATOR_ACTION.getDisplayName())) {
-                        throw new BadRequestException("The last step must have Operator Action.");
-                }
-
-                // Material Check
-
-                Double totalMaterialValue = recipeSOPRepository.getTotalMaterialQtyByRecipeId(recipe.getId());
-
-                RecipeQuantityType quantityType = recipe.getUnit().getRecipeQuantityType();
-
-                if (quantityType == RecipeQuantityType.KG) {
-
-                        double batchSize = recipe.getBatchSize();
-
-                        if (Math.abs(totalMaterialValue - batchSize) > QUANTITY_TOLERANCE) {
-                                throw new BadRequestException(String.format(
-                                                "Total material quantity (%.2f kg) must equal recipe batch size (%d kg).",
-                                                totalMaterialValue,
-                                                recipe.getBatchSize()));
-                        }
-
-                } else if (quantityType == RecipeQuantityType.PERCENTAGE) {
-
-                        if (Math.abs(totalMaterialValue - 100.0) > QUANTITY_TOLERANCE) {
-                                throw new BadRequestException(String.format(
-                                                "Total material percentage (%.2f%%) must equal 100%%.",
-                                                totalMaterialValue));
-                        }
-                }
-
+        private void audit(BatchAuditAction action, RecipeAudit oldData, RecipeAudit newData) {
+                batchAuditService.save(
+                                BatchAuditRequest.builder()
+                                                .entity(EntityType.RECIPE)
+                                                .module(ModuleType.RECIPE)
+                                                .action(action)
+                                                .oldData(oldData)
+                                                .newData(newData)
+                                                .build());
         }
 }

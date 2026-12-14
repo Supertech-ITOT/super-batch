@@ -1,6 +1,6 @@
 import api from "@/common/lib/axios"
 import { ApiResponse } from "@/common/types/api.types"
-import { CreateRecipeRequest, RecipeResponse, RecipeStatus, UpdateRecipeRequest } from "../types/recipe.types"
+import { CreateRecipeRequest, RecipeResponse, RecipeStatus, SaveAsRecipeRequest, UpdateRecipeRequest } from "../types/recipe.types"
 
 export const getAllRecipes = async () => {
     const res = await api.get<ApiResponse<RecipeResponse[]>>("/recipe");
@@ -18,7 +18,11 @@ export const createRecipe = async (data: CreateRecipeRequest) => {
 }
 
 export const updateRecipe = async ({ id, data }: { id: number, data: UpdateRecipeRequest }) => {
-    const res = await api.put<ApiResponse<RecipeResponse>>(`/recipe/${id}`, data);
+    const res = await api.put<ApiResponse<void>>(`/recipe/${id}`, data);
+    return res.data;
+}
+export const saveAsRecipe = async ({ id, data }: { id: number, data: SaveAsRecipeRequest }) => {
+    const res = await api.post<ApiResponse<void>>(`/recipe/${id}/save-as`, data);
     return res.data;
 }
 
