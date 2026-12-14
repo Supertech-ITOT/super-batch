@@ -68,7 +68,7 @@ public class OpcUaServerConfigServiceImpl implements OpcUaServerConfigService {
 
     @Override
     public List<OpcUaServerConfigResponse> getAll() {
-        return opcUaServerConfigRepository.findAllByDeletedFalse()
+        return opcUaServerConfigRepository.findAllByDeletedFalseOrderById()
                 .stream()
                 .map(opcUaServerConfigMapper::toResponse)
                 .toList();
