@@ -55,7 +55,7 @@ export const queryDeps = {
 
   reportsConfiguration: [queryKeys.reportsConfiguration.logo(), queryKeys.reportsExport.metadata],
 
-  controlModules: [queryKeys.controlModules.all],
+  controlModules: [queryKeys.controlModules.all, queryKeys.equipmentHierarchy.all],
 
   tags: [queryKeys.tags.all],
 

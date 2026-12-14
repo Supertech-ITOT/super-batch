@@ -35,11 +35,11 @@ export const useGetControlModuleById = (id: number) => {
   });
 };
 
-export const useGetControlModuleByEquipmentId = (equipmentId: number) => {
+export const useGetControlModuleByEquipmentId = (equipmentId?: number) => {
   return useQuery({
-    queryKey: queryKeys.controlModules.byEquipment(equipmentId),
+    queryKey: queryKeys.controlModules.byEquipment(equipmentId ?? 0),
     queryFn: async () => {
-      const res = await getControlModulesByEquipmentId(equipmentId);
+      const res = await getControlModulesByEquipmentId(equipmentId!);
       return res.data;
     },
     staleTime: 0,

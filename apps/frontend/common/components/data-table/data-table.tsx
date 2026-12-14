@@ -14,8 +14,13 @@ import { Table, TableBody, TableHead, TableHeader, TableRow, TableCell } from "@
 import { DataTableProps } from "./types";
 import DataTableEmpty from "./data-table-empty";
 import DataTablePagination from "./data-table-pagination";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import DataTableRow from "./data-table-row";
+import DataTableInlineAdd from "./data-table-inline-add";
+import { Button } from "../ui/button";
+import { toast } from "sonner";
+import { RowSelectionState } from "@tanstack/react-table";
+import { getSelectionColumn } from "./data-table-selection";
 
 export function DataTable<TData, TValue>({
   columns,
@@ -30,26 +35,74 @@ export function DataTable<TData, TValue>({
   tableClassName = "min-h-125",
   contextMenu,
   serverPagination,
+  showPagination = true,
   compact = false,
   showEmptyRows = true,
   fitContent = false,
+  enableInlineAdd = false,
+  enableSelection = false,
+  onSelectionChange,
+
+  createEmptyRow,
+  onSaveNewRows,
 }: DataTableProps<TData, TValue>) {
   const [sorting, setSorting] = useState<SortingState>([]);
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
   const [pagination, setPagination] = useState({ pageIndex: 0, pageSize });
+  const [newRows, setNewRows] = useState<TData[]>([]);
+  const [rowSelection, setRowSelection] = useState<RowSelectionState>({});
+  const handleAddRow = () => {
+    if (!createEmptyRow) return;
+    setNewRows((prev) => [...prev, createEmptyRow()]);
+  };
+
+  // Inside DataTable component
+
+  const handleSaveRows = async () => {
+    if (!newRows.length || !onSaveNewRows) return;
+
+    const requiredColumns = columns.filter((column) => column.meta?.required);
+
+    for (const row of newRows) {
+      for (const column of requiredColumns) {
+        if (!("accessorKey" in column)) continue;
+
+        const key = String(column.accessorKey);
+        const value = (row as Record<string, unknown>)[key];
+
+        if (value === undefined || value === null || value === "" || value === 0) {
+          toast.error(column.meta?.error ?? `${key} is required`);
+          return;
+        }
+      }
+    }
+
+    try {
+      await onSaveNewRows(newRows);
+      setNewRows([]);
+    } catch {
+      toast.error("Failed to save rows.");
+    }
+  };
+
+  const tableColumns = [...(enableSelection ? [getSelectionColumn<TData>()] : []), ...columns];
+
   const table = useReactTable({
     data,
-    columns,
+    columns: tableColumns,
     state: {
       columnFilters,
       sorting,
       pagination: serverPagination ? { pageIndex: serverPagination.pageIndex, pageSize } : pagination,
+      rowSelection,
     },
     onColumnFiltersChange: setColumnFilters,
+    onSortingChange: setSorting,
+    onRowSelectionChange: setRowSelection,
+    enableRowSelection: enableSelection,
     defaultColumn: {
       enableSorting: false,
     },
-    onSortingChange: setSorting,
     onPaginationChange: serverPagination
       ? (updater) => {
           const currentPagination = {
@@ -72,12 +125,39 @@ export function DataTable<TData, TValue>({
       getPaginationRowModel: getPaginationRowModel(),
     }),
   });
+
+  const previousSelectionRef = useRef<TData[]>([]);
+
+  useEffect(() => {
+    const selectedRows = table.getSelectedRowModel().rows.map((row) => row.original);
+
+    const previousRows = previousSelectionRef.current;
+
+    const hasChanged = selectedRows.length !== previousRows.length || selectedRows.some((row, index) => row !== previousRows[index]);
+
+    if (hasChanged) {
+      previousSelectionRef.current = selectedRows;
+      onSelectionChange?.(selectedRows);
+    }
+  }, [rowSelection, data, onSelectionChange, table]);
+
   const rows = table.getRowModel().rows;
   const emptyRows = showEmptyRows ? Math.max(0, pageSize - rows.length) : 0;
 
   return (
     <div className={`flex flex-col gap-2 w-full min-w-0 ${fitContent ? "" : "h-full"} ${className ?? ""}`}>
       {toolbar?.(table)}
+      {enableInlineAdd && (
+        <div className="flex justify-end gap-2">
+          <Button variant="outline" onClick={handleAddRow} className="w-24">
+            Add Row
+          </Button>
+
+          <Button onClick={handleSaveRows} disabled={!newRows.length} className="w-24">
+            Save
+          </Button>
+        </div>
+      )}
       <div className={`rounded-xl border overflow-hidden min-h-0 bg-card shadow-xs ${fitContent ? "" : "flex-1 h-full"}`}>
         <div className={`overflow-auto scrollbar-none ${fitContent ? "" : "h-full"} ${tableClassName}`}>
           <Table>
@@ -87,18 +167,20 @@ export function DataTable<TData, TValue>({
                   {group.headers.map((header) => (
                     <TableHead
                       key={header.id}
-                      className={`border-r last:border-r-0 text-center text-white ${compact ? "px-1.5 text-[10px] sm:px-2 sm:text-xs" : "px-2 text-xs sm:px-4 sm:text-sm"}`}
+                      style={{ width: header.getSize() }}
+                      className={`border-r last:border-r-0 text-center text-white ${
+                        compact ? "px-1.5 text-[10px] sm:px-2 sm:text-xs" : "px-2 text-xs sm:px-4 sm:text-sm"
+                      }`}
                     >
                       {header.isPlaceholder ? null : (
-                        <button
-                          type="button"
-                          disabled={!header.column.getCanSort()}
-                          onClick={header.column.getToggleSortingHandler()}
+                        <div
                           className="inline-flex items-center justify-center gap-1 w-full"
+                          onClick={header.column.getCanSort() ? header.column.getToggleSortingHandler() : undefined}
                         >
                           {flexRender(header.column.columnDef.header, header.getContext())}
+
                           {{ asc: "↑", desc: "↓" }[header.column.getIsSorted() as string] ?? null}
-                        </button>
+                        </div>
                       )}
                     </TableHead>
                   ))}
@@ -106,7 +188,7 @@ export function DataTable<TData, TValue>({
               ))}
             </TableHeader>
             <TableBody>
-              {rows.length ? (
+              {rows.length || newRows.length ? (
                 <>
                   {rows.map((row) => (
                     <DataTableRow
@@ -119,6 +201,9 @@ export function DataTable<TData, TValue>({
                       compact={compact}
                     />
                   ))}
+                  {enableInlineAdd && (
+                    <DataTableInlineAdd<TData, TValue> columns={columns} rows={newRows} onChange={setNewRows} enableSelection={enableSelection} />
+                  )}
 
                   {Array.from({ length: emptyRows }).map((_, index) => {
                     const emptyRowClass = typeof rowClassName === "function" ? rowClassName(undefined) : rowClassName;
@@ -146,7 +231,7 @@ export function DataTable<TData, TValue>({
           </Table>
         </div>
       </div>
-      <DataTablePagination table={table} serverPagination={serverPagination} compact={compact} />
+      {showPagination && <DataTablePagination table={table} serverPagination={serverPagination} compact={compact} />}
     </div>
   );
 }

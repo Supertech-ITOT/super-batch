@@ -2,34 +2,40 @@ import { ColumnDef, Table } from "@tanstack/react-table";
 import { LucideIcon } from "lucide-react";
 
 export interface DataTableProps<TData, TValue> {
-    columns: ColumnDef<TData, TValue>[];
-    data: TData[];
-    pageSize?: number;
-    toolbar?: (table: Table<TData>) => React.ReactNode;
-    emptyMessage?: string;
-    className?: string;
-    rowClassName?: string | ((row: TData | undefined) => string);
-    tableClassName?: string;
-    contextMenu?: {
-        label?: string;
-        items: {
-            label: string;
-            icon?: LucideIcon;
-            variant?: "default" | "destructive";
-            show?: (row: TData) => boolean;
-            onClick: (row: TData) => void;
-        }[];
-    };
-    serverPagination?: {
-        pageIndex: number;
-        pageCount: number;
-        onPageChange: (pageIndex: number) => void;
-    };
-    onRowClick?: (row: TData) => void;
-    isRowSelected?: (row: TData) => boolean;
-    compact?: boolean;
-    showEmptyRows?: boolean;
-    fitContent?: boolean;
+  columns: ColumnDef<TData, TValue>[];
+  data: TData[];
+  pageSize?: number;
+  toolbar?: (table: Table<TData>) => React.ReactNode;
+  emptyMessage?: string;
+  className?: string;
+  rowClassName?: string | ((row: TData | undefined) => string);
+  tableClassName?: string;
+  showPagination?: boolean;
+  enableInlineAdd?: boolean;
+  createEmptyRow?: () => TData;
+  enableSelection?: boolean;
+  onSelectionChange?: (rows: TData[]) => void;
+  onSaveNewRows?: (rows: TData[]) => void | Promise<void>;
+  contextMenu?: {
+    label?: string;
+    items: {
+      label: string;
+      icon?: LucideIcon;
+      variant?: "default" | "destructive";
+      show?: (row: TData) => boolean;
+      onClick: (row: TData) => void;
+    }[];
+  };
+  serverPagination?: {
+    pageIndex: number;
+    pageCount: number;
+    onPageChange: (pageIndex: number) => void;
+  };
+  onRowClick?: (row: TData) => void;
+  isRowSelected?: (row: TData) => boolean;
+  compact?: boolean;
+  showEmptyRows?: boolean;
+  fitContent?: boolean;
 }
 
-export const alignClass = { left: "text-left", center: "text-center", right: "text-right", };
+export const alignClass = { left: "text-left", center: "text-center", right: "text-right" };
