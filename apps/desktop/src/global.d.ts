@@ -1,3 +1,5 @@
+import { DownloadRecord } from "./window/download-manager";
+
 export { };
 
 declare global {
@@ -8,6 +10,15 @@ declare global {
             close(): void;
             refresh(): void;
             isMaximized(): Promise<boolean>;
+        };
+        downloads: {
+            onUpdate: (
+                callback: (download: DownloadRecord) => void
+            ) => () => void;
+
+            cancel: (id: string) => Promise<void>;
+            open: (id: string) => Promise<string>;
+            showFolder: (id: string) => Promise<void>;
         };
     }
 }

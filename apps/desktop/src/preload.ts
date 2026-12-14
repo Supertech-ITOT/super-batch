@@ -7,3 +7,28 @@ contextBridge.exposeInMainWorld("electron", {
     refresh: () => ipcRenderer.send("window:refresh"),
     isMaximized: () => ipcRenderer.invoke("window:isMaximized"),
 });
+
+
+
+contextBridge.exposeInMainWorld("downloads", {
+    onUpdate: (callback: (download: any) => void) => {
+        const listener = (_event: Electron.IpcRendererEvent, data: any) => {
+            callback(data);
+        };
+
+        ipcRenderer.on("download:update", listener);
+
+        return () => {
+            ipcRenderer.removeListener("download:update", listener);
+        };
+    },
+
+    cancel: (id: string) =>
+        ipcRenderer.invoke("download:cancel", id),
+
+    open: (id: string) =>
+        ipcRenderer.invoke("download:open", id),
+
+    showFolder: (id: string) =>
+        ipcRenderer.invoke("download:show-folder", id),
+});
