@@ -4,6 +4,7 @@ import {
   deleteRecipe,
   getAllRecipes,
   getRecipeById,
+  getRecipeEquipmentMapping,
   getRecipesByMaterialAndStatus,
   releaseRecipe,
   saveAsRecipe,
@@ -103,5 +104,22 @@ export const useReleaseRecipe = () => {
     onSuccess: async () => {
       await invalidateQueries(queryClient, queryDeps.recipes);
     },
+  });
+};
+
+export const useRecipeEquipmentMapping = (
+  recipeId?: number,
+  unitId?: number,
+) => {
+  return useQuery({
+    queryKey: queryKeys.recipes.equipmentMapping(
+      recipeId ?? 0,
+      unitId ?? 0,
+    ),
+    queryFn: async () => {
+      const res = await getRecipeEquipmentMapping(recipeId!, unitId!);
+      return res.data;
+    },
+    enabled: !!recipeId && !!unitId,
   });
 };

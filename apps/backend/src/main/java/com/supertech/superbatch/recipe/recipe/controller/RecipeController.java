@@ -15,12 +15,12 @@ import org.springframework.web.bind.annotation.RestController;
 import com.supertech.superbatch.common.dto.ApiResponse;
 import com.supertech.superbatch.common.security.UserContextService;
 import com.supertech.superbatch.recipe.recipe.dto.CreateRecipeRequest;
+import com.supertech.superbatch.recipe.recipe.dto.RecipeEquipmentMappingResponse;
 import com.supertech.superbatch.recipe.recipe.dto.RecipeResponse;
 import com.supertech.superbatch.recipe.recipe.dto.SaveAsRecipeRequest;
 import com.supertech.superbatch.recipe.recipe.dto.UpdateRecipeRequest;
 import com.supertech.superbatch.recipe.recipe.enums.RecipeStatus;
 import com.supertech.superbatch.recipe.recipe.service.RecipeService;
-
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
@@ -84,5 +84,14 @@ public class RecipeController {
                 recipeService.release(id);
                 return ResponseEntity.ok(
                                 ApiResponse.success("Recipe released successfully", null));
+        }
+
+        @GetMapping("/{recipeId}/equipment-mapping")
+        public ResponseEntity<ApiResponse<List<RecipeEquipmentMappingResponse>>> getRecipeEquipmentMapping(
+                        @PathVariable Long recipeId, @RequestParam Long unitId) {
+
+                List<RecipeEquipmentMappingResponse> response = recipeService
+                                .getRecipeEquipmentMapping(recipeId, unitId);
+                return ResponseEntity.ok(ApiResponse.success("Equipment mapping fetched successfully.", response));
         }
 }

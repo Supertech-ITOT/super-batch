@@ -2,7 +2,10 @@ package com.supertech.superbatch.recipe.recipe.service.impl;
 
 import java.time.LocalDateTime;
 import java.util.Comparator;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Set;
+
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -17,15 +20,20 @@ import com.supertech.superbatch.manager.module.enums.ModuleType;
 import com.supertech.superbatch.manager.permission.annotation.RequiresPermission;
 import com.supertech.superbatch.manager.user.entity.User;
 import com.supertech.superbatch.manager.user.repository.UserRepository;
+import com.supertech.superbatch.plant.equipment.entity.Equipment;
+import com.supertech.superbatch.plant.equipment.enums.EquipmentType;
+import com.supertech.superbatch.plant.equipment.repository.EquipmentRepository;
 import com.supertech.superbatch.plant.material.entity.Material;
 import com.supertech.superbatch.plant.material.repository.MaterialRepository;
 import com.supertech.superbatch.plant.unit.entity.Unit;
 import com.supertech.superbatch.plant.unit.repository.UnitRepository;
 import com.supertech.superbatch.recipe.recipe.dto.CreateRecipeRequest;
 import com.supertech.superbatch.recipe.recipe.dto.RecipeAudit;
+import com.supertech.superbatch.recipe.recipe.dto.RecipeEquipmentMappingResponse;
 import com.supertech.superbatch.recipe.recipe.dto.RecipeResponse;
 import com.supertech.superbatch.recipe.recipe.dto.SaveAsRecipeRequest;
 import com.supertech.superbatch.recipe.recipe.dto.UpdateRecipeRequest;
+import com.supertech.superbatch.recipe.recipe.dto.UpdateRecipeRequest.EquipmentMappingRequest;
 import com.supertech.superbatch.recipe.recipe.entity.Recipe;
 import com.supertech.superbatch.recipe.recipe.enums.RecipeStatus;
 import com.supertech.superbatch.recipe.recipe.mapper.RecipeMapper;
@@ -47,6 +55,7 @@ public class RecipeServiceImpl implements RecipeService {
         private final UserRepository userRepository;
         private final BatchAuditService batchAuditService;
         private final RecipeValidator recipeValidator;
+        private final EquipmentRepository equipmentRepository;
 
         @Override
         @Transactional
@@ -101,13 +110,27 @@ public class RecipeServiceImpl implements RecipeService {
         public void update(Long id, UpdateRecipeRequest request) {
                 Material material = getMaterial(request.materialId());
                 Recipe recipe = getRecipe(id);
-                recipeValidator.validateSize(request.batchSize(), recipe.getUnit().getCapacity());
+                Unit unit = getUnit(request.unitId());
+
+                recipeValidator.validateSize(request.batchSize(), unit.getCapacity());
                 recipeValidator.validateName(request.name(), id);
+
                 RecipeAudit oldData = recipeMapper.copy(recipe);
-                recipeMapper.updateEntity(recipe, request, material);
+
+                // Mapping
+                boolean requiresMapping = !recipe.getUnit().getId().equals(request.unitId());
+                if (requiresMapping &&
+                                (request.equipmentMappings() == null || request.equipmentMappings().isEmpty())) {
+                        throw new BadRequestException("Equipment mapping is required.");
+                }
+                List<Equipment> equipmentLists = equipmentRepository.findAllById(request.equipmentMappings().stream()
+                                .map(EquipmentMappingRequest::executionEquipmentId).toList());
+
+                recipeMapper.updateEntity(recipe, request, material, unit, equipmentLists);
                 if (recipe.getStatus() == RecipeStatus.RELEASED) {
                         recipeValidator.validateRelease(recipe);
                 }
+
                 recipeRepository.save(recipe);
                 audit(BatchAuditAction.UPDATED, oldData, recipeMapper.copy(recipe));
         }
@@ -148,6 +171,42 @@ public class RecipeServiceImpl implements RecipeService {
                 recipeRepository.save(newRecipe);
         }
 
+        @Override
+        public List<RecipeEquipmentMappingResponse> getRecipeEquipmentMapping(Long recipeId, Long unitId) {
+                Recipe recipe = recipeRepository.findByIdWithSopsAndEquipment(recipeId)
+                                .orElseThrow(() -> new ResourceNotFoundException("Recipe not found."));
+
+                Equipment recipeMainEquipment = equipmentRepository
+                                .findByCreatorUnitIdAndEquipmentTypeAndDeletedFalse(
+                                                recipe.getUnit().getId(),
+                                                EquipmentType.MAIN_EQUIPMENT)
+                                .orElseThrow(() -> new BadRequestException(
+                                                "Recipe default unit does not have a main equipment."));
+
+                Equipment selectedMainEquipment = equipmentRepository
+                                .findByCreatorUnitIdAndEquipmentTypeAndDeletedFalse(
+                                                unitId,
+                                                EquipmentType.MAIN_EQUIPMENT)
+                                .orElseThrow(() -> new BadRequestException(
+                                                "Selected unit does not have a main equipment."));
+
+                Set<Equipment> equipments = getRecipeEquipments(recipe);
+
+                return equipments.stream()
+                                .map(eq -> {
+
+                                        boolean autoMapped = eq.getId().equals(recipeMainEquipment.getId());
+                                        return RecipeEquipmentMappingResponse.builder()
+                                                        .equipmentId(eq.getId())
+                                                        .equipmentName(eq.getName())
+                                                        .autoMapped(autoMapped)
+                                                        .mappedEquipmentId(autoMapped ? selectedMainEquipment.getId()
+                                                                        : null)
+                                                        .build();
+                                })
+                                .toList();
+        }
+
         private Recipe getRecipe(Long id) {
                 return recipeRepository.findByIdAndDeletedFalse(id)
                                 .orElseThrow(() -> new ResourceNotFoundException("Recipe not found."));
@@ -168,6 +227,21 @@ public class RecipeServiceImpl implements RecipeService {
                                 .orElseThrow(() -> new ResourceNotFoundException("User not found."));
         }
 
+        private Set<Equipment> getRecipeEquipments(Recipe recipe) {
+                Set<Equipment> equipments = new LinkedHashSet<>();
+
+                recipe.getSops().forEach(step -> {
+                        if (step.getFromEquipment() != null) {
+                                equipments.add(step.getFromEquipment());
+                        }
+                        if (step.getToEquipment() != null) {
+                                equipments.add(step.getToEquipment());
+                        }
+                });
+
+                return equipments;
+        }
+
         private void audit(BatchAuditAction action, RecipeAudit oldData, RecipeAudit newData) {
                 batchAuditService.save(
                                 BatchAuditRequest.builder()
@@ -178,4 +252,5 @@ public class RecipeServiceImpl implements RecipeService {
                                                 .newData(newData)
                                                 .build());
         }
+
 }

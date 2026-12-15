@@ -27,14 +27,15 @@ export interface UpdateRecipeRequest {
     description: string;
     batchSize: number;
     materialId: number;
+    unitId: number;
     status: string;
+    equipmentMappings: EquipmentMappingRequest[];
 }
 
 export interface SaveAsRecipeRequest {
     name: string;
     description: string;
 }
-
 
 
 export interface MaterialRecipeResponse {
@@ -58,6 +59,13 @@ export interface UserRecipeResponse {
     role: string;
 }
 
+export interface RecipeEquipmentMappingResponse {
+    equipmentId: number;
+    equipmentName: string;
+    mappedEquipmentId: number;
+    autoMapped: boolean;
+}
+
 export enum RecipeStatus {
     RELEASED = "RELEASED",
     UNRELEASED = "UNRELEASED"
@@ -70,3 +78,9 @@ export const RecipeStatusBadgeStyles = {
     UNRELEASED:
         "text-gray-700 bg-gray-100 border-gray-200 dark:text-gray-300 dark:bg-gray-900 dark:border-gray-700",
 } as const;
+
+
+export interface EquipmentMappingRequest {
+    recipeEquipmentId: number;
+    executionEquipmentId: number;
+}

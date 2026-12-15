@@ -3,6 +3,7 @@ package com.supertech.superbatch.recipe.recipe.service;
 import java.util.List;
 
 import com.supertech.superbatch.recipe.recipe.dto.CreateRecipeRequest;
+import com.supertech.superbatch.recipe.recipe.dto.RecipeEquipmentMappingResponse;
 import com.supertech.superbatch.recipe.recipe.dto.RecipeResponse;
 import com.supertech.superbatch.recipe.recipe.dto.SaveAsRecipeRequest;
 import com.supertech.superbatch.recipe.recipe.dto.UpdateRecipeRequest;
@@ -24,5 +25,7 @@ public interface RecipeService {
     List<RecipeResponse> getAllByMaterialIdAndStatus(Long materialId, RecipeStatus status);
 
     void release(Long id);
+
+    List<RecipeEquipmentMappingResponse> getRecipeEquipmentMapping(Long recipeId, Long unitId);
 
 }

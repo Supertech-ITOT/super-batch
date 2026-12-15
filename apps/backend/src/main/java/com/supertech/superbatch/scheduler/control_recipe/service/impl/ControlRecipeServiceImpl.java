@@ -1,6 +1,7 @@
 package com.supertech.superbatch.scheduler.control_recipe.service.impl;
 
 import com.supertech.superbatch.scheduler.control_recipe.dto.ControlRecipeAudit;
+import com.supertech.superbatch.scheduler.control_recipe.dto.ControlRecipeEquipmentMappingResponse;
 
 import java.time.LocalDateTime;
 import java.util.Comparator;
@@ -39,7 +40,6 @@ import com.supertech.superbatch.recipe.recipe.repository.RecipeRepository;
 import com.supertech.superbatch.scheduler.control_recipe.dto.ControlRecipeResponse;
 import com.supertech.superbatch.scheduler.control_recipe.dto.CreateControlRecipeRequest;
 import com.supertech.superbatch.scheduler.control_recipe.dto.EquipmentMappingRequest;
-import com.supertech.superbatch.scheduler.control_recipe.dto.EquipmentMappingResponse;
 import com.supertech.superbatch.scheduler.control_recipe.dto.UpdateControlRecipeRequest;
 import com.supertech.superbatch.scheduler.control_recipe.entity.ControlRecipe;
 import com.supertech.superbatch.scheduler.control_recipe.enums.ControlRecipeStatus;
@@ -113,10 +113,8 @@ public class ControlRecipeServiceImpl implements ControlRecipeService {
                         throw new BadRequestException("Equipment mapping is required.");
                 }
 
-                List<Equipment> equipmentLists = request.equipmentMappings() == null
-                                ? List.of()
-                                : equipmentRepository.findAllById(request.equipmentMappings().stream()
-                                                .map(EquipmentMappingRequest::executionEquipmentId).toList());
+                List<Equipment> equipmentLists = equipmentRepository.findAllById(request.equipmentMappings().stream()
+                                .map(EquipmentMappingRequest::executionEquipmentId).toList());
 
                 ControlRecipe controlRecipe = controlRecipeMapper.toEntity(request, unit, recipe, createdBy,
                                 shiftIncharge, equipmentLists);
@@ -164,7 +162,8 @@ public class ControlRecipeServiceImpl implements ControlRecipeService {
 
         @Override
         @Transactional
-        public List<EquipmentMappingResponse> getRecipeEquipments(Long recipeId, Long unitId) {
+        public List<ControlRecipeEquipmentMappingResponse> getControlRecipeEquipmentMapping(Long recipeId,
+                        Long unitId) {
 
                 Recipe recipe = recipeRepository.findByIdWithSopsAndEquipment(recipeId)
                                 .orElseThrow(() -> new ResourceNotFoundException("Recipe not found."));
@@ -189,14 +188,12 @@ public class ControlRecipeServiceImpl implements ControlRecipeService {
                                 .map(eq -> {
 
                                         boolean autoMapped = eq.getId().equals(recipeMainEquipment.getId());
-
-                                        return EquipmentMappingResponse.builder()
+                                        return ControlRecipeEquipmentMappingResponse.builder()
                                                         .equipmentId(eq.getId())
                                                         .equipmentName(eq.getName())
                                                         .autoMapped(autoMapped)
-                                                        .mappedEquipmentId(
-                                                                        autoMapped ? selectedMainEquipment.getId()
-                                                                                        : null)
+                                                        .mappedEquipmentId(autoMapped ? selectedMainEquipment.getId()
+                                                                        : null)
                                                         .build();
                                 })
                                 .toList();

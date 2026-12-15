@@ -5,6 +5,11 @@ export const RecipeSchemaLimit = {
     description: { min: 2, max: 255 },
 } as const;
 
+const equipmentMappingSchema = z.object({
+    recipeEquipmentId: z.number({ error: "Recipe Equipment is required." }).min(1, "Recipe Equipment is required."),
+    executionEquipmentId: z.number({ error: "Execution Equipment is required." }).min(1, "Execution Equipment is required."),
+});
+
 export const baseRecipeSchema = z.object({
     name: z
         .string()
@@ -43,28 +48,30 @@ export const baseRecipeSchema = z.object({
         .min(1, "Product is required"),
 
     unitId: z
-        .number({ error: "Unit is required." })
-        .min(1, "Unit is required"),
+        .number({ error: "Unit Id is required." })
+        .min(1, "Unit Id is required"),
 
     status: z
         .string()
         .trim()
         .min(1, "Status is required"),
+    equipmentMappings: z
+        .array(equipmentMappingSchema).optional(),
 });
 
 export const createRecipeSchema = baseRecipeSchema.omit({
     status: true,
+    equipmentMappings: true,
 });
 
-export const updateRecipeSchema = baseRecipeSchema.omit({
-    unitId: true,
-});
+export const updateRecipeSchema = baseRecipeSchema;
 
 export const saveAsRecipeSchema = baseRecipeSchema.omit({
     batchSize: true,
     materialId: true,
     unitId: true,
     status: true,
+    equipmentMappings: true,
 });
 
 export type CreateRecipeSchema = z.infer<typeof createRecipeSchema>;
@@ -77,5 +84,6 @@ export const recipeDefaultValues: CreateRecipeSchema = {
     batchSize: 0,
     materialId: 0,
     unitId: 0,
+
 
 };

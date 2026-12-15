@@ -14,9 +14,9 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import com.supertech.superbatch.common.dto.ApiResponse;
 import com.supertech.superbatch.common.security.UserContextService;
+import com.supertech.superbatch.scheduler.control_recipe.dto.ControlRecipeEquipmentMappingResponse;
 import com.supertech.superbatch.scheduler.control_recipe.dto.ControlRecipeResponse;
 import com.supertech.superbatch.scheduler.control_recipe.dto.CreateControlRecipeRequest;
-import com.supertech.superbatch.scheduler.control_recipe.dto.EquipmentMappingResponse;
 import com.supertech.superbatch.scheduler.control_recipe.dto.UpdateControlRecipeRequest;
 import com.supertech.superbatch.scheduler.control_recipe.service.ControlRecipeService;
 
@@ -67,10 +67,11 @@ public class ControlRecipeController {
         }
 
         @GetMapping("/{recipeId}/equipment-mapping")
-        public ResponseEntity<ApiResponse<List<EquipmentMappingResponse>>> getRecipeEquipments(
+        public ResponseEntity<ApiResponse<List<ControlRecipeEquipmentMappingResponse>>> getControlRecipeEquipmentMapping(
                         @PathVariable Long recipeId, @RequestParam Long unitId) {
 
-                List<EquipmentMappingResponse> response = controlRecipeService.getRecipeEquipments(recipeId, unitId);
+                List<ControlRecipeEquipmentMappingResponse> response = controlRecipeService
+                                .getControlRecipeEquipmentMapping(recipeId, unitId);
                 return ResponseEntity.ok(ApiResponse.success("Equipment mapping fetched successfully.", response));
         }
 

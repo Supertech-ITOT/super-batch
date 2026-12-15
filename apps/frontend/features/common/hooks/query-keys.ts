@@ -104,6 +104,7 @@ export const queryKeys = {
     list: () => ["recipes", "list"] as const,
     detail: (id: number) => ["recipes", "detail", id] as const,
     byMaterialAndStatus: (materialId: number, status: RecipeStatus) => ["recipes", "by-material-and-status", materialId, status] as const,
+    equipmentMapping: (recipeId: number, unitId: number) => ["recipes", "equipment-mapping", recipeId, unitId] as const,
   },
 
   recipeSOPs: {
