@@ -1,0 +1,24 @@
+"use client";
+
+import { ColumnDef } from "@tanstack/react-table";
+import { Checkbox } from "@/common/components/ui/checkbox";
+
+export function getSelectionColumn<TData>(): ColumnDef<TData> {
+  return {
+    id: "select",
+    size: 6,
+    header: ({ table }) => (
+      <Checkbox
+        checked={table.getIsAllRowsSelected() || (table.getIsSomeRowsSelected() && "indeterminate")}
+        onCheckedChange={(value) => table.toggleAllRowsSelected(!!value)}
+        aria-label="Select all rows"
+      />
+    ),
+    cell: ({ row }) => <Checkbox checked={row.getIsSelected()} onCheckedChange={(value) => row.toggleSelected(!!value)} aria-label="Select row" />,
+    enableSorting: false,
+    enableHiding: false,
+    meta: {
+      align: "center",
+    },
+  };
+}

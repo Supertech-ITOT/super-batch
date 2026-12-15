@@ -26,9 +26,20 @@ export default function DataTableRow<TData>({ row, rowClassName, contextMenu, on
       {row.getVisibleCells().map((cell) => (
         <TableCell
           key={cell.id}
-          className={`border-r last:border-r-0 ${compact ? "px-1.5 py-1 text-[10px] sm:px-2 sm:py-1.5 sm:text-xs" : "px-2 py-2 text-xs sm:px-4 sm:py-2 sm:text-sm"} ${alignClass[cell.column.columnDef.meta?.align ?? "left"]}`}
+          style={{ width: cell.column.getSize() }}
+          className={`border-r last:border-r-0 ${
+            cell.column.id === "select"
+              ? "px-1 text-center"
+              : compact
+                ? "px-1.5 py-1 text-[10px] sm:px-2 sm:py-1.5 sm:text-xs"
+                : "px-2 py-2 text-xs sm:px-4 sm:py-2 sm:text-sm"
+          } ${alignClass[cell.column.columnDef.meta?.align ?? "left"]}`}
         >
-          {flexRender(cell.column.columnDef.cell, cell.getContext())}
+          {cell.column.id === "select" ? (
+            <div className="flex justify-center items-center">{flexRender(cell.column.columnDef.cell, cell.getContext())}</div>
+          ) : (
+            flexRender(cell.column.columnDef.cell, cell.getContext())
+          )}
         </TableCell>
       ))}
     </>
