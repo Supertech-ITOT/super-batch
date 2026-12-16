@@ -4,7 +4,6 @@ import lombok.Builder;
 
 @Builder
 public record OpcUaConnectionTestResponse(
-        Long serverConfigId,
-        boolean connected,
-        String message) {
+                boolean connected,
+                String message) {
 }

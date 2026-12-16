@@ -1,43 +1,46 @@
 package com.supertech.acquisition.opcua.service.impl;
 
-import java.util.List;
 
+import org.eclipse.milo.opcua.sdk.client.OpcUaClient;
 import org.springframework.stereotype.Service;
-
-import com.supertech.acquisition.common.exception.BadRequestException;
-import com.supertech.acquisition.opcua.client.OpcUaClientManager;
-import com.supertech.acquisition.opcua.client.OpcUaConfigClient;
-import com.supertech.acquisition.opcua.dto.OpcUaBrowseResponse;
-import com.supertech.acquisition.opcua.dto.OpcUaConnectionConfig;
+import com.supertech.acquisition.opcua.client.OpcUaClientFactory;
 import com.supertech.acquisition.opcua.dto.OpcUaConnectionTestRequest;
 import com.supertech.acquisition.opcua.dto.OpcUaConnectionTestResponse;
 import com.supertech.acquisition.opcua.service.OpcUaConnectionService;
-
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class OpcUaConnectionServiceImpl implements OpcUaConnectionService {
-    private final OpcUaClientManager opcUaClientManager;
-    private final OpcUaConfigClient opcUaConfigClient;
+    private final OpcUaClientFactory opcUaClientFactory;
 
     @Override
     public OpcUaConnectionTestResponse testConnection(OpcUaConnectionTestRequest request) {
-        return OpcUaConnectionTestResponse.builder()
-                .serverConfigId(request.serverConfigId())
-                .connected(false)
-                .message("OPC UA client connection is not implemented yet")
-                .build();
-    }
-
-    @Override
-    public List<OpcUaBrowseResponse> getBrowse(Long serverConfigId) {
-        OpcUaConnectionConfig config = opcUaConfigClient.getConfig(serverConfigId);
+        OpcUaClient client = null;
         try {
-            opcUaClientManager.connect(config);
-            return opcUaClientManager.browse(serverConfigId);
-        } catch (Exception e) {
-            throw new BadRequestException("Failed to browse OPC UA server: {}" + e);
+            client = opcUaClientFactory.create(request);
+            client.connect();
+            return OpcUaConnectionTestResponse.builder()
+                    .connected(true)
+                    .message("Successfully connected to OPC UA server")
+                    .build();
+        } catch (Exception exception) {
+            log.error("OPC UA connection test failed", exception);
+            return OpcUaConnectionTestResponse.builder()
+                    .connected(false)
+                    .message(exception.getMessage())
+                    .build();
+
+        } finally {
+            if (client != null) {
+                try {
+                    client.disconnect();
+                } catch (Exception exception) {
+                    log.warn("Failed to disconnect temporary OPC UA client", exception);
+                }
+            }
         }
     }
 
