@@ -12,6 +12,7 @@ import { batchMaterialPdfColunns } from "./batch-material-pdf-columns";
 import { batchQualityCheckPdfColunns } from "./batch-quality-check-pdf-columns";
 import PDFStatsCard from "@/common/components/pdf/elements/PDFStatsCard";
 import { PDFBadge } from "@/common/components/pdf/elements/PDFBadge";
+import batchParameterPdfColumns from "./batch-parameter-pdf-columns";
 
 const title = "Batch Report";
 const subtitle = "Track batch execution, production efficiency, processing time, quantity variances, and step-wise completion status.";
@@ -55,6 +56,7 @@ export default function BatchDetailPDF({ data: batch, metadata }: Props) {
           />
         </View>
 
+        {/* Batch Information  */}
         <Text style={styles.sectionTitle}>Batch Information</Text>
         <PDFGrid columns={5} gap={2}>
           {headerDetails.map((h) => (
@@ -67,6 +69,7 @@ export default function BatchDetailPDF({ data: batch, metadata }: Props) {
         <Text style={styles.sectionTitle}>SOP Execution Details</Text>
         <PDFTable columns={batchSopsPdfColumns} data={batch.sops} />
 
+        {/* Batch Material Consumption */}
         <View break>
           <Text style={styles.sectionTitle}>Batch Material Consumption</Text>
           <PDFStatsCard
@@ -81,6 +84,82 @@ export default function BatchDetailPDF({ data: batch, metadata }: Props) {
           <PDFTable columns={batchMaterialPdfColunns} data={batch.mat.tableData} />
         </View>
 
+        {/* Step Wise Parameter */}
+        {batch.par.data?.length > 0 ? (
+          <View break>
+            <Text style={styles.sectionTitle}>Step Wise Parameter</Text>
+            {Object.values(
+              batch.par.statsData.reduce<
+                Record<
+                  number,
+                  {
+                    parameterId: number;
+                    parameterName: string;
+                    stats: typeof batch.par.statsData;
+                  }
+                >
+              >((groups, stat) => {
+                if (!groups[stat.parameterId]) {
+                  groups[stat.parameterId] = {
+                    parameterId: stat.parameterId,
+                    parameterName: stat.parameterName,
+                    stats: [],
+                  };
+                }
+
+                groups[stat.parameterId].stats.push(stat);
+                return groups;
+              }, {}),
+            )
+              .map((parameter) => ({
+                ...parameter,
+                data: batch.par.data.filter((item) => item.parameterId === parameter.parameterId),
+              }))
+              .filter((parameter) => parameter.data.length > 0)
+              .map((parameter, index) => (
+                <View key={parameter.parameterId} break={index > 0} style={{ marginBottom: 12 }}>
+                  <Text
+                    style={{
+                      color: PDFTheme.primary,
+                      fontWeight: "bold",
+                      fontSize: 7,
+                    }}
+                  >
+                    {parameter.parameterName}
+                  </Text>
+
+                  <PDFStatsCard
+                    columns={5}
+                    data={parameter.stats.map((stat) => ({
+                      label: stat.label,
+                      value: stat.value,
+                      unit: stat.unit,
+                      color: stat.highlight ? (stat.value < 0 ? PDFTheme.primary : stat.value > 0 ? PDFTheme.destructive : undefined) : undefined,
+                    }))}
+                  />
+
+                  <PDFTable columns={batchParameterPdfColumns} data={parameter.data} />
+                </View>
+              ))}
+          </View>
+        ) : (
+          <View break>
+            <Text style={styles.sectionTitle}>Step Wise Parameter</Text>
+            <Text
+              style={{
+                color: PDFTheme.muted,
+                fontSize: 8,
+                textAlign: "center",
+                padding: 12,
+                marginTop: 10,
+              }}
+            >
+              No step-wise parameter data available for this batch.
+            </Text>
+          </View>
+        )}
+
+        {/* Batch Quality Check */}
         <View break>
           <Text style={styles.sectionTitle}>Batch Quality Check</Text>
           <PDFStatsCard
@@ -119,7 +198,6 @@ export default function BatchDetailPDF({ data: batch, metadata }: Props) {
                 <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
                   <Text style={{ color: PDFTheme.primary, fontWeight: "bold", fontSize: 7 }}>#{q.sampleNo}</Text>
                   <PDFBadge compact variant={q.failedParameters > 0 ? "destructive" : "default"}>
-                    {" "}
                     {q.failedParameters > 0 ? "Failed" : "Passed"}
                   </PDFBadge>
                 </View>

@@ -56,12 +56,15 @@ public class ParameterReportMapper {
 
         private ParameterValueStatisticsData buildStatistic(String label, Parameter parameter, Double value,
                         boolean highlight) {
+                String unit = label.contains("%")
+                                ? "%"
+                                : parameter.getUom().getSymbol();
                 return ParameterValueStatisticsData.builder()
                                 .label(label)
                                 .parameterId(parameter.getId())
                                 .parameterName(parameter.getName())
                                 .value(value)
-                                .unit(parameter.getUom().getSymbol())
+                                .unit(unit)
                                 .highlight(highlight)
                                 .build();
         }
