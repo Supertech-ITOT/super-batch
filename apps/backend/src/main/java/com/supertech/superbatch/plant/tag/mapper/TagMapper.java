@@ -46,6 +46,7 @@ public class TagMapper {
                 .controlModuleName(tag.getControlModule().getName())
                 .opcUaServerConfigId(tag.getOpcUaServerConfig().getId())
                 .opcUaServerConfigName(tag.getOpcUaServerConfig().getName())
+                .nodeId(tag.getNodeId())
                 .build();
     }
 
@@ -60,6 +61,7 @@ public class TagMapper {
                 .controlModuleName(tag.getControlModule().getName())
                 .opcUaServerConfigId(tag.getOpcUaServerConfig().getId())
                 .opcUaServerConfigName(tag.getOpcUaServerConfig().getName())
+                .nodeId(tag.getNodeId())
                 .build();
     }
 }

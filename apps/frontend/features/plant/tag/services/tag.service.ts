@@ -1,5 +1,5 @@
 import { ApiResponse } from "@/common/types/api.types";
-import { TagRequest, TagResponse } from "../types/tag.types";
+import { BulkUpdateTagRequest, TagRequest, TagResponse } from "../types/tag.types";
 import api from "@/common/lib/axios";
 
 export const getTags = async () => {
@@ -29,6 +29,11 @@ export const createBulkTag = async (data: TagRequest[]) => {
 
 export const updateTag = async ({ id, data }: { id: number; data: TagRequest }) => {
   const res = await api.put<ApiResponse<null>>(`/tags/${id}`, data);
+  return res.data;
+};
+
+export const updateBulkTag = async (data: BulkUpdateTagRequest) => {
+  const res = await api.put<ApiResponse<null>>("/tags/bulk", data);
   return res.data;
 };
 

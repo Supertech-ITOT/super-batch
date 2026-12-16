@@ -2,6 +2,10 @@ package com.supertech.superbatch.plant.controlmodule.service.impl;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -9,12 +13,14 @@ import org.springframework.transaction.annotation.Transactional;
 import com.supertech.superbatch.audit.dto.BatchAuditRequest;
 import com.supertech.superbatch.audit.enums.BatchAuditAction;
 import com.supertech.superbatch.audit.service.BatchAuditService;
+import com.supertech.superbatch.common.exception.BadRequestException;
 import com.supertech.superbatch.common.exception.ResourceNotFoundException;
 import com.supertech.superbatch.manager.module.enums.EntityType;
 import com.supertech.superbatch.manager.module.enums.ModuleType;
 import com.supertech.superbatch.manager.permission.annotation.RequiresPermission;
 import com.supertech.superbatch.manager.user.entity.User;
 import com.supertech.superbatch.manager.user.repository.UserRepository;
+import com.supertech.superbatch.plant.controlmodule.dto.BulkUpdateControlModuleRequest;
 import com.supertech.superbatch.plant.controlmodule.dto.ControlModuleAudit;
 import com.supertech.superbatch.plant.controlmodule.dto.ControlModuleRequest;
 import com.supertech.superbatch.plant.controlmodule.dto.ControlModuleResponse;
@@ -174,6 +180,89 @@ public class ControlModuleServiceImpl implements ControlModuleService {
                         .oldData(oldData)
                         .newData(newData)
                         .build());
+    }
+
+    @Override
+    @Transactional
+    @RequiresPermission(ModuleType.PLANT_MODEL)
+    public void updateBulk(BulkUpdateControlModuleRequest request) {
+
+        List<Long> ids = request.ids();
+        List<ControlModuleRequest> requests = request.controlModules();
+
+        if (ids.size() != requests.size()) {
+            throw new BadRequestException(
+                    "Number of control module IDs must match number of update requests.");
+        }
+
+        if (ids.stream().distinct().count() != ids.size()) {
+            throw new BadRequestException(
+                    "Duplicate control module IDs are not allowed.");
+        }
+
+        // Fetch all control modules in one query.
+        List<ControlModule> controlModules = controlModuleRepository.findByIdInAndDeletedFalse(ids);
+
+        if (controlModules.size() != ids.size()) {
+            throw new ResourceNotFoundException(
+                    "One or more control modules not found.");
+        }
+
+        // Map control modules by ID.
+        Map<Long, ControlModule> controlModuleMap = controlModules.stream()
+                .collect(Collectors.toMap(
+                        ControlModule::getId,
+                        Function.identity()));
+
+        // Collect unique equipment IDs.
+        Set<Long> equipmentIds = requests.stream()
+                .map(ControlModuleRequest::equipmentId)
+                .collect(Collectors.toSet());
+
+        // Fetch all equipment in one query.
+        Map<Long, Equipment> equipmentMap = equipmentRepository
+                .findByIdInAndDeletedFalse(equipmentIds)
+                .stream()
+                .collect(Collectors.toMap(
+                        Equipment::getId,
+                        Function.identity()));
+
+        if (equipmentMap.size() != equipmentIds.size()) {
+            throw new ResourceNotFoundException(
+                    "One or more equipment records not found.");
+        }
+
+        // Update entities and create audit records.
+        int index = 0;
+
+        for (Long id : ids) {
+
+            ControlModuleRequest controlModuleRequest = requests.get(index++);
+
+            ControlModule controlModule = controlModuleMap.get(id);
+
+            Equipment equipment = equipmentMap.get(
+                    controlModuleRequest.equipmentId());
+
+            controlModuleValidator.validateDuplicateName(
+                    equipment.getId(),
+                    controlModuleRequest.name(),
+                    id);
+
+            ControlModuleAudit oldData = controlModuleMapper.copy(controlModule);
+
+            controlModuleMapper.updateEntity(
+                    controlModule,
+                    controlModuleRequest,
+                    equipment);
+
+            ControlModuleAudit newData = controlModuleMapper.copy(controlModule);
+
+            audit(BatchAuditAction.UPDATED, oldData, newData);
+        }
+
+        // Save all updated control modules.
+        controlModuleRepository.saveAll(controlModules);
     }
 
 }

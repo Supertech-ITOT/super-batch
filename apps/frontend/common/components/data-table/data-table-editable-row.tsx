@@ -1,0 +1,148 @@
+"use client";
+
+import { useState } from "react";
+import { flexRender, Row } from "@tanstack/react-table";
+import { TableCell, TableRow } from "@/common/components/ui/table";
+import { Input } from "@/common/components/ui/input";
+import SearchableSelect from "../form/searchable-select";
+import { alignClass, DataTableProps } from "./types";
+import { ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuLabel, ContextMenuTrigger } from "../ui/context-menu";
+
+interface DataTableEditableRowProps<TData> {
+  row: Row<TData>;
+  rowClassName: string | ((row: TData) => string);
+  contextMenu?: DataTableProps<TData, unknown>["contextMenu"];
+  onClick?: () => void;
+  isSelected?: boolean;
+  compact?: boolean;
+  onCellChange: (row: TData, key: string, value: unknown) => void;
+}
+
+export default function DataTableEditableRow<TData>({
+  row,
+  rowClassName,
+  contextMenu,
+  onClick,
+  isSelected,
+  compact = false,
+  onCellChange,
+}: DataTableEditableRowProps<TData>) {
+  const [editingCell, setEditingCell] = useState<string | null>(null);
+
+  const className = typeof rowClassName === "function" ? rowClassName(row.original) : rowClassName;
+
+  const selectedClass = isSelected
+    ? "bg-linear-to-r from-primary/10 via-primary/5 to-transparent border-0 border-l-3! border-primary hover:from-primary/12 hover:via-primary/6 hover:to-transparent"
+    : "hover:bg-muted/50";
+
+  const cells = (
+    <>
+      {row.getVisibleCells().map((cell) => {
+        const meta = cell.column.columnDef.meta;
+        const editor = meta?.inlineEditor;
+
+        const isEditing = editingCell === cell.id;
+        const isEditable = !!editor && cell.column.id !== "select";
+
+        const value = cell.getValue();
+
+        const handleChange = (newValue: unknown) => {
+          onCellChange(row.original, cell.column.id, newValue);
+        };
+
+        return (
+          <TableCell
+            key={cell.id}
+            style={{ width: cell.column.getSize() }}
+            onDoubleClick={(event) => {
+              if (!isEditable) return;
+
+              event.stopPropagation();
+              setEditingCell(cell.id);
+            }}
+            className={`border-r last:border-r-0 ${
+              cell.column.id === "select"
+                ? "px-1 text-center"
+                : compact
+                  ? "px-1.5 py-1 text-[10px] sm:px-2 sm:py-1.5 sm:text-xs"
+                  : "px-2 py-2 text-xs sm:px-4 sm:py-2 sm:text-sm"
+            } ${alignClass[meta?.align ?? "left"]} ${isEditable ? "cursor-pointer" : ""}`}
+          >
+            {cell.column.id === "select" ? (
+              <div className="flex justify-center items-center">{flexRender(cell.column.columnDef.cell, cell.getContext())}</div>
+            ) : isEditing && editor === "text" ? (
+              <Input
+                autoFocus
+                value={String(value ?? "")}
+                onChange={(event) => handleChange(event.target.value)}
+                onBlur={() => setEditingCell(null)}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter" || event.key === "Escape") {
+                    event.stopPropagation();
+                    setEditingCell(null);
+                  }
+                }}
+                onClick={(event) => event.stopPropagation()}
+                className="h-8"
+                placeholder="Enter value"
+              />
+            ) : isEditing && editor === "select" ? (
+              <div onClick={(event) => event.stopPropagation()}>
+                <SearchableSelect
+                  options={meta?.options ?? []}
+                  value={value as string | number | undefined}
+                  onChange={(selectedValue) => {
+                    if (selectedValue === undefined || Array.isArray(selectedValue)) {
+                      return;
+                    }
+
+                    handleChange(selectedValue);
+                    setEditingCell(null);
+                  }}
+                  placeholder="Select..."
+                  searchPlaceholder="Search..."
+                  className="h-8"
+                />
+              </div>
+            ) : (
+              <div>{flexRender(cell.column.columnDef.cell, cell.getContext())}</div>
+            )}
+          </TableCell>
+        );
+      })}
+    </>
+  );
+
+  const tableRow = (
+    <TableRow onClick={onClick} className={`${className} cursor-pointer ${selectedClass}`}>
+      {cells}
+    </TableRow>
+  );
+
+  if (!contextMenu) {
+    return tableRow;
+  }
+
+  return (
+    <ContextMenu>
+      <ContextMenuTrigger asChild>{tableRow}</ContextMenuTrigger>
+
+      <ContextMenuContent>
+        {contextMenu.label && <ContextMenuLabel>{contextMenu.label}</ContextMenuLabel>}
+
+        {contextMenu.items
+          .filter((item) => item.show?.(row.original) ?? true)
+          .map((item) => {
+            const Icon = item.icon;
+
+            return (
+              <ContextMenuItem key={item.label} variant={item.variant} onClick={() => item.onClick(row.original)}>
+                {Icon && <Icon className="size-4" />}
+                {item.label}
+              </ContextMenuItem>
+            );
+          })}
+      </ContextMenuContent>
+    </ContextMenu>
+  );
+}

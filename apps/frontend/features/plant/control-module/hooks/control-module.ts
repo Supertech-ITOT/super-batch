@@ -8,6 +8,7 @@ import {
   getControlModuleById,
   getControlModules,
   getControlModulesByEquipmentId,
+  updateBulkControlModule,
   updateControlModule,
 } from "../services/control-module.service";
 import { invalidateQueries, queryDeps } from "@/features/common/hooks/query-deps";
@@ -71,6 +72,16 @@ export const useUpdateControlModule = () => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: updateControlModule,
+    onSuccess: async () => {
+      await invalidateQueries(queryClient, queryDeps.controlModules);
+    },
+  });
+};
+
+export const useUpdateBulkControlModule = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: updateBulkControlModule,
     onSuccess: async () => {
       await invalidateQueries(queryClient, queryDeps.controlModules);
     },

@@ -57,7 +57,7 @@ export const queryDeps = {
 
   controlModules: [queryKeys.controlModules.all, queryKeys.equipmentHierarchy.all],
 
-  tags: [queryKeys.tags.all],
+  tags: [queryKeys.tags.all, queryKeys.equipmentHierarchy.all],
 
   opcuaServerConfigs: [queryKeys.opcuaServerConfigs.all],
 } as const;

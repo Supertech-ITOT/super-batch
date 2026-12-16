@@ -1,116 +1,92 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/common/components/ui/select";
 import { Separator } from "@/common/components/ui/separator";
 import { DataTable } from "@/common/components/data-table/data-table";
-import { tagColumns } from "./tagColumn";
-import { useCreateBulkControlModule, useDeleteBulkControlModule, useGetControlModules } from "@/features/plant/control-module/hooks/control-module";
-import { useGetTags } from "@/features/plant/tag/hooks/use-tag";
 import { ControlModuleResponse } from "@/features/plant/control-module/types/control-module.types";
-import { ControlModuleType } from "@/features/plant/control-module/types/control-module.types";
-import { ControlModuleColumns } from "./controlModuleColumn";
-import { useGetEquipment } from "@/features/plant/equipment/hooks/use-equipment";
-import { toast } from "sonner";
-import { showApiError } from "@/common/lib/show-api-error";
-import { useMemo } from "react";
+import { TagResponse } from "@/features/plant/tag/types/tag.types";
+import { ControlModuleHandler } from "./control-module-handlers";
+import { TagHandler } from "./tag-handlers";
 
-type Prop = {
+type Props = {
   equipmentId?: number;
   controlModuleId?: number;
 };
-export default function EquipmentTableView({ equipmentId, controlModuleId }: Prop) {
-  const { data: controlModules, isLoading: controlModulesLoading } = useGetControlModules();
-  const { data: tags, isLoading: tagsIsLoading } = useGetTags();
-  const { data: equipments, isLoading: equipmentsIsLoading } = useGetEquipment();
-  const [selectedType, setSelectedType] = useState<string>("controlmodule");
-  const { mutateAsync: createBulkControlModule, isPending: isCreating } = useCreateBulkControlModule();
-  const filteredControlModule = useMemo(
-    () => (equipmentId ? (controlModules ?? []).filter((controlModule) => controlModule.equipmentId === equipmentId) : (controlModules ?? [])),
-    [controlModules, equipmentId],
-  );
 
-  const filteredTags = useMemo(
-    () => (controlModuleId ? (tags ?? []).filter((tag) => tag.controlModuleId === controlModuleId) : (tags ?? [])),
-    [tags, controlModuleId],
-  );
+type Variant = "controlmodule" | "tag";
+export default function EquipmentTableView({ equipmentId, controlModuleId }: Props) {
+  const [selectedType, setSelectedType] = useState<Variant>("controlmodule");
+  const controlModuleTable = ControlModuleHandler({ equipmentId });
+  const tagTable = TagHandler({ controlModuleId });
 
-  const controlModuleColumns = useMemo(() => ControlModuleColumns(equipments ?? []), [equipments]);
-  const [selectedControlModules, setSelectedControlModules] = useState<ControlModuleResponse[]>([]);
-  const { mutateAsync: deleteBulkControlModule, isPending: isDeleting } = useDeleteBulkControlModule();
-  const loading = controlModulesLoading || tagsIsLoading || equipmentsIsLoading || isCreating;
-
-  const handleSaveControlModules = async (rows: ControlModuleResponse[]) => {
-    try {
-      const payload = rows.map(({ name, description, controlModuleType, equipmentId }) => ({
-        name,
-        description,
-        controlModuleType,
-        equipmentId,
-      }));
-
-      const res = await createBulkControlModule(payload);
-      toast.success(res.message ?? "Control Module created successfully.");
-    } catch (error) {
-      showApiError(error);
-    }
-  };
-
-  const handleDeleteControlModules = async () => {
-    if (!selectedControlModules.length) return;
-
-    try {
-      const ids = selectedControlModules.map((item) => item.id);
-
-      const res = await deleteBulkControlModule(ids);
-
-      toast.success(res.message ?? "Control Modules deleted successfully.");
-
-      setSelectedControlModules([]);
-    } catch (error) {
-      showApiError(error);
-    }
-  };
+  useEffect(() => {
+    setSelectedType(equipmentId != undefined ? "controlmodule" : "tag");
+  }, [equipmentId, controlModuleId]);
 
   return (
-    <>
-      <div className="flex h-full w-full flex-col gap-3">
-        <div className="flex items-center justify-between flex-wrap gap-2">
-          <Select value={selectedType} onValueChange={setSelectedType}>
-            <SelectTrigger className="w-54 shadow-none focus:ring-0">
-              <SelectValue placeholder="Select Type" />
-            </SelectTrigger>
+    <div className="flex h-full w-full flex-col gap-3">
+      <div className="flex items-center justify-between flex-wrap gap-2">
+        <Select
+          value={selectedType}
+          onValueChange={(value) => {
+            if (value === "controlmodule" || value === "tag") {
+              setSelectedType(value);
+            }
+          }}
+        >
+          <SelectTrigger className="w-54 shadow-none focus:ring-0">
+            <SelectValue placeholder="Select Type" />
+          </SelectTrigger>
 
-            <SelectContent>
-              <SelectItem value="controlmodule">Control Module</SelectItem>
-              <SelectItem value="tag">Tag</SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
-        <Separator />
-        {selectedType === "controlmodule" ? (
-          <DataTable<ControlModuleResponse, unknown>
-            columns={controlModuleColumns}
-            data={filteredControlModule}
-            showPagination={false}
-            enableInlineAdd
-            compact
-            enableSelection
-            onSelectionChange={setSelectedControlModules}
-            createEmptyRow={() => ({
-              id: 0,
-              name: "",
-              description: "",
-              controlModuleType: ControlModuleType.OTHER,
-              equipmentId: equipmentId ?? 0,
-              equipmentName: "",
-            })}
-            onSaveNewRows={handleSaveControlModules}
-          />
-        ) : (
-          <DataTable columns={tagColumns} data={filteredTags ?? []} showPagination={false} />
-        )}
+          <SelectContent>
+            <SelectItem value="controlmodule">Control Module</SelectItem>
+            <SelectItem value="tag">Tag</SelectItem>
+          </SelectContent>
+        </Select>
       </div>
-    </>
+
+      <Separator />
+
+      {selectedType === "controlmodule" ? (
+        <DataTable<ControlModuleResponse, unknown>
+          columns={controlModuleTable.columns}
+          data={controlModuleTable.data}
+          showPagination={true}
+          enableInlineAdd
+          enableDelete
+          onDeleteSelected={controlModuleTable.handleDelete}
+          isDeleting={controlModuleTable.isDeleting}
+          compact
+          enableSelection
+          onSelectionChange={controlModuleTable.setSelectedControlModules}
+          enableInlineEdit
+          onUpdateRows={controlModuleTable.handleUpdate}
+          isUpdating={controlModuleTable.isUpdating}
+          createEmptyRow={controlModuleTable.createEmptyRow}
+          onSaveNewRows={controlModuleTable.handleSave}
+          rowClassName="h-10"
+        />
+      ) : (
+        <DataTable<TagResponse, unknown>
+          columns={tagTable.columns}
+          data={tagTable.data}
+          showPagination={true}
+          enableInlineAdd
+          enableDelete
+          enableSelection
+          onSelectionChange={tagTable.setSelectedTags}
+          onSaveNewRows={tagTable.handleSave}
+          onDeleteSelected={tagTable.handleDelete}
+          isDeleting={tagTable.isDeleting}
+          enableInlineEdit
+          onUpdateRows={tagTable.handleUpdate}
+          isUpdating={tagTable.isUpdating}
+          createEmptyRow={tagTable.createEmptyRow}
+          compact
+          rowClassName="h-10"
+        />
+      )}
+    </div>
   );
 }

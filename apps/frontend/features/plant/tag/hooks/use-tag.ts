@@ -8,6 +8,7 @@ import {
   getTags,
   getTagsByControlModuleId,
   updateTag,
+  updateBulkTag,
 } from "../services/tag.service";
 import { queryKeys } from "../../../common/hooks/query-keys";
 import { invalidateQueries, queryDeps } from "@/features/common/hooks/query-deps";
@@ -71,9 +72,18 @@ export const useCreateBulkTag = () => {
 
 export const useUpdateTag = () => {
   const queryClient = useQueryClient();
-
   return useMutation({
     mutationFn: updateTag,
+    onSuccess: async () => {
+      await invalidateQueries(queryClient, queryDeps.tags);
+    },
+  });
+};
+
+export const useUpdateBulkTag = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: updateBulkTag,
     onSuccess: async () => {
       await invalidateQueries(queryClient, queryDeps.tags);
     },

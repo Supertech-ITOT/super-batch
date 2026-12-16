@@ -36,7 +36,7 @@ export default function DataTableRow<TData>({ row, rowClassName, contextMenu, on
           } ${alignClass[cell.column.columnDef.meta?.align ?? "left"]}`}
         >
           {cell.column.id === "select" ? (
-            <div className="flex justify-center items-center">{flexRender(cell.column.columnDef.cell, cell.getContext())}</div>
+            <div className="flex w-full items-center justify-center">{flexRender(cell.column.columnDef.cell, cell.getContext())}</div>
           ) : (
             flexRender(cell.column.columnDef.cell, cell.getContext())
           )}

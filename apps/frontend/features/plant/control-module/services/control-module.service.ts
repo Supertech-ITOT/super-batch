@@ -1,6 +1,6 @@
 import api from "@/common/lib/axios";
 import { ApiResponse } from "@/common/types/api.types";
-import { ControlModuleRequest, ControlModuleResponse } from "../types/control-module.types";
+import { ControlModuleRequest, ControlModuleResponse, BulkUpdateControlModuleRequest } from "../types/control-module.types";
 
 export const getControlModules = async () => {
   const res = await api.get<ApiResponse<ControlModuleResponse[]>>("/control-modules");
@@ -29,6 +29,11 @@ export const createBulkControlModule = async (data: ControlModuleRequest[]) => {
 
 export const updateControlModule = async ({ id, data }: { id: number; data: ControlModuleRequest }) => {
   const res = await api.put<ApiResponse<null>>(`/control-modules/${id}`, data);
+  return res.data;
+};
+
+export const updateBulkControlModule = async (data: BulkUpdateControlModuleRequest) => {
+  const res = await api.put<ApiResponse<null>>("/control-modules/bulk", data);
   return res.data;
 };
 

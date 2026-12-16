@@ -10,12 +10,14 @@ import FeedbackState from "@/common/components/feedback-state";
 import RecipeSkeleton from "./recipe-skeleton";
 import DataTableSearch from "@/common/components/data-table/data-table-search";
 import { Button } from "@/common/components/ui/button";
-import { Eye, PencilLine, Plus, Rocket, Save, Trash2 } from "lucide-react";
+import { Eye, PencilLine, Plus, Rocket, Save, Trash2, Upload } from "lucide-react";
 import { DataTable } from "@/common/components/data-table/data-table";
 import columns from "./columns";
 import ReleaseRecipeDialog from "./release-recipe-dialog";
 import { RecipeStatus } from "../types/recipe.types";
 import SaveAsRecipeDialog from "./save-as-recipe-dialog";
+import RecipeFilter from "./import/import-dialog";
+import ImportDialog from "./import/import-dialog";
 
 export type DialogProp = {
   action: "create" | "edit" | "delete" | "release" | "save-as" | null;
@@ -24,6 +26,7 @@ export type DialogProp = {
 };
 
 export default function RecipeView() {
+  const [importOpen, setImportOpen] = useState(false);
   const [dialog, setDialog] = useState<DialogProp>({ action: null, id: null, open: false });
   const closeDialog = () => setDialog({ open: false, action: null, id: null });
   const { data: recipes, isLoading: recipesIsLoading, isError: recipesIsError } = useGetRecipes();
@@ -48,12 +51,19 @@ export default function RecipeView() {
         rowClassName="h-20"
         pageSize={10}
         toolbar={(table) => (
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 justify-between">
             <DataTableSearch table={table} column="recipe" placeholder="Search recipes..." />
-            <Button className="ml-auto text-white h-8 sm:h-10" onClick={() => setDialog({ open: true, action: "create", id: null })}>
-              <Plus className="mr-2 h-4 w-4" />
-              Add Recipe
-            </Button>
+            <div className="flex gap-2 ">
+              <Button variant="outline" className="h-8 sm:h-10 ml-auto" onClick={() => setImportOpen(true)}>
+                <Upload className="mr-2 h-4 w-4" />
+                Import
+              </Button>
+              <ImportDialog open={importOpen} onOpenChange={setImportOpen} />
+              <Button className="ml-auto text-white h-8 sm:h-10" onClick={() => setDialog({ open: true, action: "create", id: null })}>
+                <Plus className="mr-2 h-4 w-4" />
+                Add Recipe
+              </Button>
+            </div>
           </div>
         )}
         contextMenu={{

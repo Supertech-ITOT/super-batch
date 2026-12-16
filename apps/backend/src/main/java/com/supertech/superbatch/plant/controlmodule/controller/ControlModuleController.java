@@ -5,6 +5,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import com.supertech.superbatch.common.dto.ApiResponse;
 import com.supertech.superbatch.common.security.UserContextService;
+import com.supertech.superbatch.plant.controlmodule.dto.BulkUpdateControlModuleRequest;
 import com.supertech.superbatch.plant.controlmodule.dto.ControlModuleRequest;
 import com.supertech.superbatch.plant.controlmodule.dto.ControlModuleResponse;
 import com.supertech.superbatch.plant.controlmodule.service.ControlModuleService;
@@ -55,6 +56,13 @@ public class ControlModuleController {
             @PathVariable Long id,
             @Valid @RequestBody ControlModuleRequest request) {
         controlModuleService.update(id, request);
+        return ResponseEntity.ok(ApiResponse.success("Control module updated successfully", null));
+    }
+
+    @PutMapping("/bulk")
+    public ResponseEntity<ApiResponse<Void>> updateBulk(
+            @Valid @RequestBody BulkUpdateControlModuleRequest request) {
+        controlModuleService.updateBulk(request);
         return ResponseEntity.ok(ApiResponse.success("Control module updated successfully", null));
     }
 

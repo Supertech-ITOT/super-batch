@@ -2,6 +2,10 @@ package com.supertech.superbatch.plant.tag.service.impl;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -9,6 +13,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.supertech.superbatch.audit.dto.BatchAuditRequest;
 import com.supertech.superbatch.audit.enums.BatchAuditAction;
 import com.supertech.superbatch.audit.service.BatchAuditService;
+import com.supertech.superbatch.common.exception.BadRequestException;
 import com.supertech.superbatch.common.exception.ResourceNotFoundException;
 import com.supertech.superbatch.manager.license.annotation.RequiresLicense;
 import com.supertech.superbatch.manager.module.enums.EntityType;
@@ -20,6 +25,7 @@ import com.supertech.superbatch.plant.controlmodule.entity.ControlModule;
 import com.supertech.superbatch.plant.controlmodule.repository.ControlModuleRepository;
 import com.supertech.superbatch.plant.opcua.entity.OpcUaServerConfig;
 import com.supertech.superbatch.plant.opcua.repository.OpcUaServerConfigRepository;
+import com.supertech.superbatch.plant.tag.dto.BulkUpdateTagRequest;
 import com.supertech.superbatch.plant.tag.dto.TagAudit;
 import com.supertech.superbatch.plant.tag.dto.TagRequest;
 import com.supertech.superbatch.plant.tag.dto.TagResponse;
@@ -166,6 +172,111 @@ public class TagServiceImpl implements TagService {
                         .oldData(oldData)
                         .newData(newData)
                         .build());
+    }
+
+    @Override
+    @Transactional
+    @RequiresPermission(ModuleType.PLANT_MODEL)
+    public void updateBulk(BulkUpdateTagRequest request) {
+
+        List<Long> ids = request.ids();
+        List<TagRequest> requests = request.tag();
+
+        if (ids.size() != requests.size()) {
+            throw new BadRequestException(
+                    "Number of tag IDs must match number of update requests.");
+        }
+
+        if (ids.stream().distinct().count() != ids.size()) {
+            throw new BadRequestException(
+                    "Duplicate tag IDs are not allowed.");
+        }
+
+        // Fetch all tags in one query.
+        List<Tag> tags = tagRepository.findByIdInAndDeletedFalse(ids);
+
+        if (tags.size() != ids.size()) {
+            throw new ResourceNotFoundException(
+                    "One or more tags not found.");
+        }
+
+        // Map tags by ID.
+        Map<Long, Tag> tagMap = tags.stream()
+                .collect(Collectors.toMap(
+                        Tag::getId,
+                        Function.identity()));
+
+        // Collect unique Control Module IDs.
+        Set<Long> controlModuleIds = requests.stream()
+                .map(TagRequest::controlModuleId)
+                .collect(Collectors.toSet());
+
+        // Fetch all Control Modules in one query.
+        Map<Long, ControlModule> controlModuleMap = controlModuleRepository
+                .findByIdInAndDeletedFalse(controlModuleIds)
+                .stream()
+                .collect(Collectors.toMap(
+                        ControlModule::getId,
+                        Function.identity()));
+
+        if (controlModuleMap.size() != controlModuleIds.size()) {
+            throw new ResourceNotFoundException(
+                    "One or more control modules not found.");
+        }
+
+        // Collect unique OPC UA Server Config IDs.
+        Set<Long> opcUaServerConfigIds = requests.stream()
+                .map(TagRequest::opcUaServerConfigId)
+                .collect(Collectors.toSet());
+
+        // Fetch all OPC UA Server Configs in one query.
+        Map<Long, OpcUaServerConfig> opcUaServerConfigMap = opcUaServerConfigRepository
+                .findByIdInAndDeletedFalse(opcUaServerConfigIds)
+                .stream()
+                .collect(Collectors.toMap(
+                        OpcUaServerConfig::getId,
+                        Function.identity()));
+
+        if (opcUaServerConfigMap.size() != opcUaServerConfigIds.size()) {
+            throw new ResourceNotFoundException(
+                    "One or more OPC UA Server configurations not found.");
+        }
+
+        // Update tags and create audit records.
+        int index = 0;
+
+        for (Long id : ids) {
+
+            TagRequest tagRequest = requests.get(index++);
+
+            Tag tag = tagMap.get(id);
+
+            ControlModule controlModule = controlModuleMap.get(
+                    tagRequest.controlModuleId());
+
+            OpcUaServerConfig opcUaServerConfig = opcUaServerConfigMap.get(
+                    tagRequest.opcUaServerConfigId());
+
+            tagValidator.validateDuplicateTagName(
+                    controlModule.getId(),
+                    tagRequest.tagName(),
+                    id);
+
+            TagAudit oldData = tagMapper.copy(tag);
+
+            tagMapper.updateEntity(
+                    tag,
+                    tagRequest,
+                    controlModule,
+                    opcUaServerConfig);
+
+            TagAudit newData = tagMapper.copy(tag);
+
+            audit(BatchAuditAction.UPDATED, oldData, newData);
+        }
+
+        // Save all updated tags.
+        tagRepository.saveAll(tags);
     }
 
 }

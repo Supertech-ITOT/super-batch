@@ -10,7 +10,12 @@ import { useEquipmentHierarchy } from "../../hooks/use-equipment-hierarchy";
 import { addParentIds, EquipmentHierarchyResponse } from "../../types/equipment-hierarchy-types";
 import { EQUIPMENT_TREE_CONFIG } from "./equipment-tree-config";
 
-export default function EquipmentTreeView() {
+type EquipmentTreeViewProps = {
+  onEquipmentSelect: (equipment: EquipmentHierarchyResponse) => void;
+  onControlModuleSelect: (controlModule: EquipmentHierarchyResponse) => void;
+};
+
+export default function EquipmentTreeView({ onEquipmentSelect, onControlModuleSelect }: EquipmentTreeViewProps) {
   const { data, isLoading, isError } = useEquipmentHierarchy();
 
   const hierarchy = data ? addParentIds(data) : [];
@@ -38,8 +43,16 @@ export default function EquipmentTreeView() {
             data={filteredData}
             config={EQUIPMENT_TREE_CONFIG}
             selectedNodeKey={selectedNodeKey}
-            onSelect={(node) => {
+            onNodeClick={(node) => {
               setSelectedNodeKey(`${node.type}-${node.id}`);
+
+              if (node.type === "equipment") {
+                onEquipmentSelect(node);
+              }
+
+              if (node.type === "controlModule") {
+                onControlModuleSelect(node);
+              }
             }}
           />
         )}

@@ -7,6 +7,8 @@ import org.springframework.web.bind.annotation.*;
 
 import com.supertech.superbatch.common.dto.ApiResponse;
 import com.supertech.superbatch.common.security.UserContextService;
+import com.supertech.superbatch.plant.controlmodule.dto.BulkUpdateControlModuleRequest;
+import com.supertech.superbatch.plant.tag.dto.BulkUpdateTagRequest;
 import com.supertech.superbatch.plant.tag.dto.TagRequest;
 import com.supertech.superbatch.plant.tag.dto.TagResponse;
 import com.supertech.superbatch.plant.tag.service.TagService;
@@ -57,6 +59,13 @@ public class TagController {
             @PathVariable Long id,
             @Valid @RequestBody TagRequest request) {
         tagService.update(id, request);
+        return ResponseEntity.ok(ApiResponse.success("Tag updated successfully", null));
+    }
+
+    @PutMapping("/bulk")
+    public ResponseEntity<ApiResponse<Void>> updateBulk(
+            @Valid @RequestBody BulkUpdateTagRequest request) {
+        tagService.updateBulk(request);
         return ResponseEntity.ok(ApiResponse.success("Tag updated successfully", null));
     }
 

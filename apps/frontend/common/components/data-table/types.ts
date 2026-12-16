@@ -16,6 +16,12 @@ export interface DataTableProps<TData, TValue> {
   enableSelection?: boolean;
   onSelectionChange?: (rows: TData[]) => void;
   onSaveNewRows?: (rows: TData[]) => void | Promise<void>;
+  enableDelete?: boolean;
+  onDeleteSelected?: (rows: TData[]) => void | Promise<void>;
+  isDeleting?: boolean;
+  enableInlineEdit?: boolean;
+  onUpdateRows?: (rows: TData[]) => Promise<void>;
+  isUpdating?: boolean;
   contextMenu?: {
     label?: string;
     items: {

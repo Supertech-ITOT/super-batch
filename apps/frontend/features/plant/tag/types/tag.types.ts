@@ -29,3 +29,8 @@ export interface TagRequest {
   opcUaServerConfigId: number;
   nodeId: string;
 }
+
+export interface BulkUpdateTagRequest {
+  ids: number[];
+  tag: TagRequest[];
+}

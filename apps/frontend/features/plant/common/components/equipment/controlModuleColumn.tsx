@@ -2,14 +2,13 @@ import { ColumnDef } from "@tanstack/react-table";
 import { toDisplayText } from "@/common/lib/format-enum";
 import { ControlModuleResponse, ControlModuleType } from "@/features/plant/control-module/types/control-module.types";
 import { EquipmentResponse } from "@/features/plant/equipment/types/equipment.types";
-import { toast } from "sonner";
 
 export const ControlModuleColumns = (equipments: EquipmentResponse[]): ColumnDef<ControlModuleResponse>[] => [
   {
     accessorKey: "name",
     header: "Name",
     meta: {
-      align: "center",
+      align: "left",
       inlineEditor: "text",
       required: true,
     },

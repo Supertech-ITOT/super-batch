@@ -14,13 +14,14 @@ import { Table, TableBody, TableHead, TableHeader, TableRow, TableCell } from "@
 import { DataTableProps } from "./types";
 import DataTableEmpty from "./data-table-empty";
 import DataTablePagination from "./data-table-pagination";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import DataTableRow from "./data-table-row";
 import DataTableInlineAdd from "./data-table-inline-add";
 import { Button } from "../ui/button";
 import { toast } from "sonner";
 import { RowSelectionState } from "@tanstack/react-table";
 import { getSelectionColumn } from "./data-table-selection";
+import DataTableEditableRow from "./data-table-editable-row";
 
 export function DataTable<TData, TValue>({
   columns,
@@ -42,9 +43,14 @@ export function DataTable<TData, TValue>({
   enableInlineAdd = false,
   enableSelection = false,
   onSelectionChange,
-
+  enableDelete = false,
+  onDeleteSelected,
+  isDeleting = false,
   createEmptyRow,
   onSaveNewRows,
+  enableInlineEdit = false,
+  onUpdateRows,
+  isUpdating = false,
 }: DataTableProps<TData, TValue>) {
   const [sorting, setSorting] = useState<SortingState>([]);
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
@@ -85,10 +91,21 @@ export function DataTable<TData, TValue>({
     }
   };
 
-  const tableColumns = [...(enableSelection ? [getSelectionColumn<TData>()] : []), ...columns];
+  const handleDeleteSelected = async () => {
+    const selectedRows = table.getSelectedRowModel().rows.map((row) => row.original);
+    if (!selectedRows.length || !onDeleteSelected) return;
+    await onDeleteSelected(selectedRows);
+    setRowSelection({});
+  };
+
+  const showSelection = enableSelection || enableDelete;
+
+  const tableColumns = [...(showSelection ? [getSelectionColumn<TData>()] : []), ...columns];
+  const [modifiedRows, setModifiedRows] = useState<Record<number, TData>>({});
+  const editableData = useMemo(() => data.map((row, index) => modifiedRows[index] ?? row), [data, modifiedRows]);
 
   const table = useReactTable({
-    data,
+    data: enableInlineEdit ? editableData : data,
     columns: tableColumns,
     state: {
       columnFilters,
@@ -99,7 +116,7 @@ export function DataTable<TData, TValue>({
     onColumnFiltersChange: setColumnFilters,
     onSortingChange: setSorting,
     onRowSelectionChange: setRowSelection,
-    enableRowSelection: enableSelection,
+    enableRowSelection: showSelection,
     defaultColumn: {
       enableSorting: false,
     },
@@ -144,18 +161,66 @@ export function DataTable<TData, TValue>({
   const rows = table.getRowModel().rows;
   const emptyRows = showEmptyRows ? Math.max(0, pageSize - rows.length) : 0;
 
+  const handleCellChange = (rowIndex: number, key: string, value: unknown) => {
+    setModifiedRows((previous) => {
+      const currentRow = previous[rowIndex] ?? data[rowIndex];
+
+      return {
+        ...previous,
+        [rowIndex]: {
+          ...currentRow,
+          [key]: value,
+        },
+      };
+    });
+  };
+
+  const handleUpdateRows = async () => {
+    const rowsToUpdate = Object.values(modifiedRows);
+
+    if (!rowsToUpdate.length || !onUpdateRows) return;
+
+    try {
+      await onUpdateRows(rowsToUpdate);
+
+      setModifiedRows({});
+      toast.success("Rows updated successfully.");
+    } catch {
+      toast.error("Failed to update rows.");
+    }
+  };
+
   return (
     <div className={`flex flex-col gap-2 w-full min-w-0 ${fitContent ? "" : "h-full"} ${className ?? ""}`}>
       {toolbar?.(table)}
-      {enableInlineAdd && (
+      {(enableInlineAdd || enableDelete || enableInlineEdit) && (
         <div className="flex justify-end gap-2">
-          <Button variant="outline" onClick={handleAddRow} className="w-24">
-            Add Row
-          </Button>
+          {enableInlineAdd && (
+            <>
+              <Button variant="outline" onClick={handleAddRow} className="w-24">
+                Add Row
+              </Button>
 
-          <Button onClick={handleSaveRows} disabled={!newRows.length} className="w-24">
-            Save
-          </Button>
+              <Button onClick={handleSaveRows} disabled={!newRows.length} className="w-24">
+                Save
+              </Button>
+            </>
+          )}
+          {enableInlineEdit && (
+            <Button onClick={handleUpdateRows} disabled={!Object.keys(modifiedRows).length || isUpdating} className="w-28">
+              {isUpdating ? "Updating..." : `Update (${Object.keys(modifiedRows).length})`}
+            </Button>
+          )}
+          {enableDelete && (
+            <Button
+              variant="destructive"
+              onClick={handleDeleteSelected}
+              disabled={!table.getSelectedRowModel().rows.length || isDeleting}
+              className="w-24 text-white"
+            >
+              {isDeleting ? "Deleting..." : `Delete (${table.getSelectedRowModel().rows.length})`}
+            </Button>
+          )}
         </div>
       )}
       <div className={`rounded-xl border overflow-hidden min-h-0 bg-card shadow-xs ${fitContent ? "" : "flex-1 h-full"}`}>
@@ -190,17 +255,30 @@ export function DataTable<TData, TValue>({
             <TableBody>
               {rows.length || newRows.length ? (
                 <>
-                  {rows.map((row) => (
-                    <DataTableRow
-                      key={row.id}
-                      row={row}
-                      rowClassName={rowClassName}
-                      contextMenu={contextMenu}
-                      onClick={() => onRowClick?.(row.original)}
-                      isSelected={isRowSelected?.(row.original)}
-                      compact={compact}
-                    />
-                  ))}
+                  {rows.map((row) =>
+                    enableInlineEdit ? (
+                      <DataTableEditableRow
+                        key={row.id}
+                        row={row}
+                        rowClassName={rowClassName}
+                        contextMenu={contextMenu}
+                        onClick={() => onRowClick?.(row.original)}
+                        isSelected={isRowSelected?.(row.original)}
+                        compact={compact}
+                        onCellChange={(originalRow, key, value) => handleCellChange(row.index, key, value)}
+                      />
+                    ) : (
+                      <DataTableRow
+                        key={row.id}
+                        row={row}
+                        rowClassName={rowClassName}
+                        contextMenu={contextMenu}
+                        onClick={() => onRowClick?.(row.original)}
+                        isSelected={isRowSelected?.(row.original)}
+                        compact={compact}
+                      />
+                    ),
+                  )}
                   {enableInlineAdd && (
                     <DataTableInlineAdd<TData, TValue> columns={columns} rows={newRows} onChange={setNewRows} enableSelection={enableSelection} />
                   )}
@@ -210,7 +288,7 @@ export function DataTable<TData, TValue>({
 
                     return (
                       <TableRow key={`empty-${index}`} className={emptyRowClass}>
-                        {columns.map((_, cellIndex) => (
+                        {tableColumns.map((_, cellIndex) => (
                           <TableCell
                             key={cellIndex}
                             className={`border-r last:border-r-0 ${
@@ -225,7 +303,7 @@ export function DataTable<TData, TValue>({
                   })}
                 </>
               ) : (
-                <DataTableEmpty colSpan={columns.length} message={emptyMessage} compact={compact} />
+                <DataTableEmpty colSpan={tableColumns.length} message={emptyMessage} compact={compact} />
               )}
             </TableBody>
           </Table>

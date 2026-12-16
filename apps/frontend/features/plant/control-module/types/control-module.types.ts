@@ -22,3 +22,8 @@ export interface ControlModuleRequest {
   controlModuleType: ControlModuleType;
   equipmentId: number;
 }
+
+export interface BulkUpdateControlModuleRequest {
+  ids: number[];
+  controlModules: ControlModuleRequest[];
+}
