@@ -8,10 +8,12 @@ import com.supertech.acquisition.opcua.dto.OpcUaConnectionTestResponse;
 import com.supertech.acquisition.opcua.service.OpcUaConnectionService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 
 @RestController
 @RequestMapping("/api/acquisition/opcua")
 @RequiredArgsConstructor
+@Slf4j
 public class OpcUaConnectionController {
 
     private final OpcUaConnectionService opcUaConnectionService;

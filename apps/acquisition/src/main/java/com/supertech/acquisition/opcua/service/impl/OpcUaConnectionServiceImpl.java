@@ -1,6 +1,5 @@
 package com.supertech.acquisition.opcua.service.impl;
 
-
 import org.eclipse.milo.opcua.sdk.client.OpcUaClient;
 import org.springframework.stereotype.Service;
 import com.supertech.acquisition.opcua.client.OpcUaClientFactory;
@@ -30,7 +29,7 @@ public class OpcUaConnectionServiceImpl implements OpcUaConnectionService {
             log.error("OPC UA connection test failed", exception);
             return OpcUaConnectionTestResponse.builder()
                     .connected(false)
-                    .message(exception.getMessage())
+                    .message(getErrorMessage(exception))
                     .build();
 
         } finally {
@@ -42,6 +41,24 @@ public class OpcUaConnectionServiceImpl implements OpcUaConnectionService {
                 }
             }
         }
+    }
+
+    private String getErrorMessage(Throwable exception) {
+        Throwable cause = exception;
+        while (cause.getCause() != null) {
+            cause = cause.getCause();
+        }
+        String message = cause.getMessage();
+        if (message == null || message.isBlank()) {
+            return "OPC UA connection failed";
+        }
+        if (message.contains("description=")) {
+            return message.substring(message.indexOf("description=") + 12).trim();
+        }
+        if (message.contains("message=")) {
+            return message.substring(message.indexOf("message=") + 8).trim();
+        }
+        return message;
     }
 
 }
