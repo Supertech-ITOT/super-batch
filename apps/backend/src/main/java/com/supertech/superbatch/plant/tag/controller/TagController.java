@@ -1,18 +1,14 @@
 package com.supertech.superbatch.plant.tag.controller;
 
 import java.util.List;
-
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-
 import com.supertech.superbatch.common.dto.ApiResponse;
 import com.supertech.superbatch.common.security.UserContextService;
-import com.supertech.superbatch.plant.controlmodule.dto.BulkUpdateControlModuleRequest;
 import com.supertech.superbatch.plant.tag.dto.BulkUpdateTagRequest;
 import com.supertech.superbatch.plant.tag.dto.TagRequest;
 import com.supertech.superbatch.plant.tag.dto.TagResponse;
 import com.supertech.superbatch.plant.tag.service.TagService;
-
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
