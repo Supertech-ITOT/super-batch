@@ -1,4 +1,4 @@
-import { DownloadRecord } from "../components/download-manager/types";
+import { DownloadRecord } from "../../features/title-bar/download-manager/types";
 
 export { };
 

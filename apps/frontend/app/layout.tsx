@@ -7,7 +7,7 @@ import { Toaster } from "@/common/components/ui/sonner";
 import QueryProvider from "@/common/providers/query-provider";
 import ThemeProvider from "@/common/providers/theme-provider";
 import AuthGuardProvider from "@/common/providers/auth-guard-provider";
-import TitleBar from "@/common/components/title-bar";
+import TitleBar from "@/features/title-bar/title-bar";
 import { SidebarProvider } from "@/common/components/navigation/sidebar-provider";
 
 const inter = Inter({

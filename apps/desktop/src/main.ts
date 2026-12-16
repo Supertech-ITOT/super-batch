@@ -6,6 +6,8 @@ import { registerIpcHandlers } from "./ipc/ipc-handlers";
 import { getInitialDeepLink, handleDeepLink, handleSecondInstance, } from "./deep-links/deep-link-handler";
 import { parseDeepLink } from "./deep-links/deep-link.parser";
 import { registerDownloadEvents } from "./window/download-manager";
+import { configureGpu } from "./gpu";
+configureGpu();
 
 const gotTheLock = app.requestSingleInstanceLock();
 

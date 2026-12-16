@@ -1,7 +1,7 @@
 import { BrowserWindow, Menu } from "electron";
 import path from "path";
-
-import { FRONTEND_URL, splashPath } from "../config";
+import { configureDevTools } from "../devtools";
+import { FRONTEND_URL, splashPath, isDev } from "../config";
 
 let mainWindow: BrowserWindow | null = null;
 let splashWindow: BrowserWindow | null = null;
@@ -74,8 +74,11 @@ export function createWindow(initialUrl?: string): void {
             contextIsolation: true,
             nodeIntegration: false,
             sandbox: false,
+            devTools: isDev,
         },
     });
+
+    configureDevTools(mainWindow);
 
     Menu.setApplicationMenu(null);
 
