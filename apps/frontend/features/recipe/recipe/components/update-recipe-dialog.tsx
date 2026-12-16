@@ -1,9 +1,8 @@
 import { Controller, FieldErrors, useForm } from "react-hook-form";
-import { useGetRecipeById, useRecipeEquipmentMapping, useUpdateRecipe } from "../hooks/use-recipe";
+import { useGetRecipeById, useUpdateRecipe } from "../hooks/use-recipe";
 import { recipeDefaultValues, RecipeSchemaLimit, updateRecipeSchema, UpdateRecipeSchema } from "../schemas/recipe-schema";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useEffect, useState } from "react";
-import { toast } from "sonner";
 import { showApiError } from "@/common/lib/show-api-error";
 import { BookOpenText, Boxes, CircleDot, Feather, PackageCheck, Scale } from "lucide-react";
 import { useGetMaterials } from "@/features/plant/material/hooks/use-materials";
@@ -17,16 +16,16 @@ import FormDialog from "@/common/components/form/form-dialog";
 import { showFormError } from "@/common/lib/show-form-error";
 import { useGetUnits } from "@/features/plant/unit/hooks/use-units";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/common/components/ui/tabs";
-import RecipeEquipmentMapping from "./recipe-equipment-mapping";
 import { RecipeEquipmentMappingResponse } from "../types/recipe.types";
-import { useGetEquipmentsByUnitId } from "@/features/plant/equipment/hooks/use-equipment";
+import { toast } from "sonner";
+import RecipeEquipmentMapping from "./recipe-equipment-mapping";
 
 type Tab = "details" | "mapping";
 type Props = { open: boolean; onClose: () => void; recipeId: number };
 export default function UpdateRecipeDialog({ open, onClose, recipeId }: Props) {
   const [tab, setTab] = useState<Tab>("details");
-  const { data: recipe, isLoading: recipeIsLoading } = useGetRecipeById(recipeId);
   const [equipmentMappings, setEquipmentMappings] = useState<RecipeEquipmentMappingResponse[]>([]);
+  const { data: recipe, isLoading: recipeIsLoading } = useGetRecipeById(recipeId);
   const { mutateAsync: updateRecipeMutation, isPending: isUpdating } = useUpdateRecipe();
   const { data: materials, isLoading: isLoadingMaterials } = useGetMaterials();
   const { data: recipeStatus, isLoading: isLoadingRecipeStatus } = useGetRecipeStatusTypes();
@@ -47,12 +46,6 @@ export default function UpdateRecipeDialog({ open, onClose, recipeId }: Props) {
 
   const selectedUnitId = watch("unitId");
   const isMapping = !!recipe && !!selectedUnitId && recipe.unitRecipeResponse.id !== selectedUnitId;
-  const { data: equipmentOpt, isLoading: isLoadingEquipmentOpt } = useGetEquipmentsByUnitId(selectedUnitId);
-  const { data: mapping, isLoading: isLoadingMapping } = useRecipeEquipmentMapping(recipe?.id, selectedUnitId);
-  useEffect(() => {
-    if (!mapping) return;
-    setEquipmentMappings(mapping);
-  }, [mapping]);
 
   useEffect(() => {
     if (loading || !recipe) return;
@@ -116,6 +109,7 @@ export default function UpdateRecipeDialog({ open, onClose, recipeId }: Props) {
       title="Update Recipe"
       description="Update a new recipe."
       submitDisabled={!isDirty}
+      showFooter={isMapping ? tab === "mapping" : tab === "details"}
       submitLabel="Update"
       onSubmit={handleSubmit(onSubmit, onInvalid)}
       icon={BookOpenText}
@@ -231,25 +225,15 @@ export default function UpdateRecipeDialog({ open, onClose, recipeId }: Props) {
             />
           </div>
         </TabsContent>
-        <TabsContent value="mapping" className="p-4 border rounded-lg ">
-          <div className="h-64 overflow-y-auto scrollbar-none flex justify-center">
-            {isMapping && (
-              <RecipeEquipmentMapping
-                value={equipmentMappings}
-                onChange={setEquipmentMappings}
-                executionEquipments={
-                  equipmentOpt?.map((e) => ({
-                    value: e.id,
-                    label: e.name,
-                  })) ?? []
-                }
-                loading={isLoadingMapping || isLoadingEquipmentOpt}
-              />
-            )}
-            {!isMapping && (
-              <p className="text-muted-foreground text-center">No mapping required, as proccessing unit is same as recipe default unit.</p>
-            )}
-          </div>
+
+        <TabsContent value="mapping" className="p-3 border rounded-lg">
+          {isMapping ? (
+            <RecipeEquipmentMapping recipeId={recipe.id} selectedUnitId={selectedUnitId} onChange={setEquipmentMappings} />
+          ) : (
+            <p className="text-sm text-muted-foreground text-center py-8">
+              No mapping required because the processing unit is the same as the recipe default unit.
+            </p>
+          )}
         </TabsContent>
       </Tabs>
     </FormDialog>

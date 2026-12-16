@@ -21,14 +21,13 @@ import UserSelect from "@/common/components/form/user-select";
 import { useGetUser } from "@/features/manager/user/hooks/use-user";
 import { useGetRecipeById, useGetRecipesByMaterialAndStatus } from "@/features/recipe/recipe/hooks/use-recipe";
 import { EquipmentMappingResponse } from "../types/control-recipe.types";
-import EquipmentMapping from "./equipment-mapping";
-import { useGetEquipmentsByUnitId } from "@/features/plant/equipment/hooks/use-equipment";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/common/components/ui/tabs";
 import FormDialog from "@/common/components/form/form-dialog";
 import { TextInput } from "@/common/components/form/text-input";
 import { NumberInput } from "@/common/components/form/number-input";
 import { showFormError } from "@/common/lib/show-form-error";
 import { RecipeStatus } from "@/features/recipe/recipe/types/recipe.types";
+import ControlRecipeEquipmentMapping from "./control-recipe-equipment-mapping";
 
 type Tab = "details" | "mapping";
 type Props = { open: boolean; onClose: () => void };
@@ -59,15 +58,8 @@ export default function CreateControlRecipeDialog({ open, onClose }: Props) {
   const selectedMasterRecipeId = watch("recipeId");
   const selectedUnitMaxRange = units?.find((unit) => unit.id === selectedUnitId)?.capacity;
   const { data: masterRecipesOpt, isLoading: isLoadingMasterRecipesOpt } = useGetRecipesByMaterialAndStatus(materialId, RecipeStatus.RELEASED);
-  const { data: mapping, isLoading: isLoadingMapping } = useRecipeEquipmentMapping(selectedMasterRecipeId, selectedUnitId);
   const { data: masterRecipe, isLoading: isLoadingMasterRecipe } = useGetRecipeById(selectedMasterRecipeId);
-  const { data: equipmentOpt, isLoading: isLoadingEquipmentOpt } = useGetEquipmentsByUnitId(selectedUnitId);
   const isMapping = !!masterRecipe && !!selectedUnitId && masterRecipe.unitRecipeResponse.id !== selectedUnitId;
-
-  useEffect(() => {
-    if (!mapping) return;
-    setEquipmentMappings(mapping);
-  }, [mapping]);
 
   useEffect(() => {
     if (isLoadingMasterRecipe) return;
@@ -261,25 +253,14 @@ export default function CreateControlRecipeDialog({ open, onClose }: Props) {
             )}
           />
         </TabsContent>
-        <TabsContent value="mapping" className="p-4 border rounded-lg ">
-          <div className="h-64 overflow-y-auto scrollbar-none flex justify-center">
-            {isMapping && (
-              <EquipmentMapping
-                value={equipmentMappings}
-                onChange={setEquipmentMappings}
-                executionEquipments={
-                  equipmentOpt?.map((e) => ({
-                    value: e.id,
-                    label: e.name,
-                  })) ?? []
-                }
-                loading={isLoadingMapping || isLoadingEquipmentOpt}
-              />
-            )}
-            {!isMapping && (
-              <p className="text-muted-foreground text-center">No mapping required, as proccessing unit is same as recipe default unit.</p>
-            )}
-          </div>
+        <TabsContent value="mapping" className="p-4 border rounded-lg">
+          {isMapping && selectedMasterRecipeId && selectedUnitId ? (
+            <ControlRecipeEquipmentMapping recipeId={selectedMasterRecipeId} selectedUnitId={selectedUnitId} onChange={setEquipmentMappings} />
+          ) : (
+            <div className="h-64 flex items-center justify-center">
+              <p className="text-muted-foreground text-center">No mapping required, as processing unit is same as recipe default unit.</p>
+            </div>
+          )}
         </TabsContent>
       </Tabs>
     </FormDialog>

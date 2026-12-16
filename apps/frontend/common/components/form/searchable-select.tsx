@@ -28,6 +28,7 @@ interface SearchableSelectProps<T extends SearchableSelectValue> {
   icon?: LucideIcon;
   label?: string;
   multiSelect?: boolean;
+  compact?: boolean;
 }
 
 function SearchableSelect<T extends SearchableSelectValue>({
@@ -43,6 +44,7 @@ function SearchableSelect<T extends SearchableSelectValue>({
   label,
   className,
   multiSelect = false,
+  compact = false,
 }: SearchableSelectProps<T>) {
   const [open, setOpen] = useState(false);
 
@@ -71,7 +73,7 @@ function SearchableSelect<T extends SearchableSelectValue>({
 
   return (
     <div className="space-y-1">
-      {label && <Label className="text-sm font-medium">{label}</Label>}
+      {label && <Label className={cn("font-medium", compact ? "text-xs" : "text-sm")}>{label}</Label>}
 
       <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger asChild>
@@ -81,33 +83,44 @@ function SearchableSelect<T extends SearchableSelectValue>({
             role="combobox"
             disabled={disabled}
             aria-expanded={open}
-            className={cn("w-full justify-between bg-card font-normal", selectedValues.length === 0 && "text-muted-foreground", className)}
+            className={cn(
+              "w-full justify-between bg-card font-normal",
+              compact && "h-8! px-3! text-xs!",
+              selectedValues.length === 0 && "text-muted-foreground",
+              className,
+            )}
           >
             <div className="flex flex-1 items-center gap-2 overflow-hidden">
-              {Icon && <Icon className="h-4 w-4 shrink-0 text-muted-foreground" />}
+              {Icon && <Icon className={cn("shrink-0 text-muted-foreground", compact ? "h-3.5 w-3.5" : "h-4 w-4")} />}
 
               <span className="truncate">
                 {multiSelect ? (selectedLabels.length === 0 ? placeholder : selectedLabels.join(", ")) : (selectedLabels[0] ?? placeholder)}
               </span>
             </div>
 
-            <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+            <ChevronsUpDown className={cn("ml-2 shrink-0 opacity-50", compact ? "h-3.5 w-3.5" : "h-4 w-4")} />
           </Button>
         </PopoverTrigger>
 
-        <PopoverContent align="start" className="w-(--radix-popover-trigger-width) min-w-(--radix-popover-trigger-width) p-0">
-          <Command className="overflow-hidden">
-            <CommandInput placeholder={searchPlaceholder} />
-
-            <CommandList className="max-h-72 overflow-y-auto">
+        <PopoverContent
+          align="start"
+          className={cn("w-(--radix-popover-trigger-width) min-w-(--radix-popover-trigger-width) p-0", compact && " text-sm")}
+        >
+          <Command className="overflow-hidden gap-1.5!">
+            <CommandInput placeholder={searchPlaceholder} className={compact ? "h-8! text-xs" : undefined} />
+            <CommandList className={cn("max-h-72 overflow-y-auto", compact && "max-h-60")}>
               <CommandEmpty>{emptyText}</CommandEmpty>
-
               {options.map((option) => {
                 const checked = isSelected(option.value);
-
                 return (
-                  <CommandItem key={String(option.value)} value={option.label} data-checked={checked} onSelect={() => handleSelect(option.value)}>
-                    <span className="truncate">{option.label}</span>
+                  <CommandItem
+                    key={String(option.value)}
+                    value={option.label}
+                    data-checked={checked}
+                    onSelect={() => handleSelect(option.value)}
+                    className={cn(compact && "py-1.5!")}
+                  >
+                    <span className={cn(compact && "text-xs")}>{option.label}</span>
                   </CommandItem>
                 );
               })}
