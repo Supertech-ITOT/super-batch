@@ -60,6 +60,8 @@ export const queryDeps = {
   tags: [queryKeys.tags.all, queryKeys.equipmentHierarchy.all],
 
   opcuaServerConfigs: [queryKeys.opcuaServerConfigs.all],
+
+  opcuaTestConnection: [queryKeys.opcuaTestConnection.all],
 } as const;
 
 import { QueryClient, QueryKey } from "@tanstack/react-query";

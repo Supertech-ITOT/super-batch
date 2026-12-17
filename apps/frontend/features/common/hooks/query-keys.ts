@@ -85,6 +85,10 @@ export const queryKeys = {
     all: ["permissions"] as const,
   },
 
+  opcuaTestConnection: {
+    all: ["opcuaTestConnection"] as const,
+  },
+
   roles: {
     all: ["roles"] as const,
     list: () => ["roles", "list"] as const,

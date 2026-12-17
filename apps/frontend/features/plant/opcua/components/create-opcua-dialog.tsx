@@ -15,6 +15,8 @@ import FormDialog from "@/common/components/form/form-dialog";
 import { Globe, IdCardLanyardIcon, KeyRound, Server, ShieldCheck, User } from "lucide-react";
 import { TextInput } from "@/common/components/form/text-input";
 import SearchableSelect from "@/common/components/form/searchable-select";
+import { Button } from "@/common/components/ui/button";
+import { useTestOpcUaConnection } from "@/features/acquisition/hooks/use-opcua-test-connection";
 
 type Props = {
   open: boolean;
@@ -29,17 +31,35 @@ export default function CreateOpcUaServerConfigDialog({ open, onClose }: Props) 
     reset,
     control,
     watch,
+    getValues,
     formState: { isSubmitting, isDirty },
   } = useForm<OpcUaServerConfigSchema>({
     resolver: zodResolver(opcUaServerConfigSchema),
     defaultValues: opcUaServerConfigDefaultValues,
   });
 
+  const { mutate: testConnection, isPending: isTestConnection } = useTestOpcUaConnection();
   const authenticationType = watch("authenticationType");
   const loading = isCreating || isSubmitting;
   const handleClose = () => {
     reset(opcUaServerConfigDefaultValues);
     onClose();
+  };
+
+  const handleTestConnection = () => {
+    const payload = getValues();
+    testConnection(payload, {
+      onSuccess: (response) => {
+        if (response.data.connected) {
+          toast.success("OPC UA connection successful");
+        } else {
+          toast.error(response.data.message || "Connection failed");
+        }
+      },
+      onError: () => {
+        toast.error("Unable to connect to OPC UA server");
+      },
+    });
   };
 
   const onSubmit = async (formData: OpcUaServerConfigSchema) => {
@@ -73,6 +93,11 @@ export default function CreateOpcUaServerConfigDialog({ open, onClose }: Props) 
       submitLabel="Create"
       onSubmit={handleSubmit(onSubmit, onInvalid)}
       icon={Server}
+      footerActions={
+        <Button type="button" variant="outline" disabled={loading || isTestConnection} onClick={handleTestConnection} className="shrink-0">
+          {isTestConnection ? "Testing" : "Test Connection"}
+        </Button>
+      }
     >
       <div className="space-y-3">
         {/* Server Name */}

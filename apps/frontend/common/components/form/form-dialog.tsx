@@ -19,6 +19,7 @@ type FormDialogProps = {
   loading?: boolean;
   onSubmit?: SubmitEventHandler<HTMLFormElement>;
   showFooter?: boolean;
+  footerActions?: ReactNode;
 };
 
 export default function FormDialog({
@@ -34,6 +35,7 @@ export default function FormDialog({
   loading,
   submitDisabled,
   onSubmit,
+  footerActions,
 }: FormDialogProps) {
   return (
     <Dialog
@@ -70,8 +72,10 @@ export default function FormDialog({
             <div className={cn("relative z-10 mt-6", loading && "pointer-events-none opacity-60")}>{children}</div>
 
             {showFooter && (
-              <DialogFooter className="relative z-10 mt-6">
-                <FormLoadingButton type="submit" loading={loading} disabled={submitDisabled}>
+              <DialogFooter className={cn("relative z-10 mt-6 grid w-full gap-2", footerActions ? "grid-cols-2" : "grid-cols-1")}>
+                {footerActions}
+
+                <FormLoadingButton type="submit" loading={loading} disabled={submitDisabled} className="w-full">
                   {submitLabel}
                 </FormLoadingButton>
               </DialogFooter>

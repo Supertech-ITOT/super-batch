@@ -8,7 +8,7 @@ import { Button } from "@/common/components/ui/button";
 import { Separator } from "@/common/components/ui/separator";
 import OpcUaServerConfigCard from "./OpcUaServerConfigCard";
 import { useState } from "react";
-import CreateOpcUaServerConfigDialog from "./create-opuca-dialog";
+import CreateOpcUaServerConfigDialog from "./create-opcua-dialog";
 import UpdateOpcUaServerConfigDialog from "./update-opcua-dialog";
 import DeleteOpcUaServerConfigDialog from "./delete-opcua-dialog";
 
