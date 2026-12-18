@@ -1,6 +1,7 @@
 package com.supertech.superbatch.common.security.impl;
 
 import java.util.Date;
+import java.util.UUID;
 
 import javax.crypto.SecretKey;
 
@@ -22,20 +23,41 @@ public class JwtServiceImpl implements JwtService {
     @Value("${jwt.expiration}")
     private long expiration;
 
+    @Value("${jwt.issuer}")
+    private String issuer;
+
+    @Value("${jwt.audience}")
+    private String audience;
+
     private SecretKey getSigningKey() {
         return Keys.hmacShaKeyFor(secret.getBytes());
     }
 
     @Override
     public String generateToken(User user) {
+        Date now = new Date();
+        Date expiry = new Date(now.getTime() + expiration);
         return Jwts.builder()
-                .subject(user.getEmail())
+                // User identity
+                .subject(user.getId().toString())
+
+                // Custom claims
                 .claim("userId", user.getId())
                 .claim("name", user.getName())
-                .claim("role", user.getRole().getName())
                 .claim("email", user.getEmail())
-                .issuedAt(new Date())
-                .expiration(new Date(System.currentTimeMillis() + expiration))
+                .claim("role", user.getRole().getName())
+                .claim("tokenType", "ACCESS")
+
+                // Standard claims
+                .issuer(issuer)
+                .audience()
+                .add(audience)
+                .and()
+                .id(UUID.randomUUID().toString())
+                .issuedAt(now)
+                .expiration(expiry)
+
+                // Signature
                 .signWith(getSigningKey())
                 .compact();
     }

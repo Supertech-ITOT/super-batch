@@ -16,14 +16,6 @@ import { MessageDialogState } from "./message-view";
 
 export const columns = (setDialog: React.Dispatch<React.SetStateAction<MessageDialogState>>): ColumnDef<MessageResponse>[] => [
   {
-    id: "srNo",
-    header: "Sr. No.",
-    cell: ({ row }) => row.index + 1,
-    meta: {
-      align: "center",
-    },
-  },
-  {
     accessorKey: "name",
     header: "Message",
     meta: {
