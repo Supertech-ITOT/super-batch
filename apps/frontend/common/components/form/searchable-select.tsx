@@ -47,7 +47,7 @@ function SearchableSelect<T extends SearchableSelectValue>({
   compact = false,
 }: SearchableSelectProps<T>) {
   const [open, setOpen] = useState(false);
-
+  const [container, setContainer] = useState<HTMLElement | null>(null);
   const selectedValues = useMemo(() => (Array.isArray(value) ? value : value === undefined ? [] : [value]), [value]);
 
   const selectedLabels = useMemo(
@@ -78,6 +78,9 @@ function SearchableSelect<T extends SearchableSelectValue>({
       <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger asChild>
           <Button
+            ref={(node) => {
+              setContainer(node?.closest<HTMLElement>('[data-slot="dialog-content"]') ?? null);
+            }}
             type="button"
             variant="outline"
             role="combobox"
@@ -103,12 +106,44 @@ function SearchableSelect<T extends SearchableSelectValue>({
         </PopoverTrigger>
 
         <PopoverContent
+          container={container}
           align="start"
           className={cn("w-(--radix-popover-trigger-width) min-w-(--radix-popover-trigger-width) p-0", compact && " text-sm")}
         >
           <Command className="overflow-hidden gap-1.5!">
             <CommandInput placeholder={searchPlaceholder} className={compact ? "h-8! text-xs" : undefined} />
-            <CommandList className={cn("max-h-72 overflow-y-auto", compact && "max-h-60")}>
+            {multiSelect && (
+              <div className="flex items-center justify-between border-b bg-muted/30 px-3 py-2">
+                <span className="text-xs font-medium text-muted-foreground">
+                  {selectedValues.length} of {options.length} selected
+                </span>
+
+                <div className="flex items-center gap-1">
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    className="h-7 rounded-md px-2.5 text-xs font-medium text-foreground hover:bg-accent"
+                    onClick={() => onChange(options.map((option) => option.value))}
+                    disabled={selectedValues.length === options.length}
+                  >
+                    Select all
+                  </Button>
+                  <div className="h-4 w-px bg-border" />
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    className={`h-7 rounded-md px-2.5 text-xs font-medium ${selectedValues.length == 0 ? "text-muted-foreground" : "text-destructive"} hover:bg-accent hover:text-foreground`}
+                    onClick={() => onChange([])}
+                    disabled={selectedValues.length === 0}
+                  >
+                    Clear
+                  </Button>
+                </div>
+              </div>
+            )}
+            <CommandList className={cn("max-h-72 overflow-y-auto overscroll-contain touch-pan-y", compact && "max-h-60")}>
               <CommandEmpty>{emptyText}</CommandEmpty>
               {options.map((option) => {
                 const checked = isSelected(option.value);

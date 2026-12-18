@@ -1,57 +1,21 @@
 "use client";
 
 import { ColumnDef } from "@tanstack/react-table";
-import { MoreHorizontal } from "lucide-react";
-
-import { Button } from "@/common/components/ui/button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/common/components/ui/dropdown-menu";
-
 import { toDisplayText } from "@/common/lib/format-enum";
 import { Badge } from "@/common/components/ui/badge";
-
 import { CheckParameterResponse, CheckParameterType, CheckParameterTypeBadgeStyles } from "../types/checkParameter.types";
-import { CheckParameterDialogState } from "./check-parameter-view";
 
-export const columns = (setDialog: React.Dispatch<React.SetStateAction<CheckParameterDialogState>>): ColumnDef<CheckParameterResponse>[] => [
-  {
-    id: "srNo",
-    header: "Sr. No.",
-    cell: ({ row }) => row.index + 1,
-    meta: {
-      align: "center",
-    },
-  },
-
+export const columns: ColumnDef<CheckParameterResponse>[] = [
   {
     accessorKey: "name",
-    header: "Name",
+    header: "Check Name",
     meta: {
-      align: "center",
+      align: "left",
     },
   },
-
-  {
-    accessorKey: "product",
-    header: "Product",
-    cell: ({ row }) => {
-      const products = row.original.product;
-      return <span>{products?.length ? products.map((product) => product.name).join(", ") : "-"}</span>;
-    },
-    meta: {
-      align: "center",
-    },
-  },
-
   {
     accessorKey: "type",
-    header: "Type",
+    header: "Check Type",
     cell: ({ row }) => {
       const type = row.original.type;
 
@@ -65,7 +29,6 @@ export const columns = (setDialog: React.Dispatch<React.SetStateAction<CheckPara
       align: "center",
     },
   },
-
   {
     id: "rangeOptions",
     header: "Range / Options",
@@ -94,11 +57,17 @@ export const columns = (setDialog: React.Dispatch<React.SetStateAction<CheckPara
 
       return (
         <div className="text-sm">
-          <div>
-            <span className="font-medium">Allowed:</span> {allowedOptions || "-"}
+          <div className="flex flex-row ">
+            <span className="font-medium">Allowed:</span>
+            <p className="wrap-break-word whitespace-normal line-clamp-1 leading-5" title={allowedOptions}>
+              {allowedOptions || "-"}
+            </p>
           </div>
-          <div>
-            <span className="font-medium">Not Allowed:</span> {notAllowedOptions || "-"}
+          <div className="flex flex-row ">
+            <span className="font-medium">Not Allowed:</span>
+            <p className="wrap-break-word whitespace-normal line-clamp-1 leading-5" title={allowedOptions}>
+              {notAllowedOptions || "-"}
+            </p>
           </div>
         </div>
       );
@@ -107,61 +76,20 @@ export const columns = (setDialog: React.Dispatch<React.SetStateAction<CheckPara
       align: "center",
     },
   },
-
   {
-    id: "actions",
-    header: "Actions",
+    accessorKey: "product",
+    header: "Product",
     cell: ({ row }) => {
-      const checkParameter = row.original;
-
+      const products = row.original.product;
+      const productsName = products?.length ? products.map((product) => product.name).join(", ") : "-";
       return (
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button variant="ghost" className="h-8 w-8 p-0" onClick={(e) => e.stopPropagation()}>
-              <span className="sr-only">Open menu</span>
-              <MoreHorizontal className="h-4 w-4" />
-            </Button>
-          </DropdownMenuTrigger>
-
-          <DropdownMenuContent align="end">
-            <DropdownMenuLabel>Actions</DropdownMenuLabel>
-
-            <DropdownMenuItem
-              onClick={(e) => {
-                e.stopPropagation();
-
-                setDialog({
-                  open: true,
-                  action: "edit",
-                  checkParameterId: checkParameter.id,
-                });
-              }}
-            >
-              Edit
-            </DropdownMenuItem>
-
-            <DropdownMenuSeparator />
-
-            <DropdownMenuItem
-              variant="destructive"
-              onClick={(e) => {
-                e.stopPropagation();
-
-                setDialog({
-                  open: true,
-                  action: "delete",
-                  checkParameterId: checkParameter.id,
-                });
-              }}
-            >
-              Delete
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
+        <span className="wrap-break-word whitespace-normal line-clamp-2 leading-5" title={productsName}>
+          {productsName}
+        </span>
       );
     },
     meta: {
-      align: "center",
+      align: "left",
     },
   },
 ];

@@ -2,24 +2,19 @@
 
 import { ClipboardCheck } from "lucide-react";
 import { toast } from "sonner";
-
 import { showApiError } from "@/common/lib/show-api-error";
 import ConfirmDialog from "@/common/components/form/confirm-dialog";
-
 import { useDeleteCheckParameter, useGetCheckParameterById } from "../hooks/use-qualityCheck";
 
 type Props = {
   open: boolean;
   onClose: () => void;
-  checkParameterId?: number;
-  currentUserId: number;
+  checkParameterId: number;
 };
 
-export default function DeleteCheckParameterDialog({ open, onClose, checkParameterId, currentUserId }: Props) {
+export default function DeleteCheckParameterDialog({ open, onClose, checkParameterId }: Props) {
   const { mutateAsync: deleteCheckParameter, isPending: deleteCheckParameterIsPending } = useDeleteCheckParameter();
-
   const { data: checkParameter, isLoading: checkParameterIsLoading } = useGetCheckParameterById(checkParameterId);
-
   const loading = checkParameterIsLoading || deleteCheckParameterIsPending;
 
   const handleDelete = async () => {
@@ -28,13 +23,8 @@ export default function DeleteCheckParameterDialog({ open, onClose, checkParamet
     }
 
     try {
-      const res = await deleteCheckParameter({
-        id: checkParameterId,
-        currentUserId,
-      });
-
+      const res = await deleteCheckParameter({ id: checkParameterId });
       toast.success(res.message ?? `${checkParameter.name} deleted successfully.`);
-
       onClose();
     } catch (error) {
       showApiError(error);

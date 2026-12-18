@@ -21,7 +21,6 @@ export const columns: ColumnDef<RecipeResponse>[] = [
           <div className="flex items-start justify-between gap-2">
             <div className="min-w-0 flex-1 space-y-0.5">
               <h3 className="truncate text-[15px] font-semibold tracking-tight text-foreground">{recipe.name}</h3>
-
               <p
                 className="max-w-xl wrap-break-word whitespace-normal line-clamp-2 text-[13px] leading-5 text-muted-foreground"
                 title={recipe.description}
@@ -36,9 +35,9 @@ export const columns: ColumnDef<RecipeResponse>[] = [
           </div>
 
           <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs text-muted-foreground">
-            <Badge variant="outline" className={`h-6 gap-1 px-2 text-[11px] ${getColorByText(recipe.materialRecipeResponse?.name)}`}>
+            <Badge variant="outline" className={`h-6 gap-1 px-2 text-[11px] ${getColorByText(recipe.materialRecipeResponse?.code)}`}>
               <Package />
-              {recipe.materialRecipeResponse?.name ?? "-"}
+              {recipe.materialRecipeResponse?.code ?? "-"}
             </Badge>
             <Badge variant="outline" className={`h-6 gap-1 px-2 text-[11px] ${getColorByText(recipe.unitRecipeResponse?.code)}`}>
               <Boxes />

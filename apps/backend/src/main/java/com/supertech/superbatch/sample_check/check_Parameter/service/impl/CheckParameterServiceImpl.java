@@ -85,7 +85,6 @@ public class CheckParameterServiceImpl implements CheckParameterService {
     public void delete(Long id, Long currentUserId) {
         CheckParameter checkParameter = checkParameterRepository.findByIdAndDeletedFalse(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Check parameter not found: " + id));
-
         User user = userRepository.findById(currentUserId)
                 .orElseThrow(() -> new ResourceNotFoundException("User not found: " + currentUserId));
         audit(BatchAuditAction.DELETED, checkParameterMapper.copy(checkParameter), null);

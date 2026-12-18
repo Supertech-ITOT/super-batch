@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.supertech.superbatch.common.dto.ApiResponse;
+import com.supertech.superbatch.common.security.UserContextService;
 import com.supertech.superbatch.sample_check.check_parameter.dto.CheckParameterRequest;
 import com.supertech.superbatch.sample_check.check_parameter.dto.CheckParameterResponse;
 import com.supertech.superbatch.sample_check.check_parameter.service.CheckParameterService;
@@ -27,6 +28,7 @@ import lombok.RequiredArgsConstructor;
 
 public class CheckParameterController {
     private final CheckParameterService checkParameterService;
+    private final UserContextService userContextService;
 
     @PostMapping
     public ResponseEntity<ApiResponse<Void>> create(@Valid @RequestBody CheckParameterRequest request) {
@@ -54,15 +56,15 @@ public class CheckParameterController {
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<ApiResponse<Void>> delete(@PathVariable Long id, @RequestParam Long currentUserId) {
-        checkParameterService.delete(id, currentUserId);
+    public ResponseEntity<ApiResponse<Void>> delete(@PathVariable Long id) {
+        Long userId = userContextService.getCurrentUserId();
+        checkParameterService.delete(id, userId);
         return ResponseEntity.ok(ApiResponse.success("CheckParameter deleted successfully", null));
     }
 
     @GetMapping("/product")
     public ResponseEntity<ApiResponse<List<CheckParameterResponse>>> getByProduct(@RequestParam String product) {
-        return ResponseEntity.ok(
-                ApiResponse.success("Check parameters fetched successfully",
-                        checkParameterService.getByProduct(product)));
+        return ResponseEntity.ok(ApiResponse.success("Check parameters fetched successfully",
+                checkParameterService.getByProduct(product)));
     }
 }
