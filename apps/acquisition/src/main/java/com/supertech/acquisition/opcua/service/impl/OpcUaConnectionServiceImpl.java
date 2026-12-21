@@ -63,4 +63,9 @@ public class OpcUaConnectionServiceImpl implements OpcUaConnectionService {
         return message;
     }
 
+    @Override
+    public boolean isClientAvailable(Long serverConfigId) {
+        // TODO Auto-generated method stub
+        throw new UnsupportedOperationException("Unimplemented method 'isClientAvailable'");
+    }
 }

@@ -32,7 +32,7 @@ public class OpcUaBrowseServiceImpl implements OpcUaBrowseService {
 
     @Override
     public List<OpcUaBrowseResponse> browse(Long serverConfigId, String parentNodeId) {
-        OpcUaServerConfig opcUaServerConfig = opcUaServerConfigRepository.findById(serverConfigId)
+        OpcUaServerConfig opcUaServerConfig = opcUaServerConfigRepository.findByIdAndDeletedFalse(serverConfigId)
                 .orElseThrow(() -> new ResourceNotFoundException("OPC UA server not found"));
 
         OpcUaConnectionConfig connectionConfig = configMapper.toResponse(opcUaServerConfig);

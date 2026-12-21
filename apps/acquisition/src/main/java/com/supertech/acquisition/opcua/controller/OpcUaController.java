@@ -8,6 +8,7 @@ import com.supertech.acquisition.common.dto.ApiResponse;
 import com.supertech.acquisition.opcua.dto.OpcUaBrowseResponse;
 import com.supertech.acquisition.opcua.dto.OpcUaConnectionTestRequest;
 import com.supertech.acquisition.opcua.dto.OpcUaConnectionTestResponse;
+import com.supertech.acquisition.opcua.dto.OpcUaReadResponse;
 import com.supertech.acquisition.opcua.service.OpcUaBrowseService;
 import com.supertech.acquisition.opcua.service.OpcUaConnectionService;
 import com.supertech.acquisition.opcua.service.OpcUaReadService;
@@ -38,6 +39,13 @@ public class OpcUaController {
         List<OpcUaBrowseResponse> browseResponse = browseService.browse(serverConfigId, nodeId);
         return ResponseEntity.ok(ApiResponse.success("OPC UA browse node fetched successfully", browseResponse));
 
+    }
+
+    @GetMapping("/read/{serverConfigId}")
+    public ResponseEntity<ApiResponse<OpcUaReadResponse>> read(@PathVariable Long serverConfigId,
+            @RequestParam String nodeId) {
+        OpcUaReadResponse response = readService.read(serverConfigId, nodeId);
+        return ResponseEntity.ok(ApiResponse.success("OPC UA node value fetched successfully", response));
     }
 
 }
