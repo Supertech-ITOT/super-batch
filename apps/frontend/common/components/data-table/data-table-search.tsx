@@ -6,16 +6,20 @@ import { Search } from "lucide-react";
 
 interface Props<TData> {
   table: Table<TData>;
-  column: string;
+  column?: string;
   placeholder?: string;
   compact?: boolean;
 }
 
 export default function DataTableSearch<TData>({ table, column, placeholder = "Search...", compact = false }: Props<TData>) {
-  const value = (table.getColumn(column)?.getFilterValue() as string) ?? "";
+  const value = column ? ((table.getColumn(column)?.getFilterValue() as string) ?? "") : ((table.getState().globalFilter as string) ?? "");
 
   const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
-    table.getColumn(column)?.setFilterValue(e.target.value);
+    if (column) {
+      table.getColumn(column)?.setFilterValue(e.target.value);
+    } else {
+      table.setGlobalFilter(e.target.value);
+    }
   };
 
   return (
@@ -29,7 +33,9 @@ export default function DataTableSearch<TData>({ table, column, placeholder = "S
         value={value}
         onChange={handleChange}
         placeholder={placeholder}
-        className={`w-full rounded-lg border border-input bg-card pr-3 outline-none transition-colors placeholder:text-muted-foreground ${compact ? "pl-8 text-xs h-8 sm:text-xs" : "pl-9 text-sm h-10"}`}
+        className={`w-full rounded-lg border border-input bg-card pr-3 outline-none transition-colors placeholder:text-muted-foreground ${
+          compact ? "pl-8 text-xs h-8 sm:text-xs" : "pl-9 text-sm h-10"
+        }`}
       />
     </div>
   );

@@ -58,39 +58,24 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                     null,
                     List.of(new SimpleGrantedAuthority("ROLE_" + role)));
 
-            authentication.setDetails(
-                    new WebAuthenticationDetailsSource().buildDetails(request));
-
+            authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
             SecurityContextHolder.getContext().setAuthentication(authentication);
 
         } catch (UnauthorizedException e) {
             SecurityContextHolder.clearContext();
-
             String errorCode = e.getMessage() != null && e.getMessage().equals("TOKEN_EXPIRED") ? "TOKEN_EXPIRED"
                     : "INVALID_TOKEN";
-
             response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
             response.setContentType("application/json;charset=UTF-8");
-
-            objectMapper.writeValue(
-                    response.getWriter(),
-                    ApiResponse.error(errorCode, null, 401));
-
+            objectMapper.writeValue(response.getWriter(), ApiResponse.error(errorCode, null, 401));
             return;
-
         } catch (Exception e) {
             SecurityContextHolder.clearContext();
-
             response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
             response.setContentType("application/json;charset=UTF-8");
-
-            objectMapper.writeValue(
-                    response.getWriter(),
-                    ApiResponse.error("INVALID_TOKEN", null, 401));
-
+            objectMapper.writeValue(response.getWriter(), ApiResponse.error("INVALID_TOKEN", null, 401));
             return;
         }
-
         // Keep this outside the try/catch.
         filterChain.doFilter(request, response);
     }

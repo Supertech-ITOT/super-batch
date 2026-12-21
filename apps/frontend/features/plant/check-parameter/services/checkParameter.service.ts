@@ -22,12 +22,7 @@ export const updateCheckParameter = async ({ id, data }: { id: number; data: Che
   return res.data;
 };
 
-export const deleteCheckParameter = async ({ id, currentUserId }: { id: number; currentUserId: number }) => {
-  const res = await api.delete<ApiResponse<null>>(`/check-parameters/${id}`, {
-    params: {
-      currentUserId,
-    },
-  });
-
+export const deleteCheckParameter = async ({ id }: { id: number }) => {
+  const res = await api.delete<ApiResponse<null>>(`/check-parameters/${id}`);
   return res.data;
 };

@@ -1,27 +1,15 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-
-import {
-  invalidateQueries,
-  queryDeps,
-} from "@/features/common/hooks/query-deps";
-import {
-  createCheckParameter,
-  deleteCheckParameter,
-  getCheckParameterById,
-  getCheckParameters,
-  updateCheckParameter,
-} from "../services/checkParameter.service";
+import { invalidateQueries, queryDeps, } from "@/features/common/hooks/query-deps";
+import { createCheckParameter, deleteCheckParameter, getCheckParameterById, getCheckParameters, updateCheckParameter, } from "../services/checkParameter.service";
 import { queryKeys } from "@/features/common/hooks/query-keys";
 
-export const useGetCheckParameters = (enabled = true) => {
+export const useGetCheckParameters = () => {
   return useQuery({
     queryKey: queryKeys.checkParameters.list(),
     queryFn: async () => {
       const res = await getCheckParameters();
       return res.data;
     },
-
-    enabled,
   });
 };
 
@@ -60,17 +48,9 @@ export const useCreateCheckParameter = () => {
 
 export const useDeleteCheckParameter = () => {
   const queryClient = useQueryClient();
-
   return useMutation({
     mutationFn: deleteCheckParameter,
-
-    onSuccess: async (_, variables) => {
-      // Remove the deleted parameter's detail query
-      queryClient.removeQueries({
-        queryKey: queryKeys.checkParameters.detail(variables.id),
-      });
-
-      // Refresh the list
+    onSuccess: async () => {
       await invalidateQueries(queryClient, queryDeps.checkParameters);
     },
   });

@@ -46,7 +46,7 @@ export default function FormDialog({
         }
       }}
     >
-      <DialogContent className={cn("overflow-hidden rounded-2xl p-0! shadow-xl", className)} showCloseButton={!loading}>
+      <DialogContent className={cn("rounded-2xl p-0! shadow-xl", className)} showCloseButton={!loading}>
         <div className="relative p-6 w-full min-w-0">
           {Icon && (
             <>
