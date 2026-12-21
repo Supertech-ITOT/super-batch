@@ -4,7 +4,6 @@ import lombok.Builder;
 
 @Builder
 public record OpcUaBrowseResponse(
-        String nodeId,
-        String tagName) {
-
+                String nodeId,
+                String tagName) {
 }

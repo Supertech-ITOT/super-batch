@@ -1,8 +1,11 @@
 package com.supertech.acquisition.opcua.controller;
 
+import java.util.List;
+
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import com.supertech.acquisition.common.dto.ApiResponse;
+import com.supertech.acquisition.opcua.dto.OpcUaBrowseResponse;
 import com.supertech.acquisition.opcua.dto.OpcUaConnectionTestRequest;
 import com.supertech.acquisition.opcua.dto.OpcUaConnectionTestResponse;
 import com.supertech.acquisition.opcua.service.OpcUaConnectionService;
@@ -25,4 +28,10 @@ public class OpcUaConnectionController {
         return ResponseEntity.ok(ApiResponse.success("OPC UA connection tested successfully", response));
     }
 
+    @GetMapping("/browse/{serverConfigId}")
+    public ResponseEntity<ApiResponse<List<OpcUaBrowseResponse>>> browse(@PathVariable Long serverConfigId) {
+        List<OpcUaBrowseResponse> browseResponse = opcUaConnectionService.browse(serverConfigId);
+        return ResponseEntity.ok(ApiResponse.success("OPC UA browse node fetched successfully", browseResponse));
+
+    }
 }
