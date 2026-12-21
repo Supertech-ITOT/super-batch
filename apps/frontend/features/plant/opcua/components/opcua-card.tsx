@@ -15,7 +15,6 @@ import {
   DropdownMenuTrigger,
 } from "@/common/components/ui/dropdown-menu";
 import { format } from "date-fns";
-import { useState } from "react";
 
 interface OpcUaServerConfigCardProps {
   server: OpcUaServerConfigResponse;

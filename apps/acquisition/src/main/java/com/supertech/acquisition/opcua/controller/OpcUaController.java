@@ -8,7 +8,10 @@ import com.supertech.acquisition.common.dto.ApiResponse;
 import com.supertech.acquisition.opcua.dto.OpcUaBrowseResponse;
 import com.supertech.acquisition.opcua.dto.OpcUaConnectionTestRequest;
 import com.supertech.acquisition.opcua.dto.OpcUaConnectionTestResponse;
+import com.supertech.acquisition.opcua.service.OpcUaBrowseService;
 import com.supertech.acquisition.opcua.service.OpcUaConnectionService;
+import com.supertech.acquisition.opcua.service.OpcUaReadService;
+
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -17,21 +20,24 @@ import lombok.extern.slf4j.Slf4j;
 @RequestMapping("/api/acquisition/opcua")
 @RequiredArgsConstructor
 @Slf4j
-public class OpcUaConnectionController {
-
-    private final OpcUaConnectionService opcUaConnectionService;
+public class OpcUaController {
+    private final OpcUaConnectionService connectionService;
+    private final OpcUaBrowseService browseService;
+    private final OpcUaReadService readService;
 
     @PostMapping("/test-connection")
     public ResponseEntity<ApiResponse<OpcUaConnectionTestResponse>> testConnection(
             @Valid @RequestBody OpcUaConnectionTestRequest request) {
-        OpcUaConnectionTestResponse response = opcUaConnectionService.testConnection(request);
+        OpcUaConnectionTestResponse response = connectionService.testConnection(request);
         return ResponseEntity.ok(ApiResponse.success("OPC UA connection tested successfully", response));
     }
 
     @GetMapping("/browse/{serverConfigId}")
-    public ResponseEntity<ApiResponse<List<OpcUaBrowseResponse>>> browse(@PathVariable Long serverConfigId) {
-        List<OpcUaBrowseResponse> browseResponse = opcUaConnectionService.browse(serverConfigId);
+    public ResponseEntity<ApiResponse<List<OpcUaBrowseResponse>>> browse(@PathVariable Long serverConfigId,
+            @RequestParam(required = false) String nodeId) {
+        List<OpcUaBrowseResponse> browseResponse = browseService.browse(serverConfigId, nodeId);
         return ResponseEntity.ok(ApiResponse.success("OPC UA browse node fetched successfully", browseResponse));
 
     }
+
 }

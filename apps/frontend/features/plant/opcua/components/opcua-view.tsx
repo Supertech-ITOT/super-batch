@@ -6,7 +6,7 @@ import FeedbackState from "@/common/components/feedback-state";
 import { Plus, Server } from "lucide-react";
 import { Button } from "@/common/components/ui/button";
 import { Separator } from "@/common/components/ui/separator";
-import OpcUaServerConfigCard from "./OpcUaServerConfigCard";
+import OpcUaServerConfigCard from "./opcua-card";
 import { useState } from "react";
 import CreateOpcUaServerConfigDialog from "./create-opcua-dialog";
 import UpdateOpcUaServerConfigDialog from "./update-opcua-dialog";
@@ -35,17 +35,10 @@ export default function OpcUAServerConfigView() {
   const loading = serversIsLoading;
   const error = serversIsError;
 
-  if (loading) {
-    return <OpcUaServerConfigSkeleton />;
-  }
-
   if (error) {
     return <FeedbackState variant="error" />;
   }
 
-  if (!servers) {
-    return <FeedbackState variant="empty" />;
-  }
   return (
     <div className="flex flex-col rounded-2xl border shadow bg-card p-2 sm:p-4 flex-1">
       {/*Header*/}
@@ -77,18 +70,24 @@ export default function OpcUAServerConfigView() {
       <Separator className="my-3" />
 
       {/*Server cards*/}
-      {servers.length === 0 ? (
+      {loading ? (
+        <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-4 mx-auto ">
+          {Array.from({ length: 6 }).map((_, index) => (
+            <OpcUaServerConfigSkeleton key={index} />
+          ))}
+        </div>
+      ) : !servers || servers.length === 0 ? (
         <FeedbackState variant="empty" />
       ) : (
-        <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-4 mx-auto ">
+        <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-4 mx-auto">
           {servers.map((server) => (
             <OpcUaServerConfigCard key={server.id} server={server} setDialog={setDialog} />
           ))}
         </div>
       )}
+
       <>
         {dialog.action === "create" && <CreateOpcUaServerConfigDialog open={true} onClose={closeDialog} />}
-
         {dialog.action === "edit" && dialog.serverConfigId != null && (
           <UpdateOpcUaServerConfigDialog open={true} onClose={closeDialog} id={dialog.serverConfigId} />
         )}
