@@ -1,5 +1,6 @@
 import { ColumnDef, Table } from "@tanstack/react-table";
 import { LucideIcon } from "lucide-react";
+import z from "zod";
 
 export interface DataTableProps<TData, TValue> {
   columns: ColumnDef<TData, TValue>[];
@@ -42,6 +43,8 @@ export interface DataTableProps<TData, TValue> {
   compact?: boolean;
   showEmptyRows?: boolean;
   fitContent?: boolean;
+  createValidationSchema?: z.ZodType;
+  updateValidationSchema?: z.ZodType;
 }
 
 export const alignClass = { left: "text-left", center: "text-center", right: "text-right" };

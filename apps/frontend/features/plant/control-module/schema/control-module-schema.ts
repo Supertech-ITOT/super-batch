@@ -16,6 +16,7 @@ export const controlModuleSchema = z.object({
   description: z
     .string()
     .trim()
+    .min(ControlModuleSchemaLimit.description.min, `Description must be at least ${ControlModuleSchemaLimit.description.min} characters`)
     .max(ControlModuleSchemaLimit.description.max, `Description cannot exceed ${ControlModuleSchemaLimit.description.max} characters`),
 
   controlModuleType: z.enum(ControlModuleType, { error: "Control module type is required" }),

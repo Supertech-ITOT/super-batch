@@ -13,12 +13,12 @@ export const tagColumns = ({ controlModuleOptions, opcUaServerOptions }: TagColu
   {
     accessorKey: "name",
     header: "Name",
-    meta: { align: "left", inlineEditor: "text", required: true },
+    meta: { align: "left", inlineEditor: "text" },
   },
   {
     accessorKey: "tagName",
     header: "Tag Name",
-    meta: { align: "center", inlineEditor: "text", required: true },
+    meta: { align: "center", inlineEditor: "text" },
   },
   {
     accessorKey: "description",
@@ -37,7 +37,6 @@ export const tagColumns = ({ controlModuleOptions, opcUaServerOptions }: TagColu
         label: toDisplayText(value),
         value,
       })),
-      required: true,
     },
   },
   {
@@ -48,7 +47,6 @@ export const tagColumns = ({ controlModuleOptions, opcUaServerOptions }: TagColu
       align: "center",
       inlineEditor: "select",
       options: controlModuleOptions,
-      required: true,
     },
   },
   {
@@ -59,7 +57,6 @@ export const tagColumns = ({ controlModuleOptions, opcUaServerOptions }: TagColu
       align: "center",
       inlineEditor: "select",
       options: opcUaServerOptions,
-      required: true,
     },
   },
   {

@@ -18,10 +18,14 @@ export const tagSchema = z.object({
   tagName: z
     .string()
     .trim()
-    .min(TagSchemaLimit.tagName.min, "Tag identifier is required")
+    .min(TagSchemaLimit.tagName.min, `Tag identifier  must be at least ${TagSchemaLimit.tagName.min} characters`)
     .max(TagSchemaLimit.tagName.max, `Tag identifier cannot exceed ${TagSchemaLimit.tagName.max} characters`),
 
-  description: z.string().trim().max(TagSchemaLimit.description.max, `Description cannot exceed ${TagSchemaLimit.description.max} characters`),
+  description: z
+    .string()
+    .trim()
+    .min(TagSchemaLimit.description.min, `Description  must be at least ${TagSchemaLimit.description.min} characters`)
+    .max(TagSchemaLimit.description.max, `Description cannot exceed ${TagSchemaLimit.description.max} characters`),
 
   dataType: z.enum(TagDataType, { error: "Tag data type is required" }),
 
