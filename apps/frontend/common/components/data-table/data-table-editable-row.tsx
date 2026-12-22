@@ -15,6 +15,7 @@ interface DataTableEditableRowProps<TData> {
   onClick?: () => void;
   isSelected?: boolean;
   compact?: boolean;
+  explicitSizeColumnIds: Set<string>;
   onCellChange: (row: TData, key: string, value: unknown) => void;
 }
 
@@ -25,6 +26,7 @@ export default function DataTableEditableRow<TData>({
   onClick,
   isSelected,
   compact = false,
+  explicitSizeColumnIds,
   onCellChange,
 }: DataTableEditableRowProps<TData>) {
   const [editingCell, setEditingCell] = useState<string | null>(null);
@@ -50,10 +52,20 @@ export default function DataTableEditableRow<TData>({
           onCellChange(row.original, cell.column.id, newValue);
         };
 
+        const isFixed = explicitSizeColumnIds.has(cell.column.id);
+
         return (
           <TableCell
             key={cell.id}
-            style={{ width: cell.column.getSize() }}
+            style={
+              isFixed
+                ? {
+                    width: cell.column.getSize(),
+                    minWidth: cell.column.getSize(),
+                    maxWidth: cell.column.getSize(),
+                  }
+                : undefined
+            }
             onDoubleClick={(event) => {
               if (!isEditable) return;
 

@@ -46,7 +46,7 @@ public class SecurityConfig {
                                                                 "/api/application/**",
                                                                 "/api/license/**",
                                                                 "/api/metadata/**",
-                                                                "/internal/**",
+                                                                "/api/modules/**",
                                                                 "/actuator/health")
                                                 .permitAll()
                                                 .anyRequest().authenticated())

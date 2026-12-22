@@ -16,7 +16,6 @@ public final class PublicRouteMatcher {
                 || path.equals("/api/application") || path.startsWith("/api/application/")
                 || path.equals("/api/license") || path.startsWith("/api/license/")
                 || path.equals("/api/metadata") || path.startsWith("/api/metadata/")
-                || path.equals("/api/modules") || path.startsWith("/api/modules/")
-                || path.equals("/internal") || path.startsWith("/internal/");
+                || path.equals("/api/modules") || path.startsWith("/api/modules/");
     }
 }

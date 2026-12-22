@@ -32,8 +32,8 @@ export default function ActiveBatchTable() {
           pageSize={5}
           tableClassName="min-h-0"
           toolbar={(table) => (
-            <div className="flex items-center justify-between gap-2">
-              <h2 className="text-sm font-semibold text-primary sm:text-base min-w-28">Active Batches</h2>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="text-sm font-semibold text-primary sm:text-base">Active Batches</h2>
               <DataTableSearch table={table} column="batchNo" placeholder="Search batch no" compact />
             </div>
           )}

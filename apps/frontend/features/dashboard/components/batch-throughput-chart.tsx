@@ -18,6 +18,7 @@ type TooltipProps = {
 type ThroughputChartProps = {
   data: BatchThroughputResponse["data"];
   width: number;
+  height: number;
 };
 
 const ThroughputTooltip = memo(({ active, payload, label }: TooltipProps) => {
@@ -56,8 +57,8 @@ const ThroughputTooltip = memo(({ active, payload, label }: TooltipProps) => {
 
 ThroughputTooltip.displayName = "ThroughputTooltip";
 
-function useElementWidth(ref: React.RefObject<HTMLElement | null>): number {
-  const [width, setWidth] = useState(0);
+function useElementSize(ref: React.RefObject<HTMLElement | null>): { width: number; height: number } {
+  const [size, setSize] = useState({ width: 0, height: 0 });
   useEffect(() => {
     const element = ref.current;
     if (!element) return;
@@ -67,7 +68,8 @@ function useElementWidth(ref: React.RefObject<HTMLElement | null>): number {
       cancelAnimationFrame(animationFrame);
       animationFrame = requestAnimationFrame(() => {
         const nextWidth = Math.round(entry.contentRect.width);
-        setWidth((previousWidth) => (previousWidth === nextWidth ? previousWidth : nextWidth));
+        const nextHeight = Math.round(entry.contentRect.height);
+        setSize((prev) => (prev.width === nextWidth && prev.height === nextHeight ? prev : { width: nextWidth, height: nextHeight }));
       });
     });
 
@@ -77,7 +79,7 @@ function useElementWidth(ref: React.RefObject<HTMLElement | null>): number {
       observer.disconnect();
     };
   }, [ref]);
-  return width;
+  return size;
 }
 
 const FloatingBar = (props: any) => {
@@ -86,9 +88,9 @@ const FloatingBar = (props: any) => {
   return <rect x={x} y={y} width={width} height={Math.max(0, height - gap)} rx={4} ry={4} fill={fill} />;
 };
 
-const ThroughputChart = memo(({ data, width }: ThroughputChartProps) => {
+const ThroughputChart = memo(({ data, width, height }: ThroughputChartProps) => {
   return (
-    <BarChart width={width} height={220} data={data} barCategoryGap="25%" barGap={5}>
+    <BarChart width={width} height={height} data={data} barCategoryGap="25%" barGap={5}>
       <CartesianGrid vertical={false} stroke="currentColor" strokeOpacity={0.08} />
 
       <XAxis
@@ -126,7 +128,7 @@ type prop = {
 export default function BatchThroughputChart({ period }: prop) {
   const { data, isLoading } = useGetBatchThroughput(period);
   const chartContainerRef = useRef<HTMLDivElement>(null);
-  const containerWidth = useElementWidth(chartContainerRef);
+  const { width: containerWidth, height: containerHeight } = useElementSize(chartContainerRef);
   const chartData = useMemo(() => data?.data ?? [], [data?.data]);
   const chartWidth = useMemo(() => {
     if (!chartData.length) {
@@ -135,11 +137,12 @@ export default function BatchThroughputChart({ period }: prop) {
 
     return Math.max(chartData.length * 50, containerWidth);
   }, [chartData.length, containerWidth]);
+  const chartHeight = Math.max(containerHeight, 200);
 
   return (
     <div className="flex h-full min-h-0 flex-col rounded-2xl border bg-card/60 p-4 shadow-sm backdrop-blur-xl">
-      <h2 className="text-sm font-semibold tracking-tight text-primary sm:text-base mb-2">Batch Throughput</h2>
-      <div ref={chartContainerRef} className="min-h-0 min-w-0 flex-1 overflow-x-auto overflow-y-hidden">
+      <h2 className="mb-2 shrink-0 text-sm font-semibold tracking-tight text-primary sm:text-base">Batch Throughput</h2>
+      <div ref={chartContainerRef} className="min-h-[200px] min-w-0 flex-1 overflow-x-auto overflow-y-hidden">
         {isLoading ? (
           <div className="flex h-full items-center justify-center text-xs text-muted-foreground">Loading...</div>
         ) : chartData.length === 0 ? (
@@ -149,9 +152,10 @@ export default function BatchThroughputChart({ period }: prop) {
             style={{
               width: chartWidth,
               minWidth: chartWidth,
+              height: chartHeight,
             }}
           >
-            <ThroughputChart data={chartData} width={chartWidth} />
+            <ThroughputChart data={chartData} width={chartWidth} height={chartHeight} />
           </div>
         )}
       </div>

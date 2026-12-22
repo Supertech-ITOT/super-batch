@@ -39,12 +39,13 @@ export default function LicenseActions() {
 
     return (
         <>
-            <div className="overflow-hidden rounded-2xl border bg-card">
+            <div className="overflow-hidden rounded-2xl border bg-card shadow-xs">
                 <div className="border-b p-4">
-                    <h2 className="text-sm font-semibold">Actions</h2>
+                    <h2 className="text-base font-semibold">Actions</h2>
+                    <p className="text-xs text-muted-foreground">Verify status or extend your current license.</p>
                 </div>
 
-                <div className="grid gap-2 p-4 sm:grid-cols-3">
+                <div className="grid grid-cols-1 gap-2.5 p-4 sm:grid-cols-2">
                     {actions.map((action) => {
                         const Icon = action.icon;
                         return (

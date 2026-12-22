@@ -10,9 +10,10 @@ export const columns: ColumnDef<RecipeSOPResponse>[] = [
   {
     accessorKey: "stepNo",
     header: "Step",
+    size: 56,
     cell: ({ row }) => (
-      <div className="size-8 bg-primary/10 rounded-full flex justify-center items-center place-self-center p-0.5 shadow">
-        <h1 className="text-primary font-black">{row.original.stepNo}</h1>
+      <div className="mx-auto flex size-7 items-center justify-center rounded-full bg-primary/10 shadow-xs">
+        <span className="text-xs font-bold text-primary">{row.original.stepNo}</span>
       </div>
     ),
     meta: {
@@ -23,50 +24,47 @@ export const columns: ColumnDef<RecipeSOPResponse>[] = [
     accessorKey: "message",
     header: "Message",
     cell: ({ row }) => (
-      <div className="max-w-xs wrap-break-word whitespace-normal line-clamp-2" title={row.original.message}>
-        {row.original.message}
+      <div className="min-w-40 max-w-xs wrap-break-word whitespace-normal text-xs leading-snug line-clamp-2" title={row.original.message}>
+        {row.original.message || "-"}
       </div>
     ),
   },
   {
     accessorKey: "stdTime",
     header: "Std Time",
+    size: 90,
     meta: {
       align: "center",
     },
-    cell: ({ row }) => <div>{minutesToADuration(row.original.stdTime)}</div>,
+    cell: ({ row }) => <span className="whitespace-nowrap text-xs font-medium">{minutesToADuration(row.original.stdTime)}</span>,
   },
-
   {
     id: "transitionAction",
     header: "Process",
     cell: ({ row }) => (
-      <div className="space-y-1.5 text-left">
-        <div className="flex flex-row items-center justify-between">
-          <div className="flex gap-2">
-            <div className="flex size-5 items-center justify-center rounded bg-blue-100 text-blue-600 dark:bg-blue-950/40 dark:text-blue-400">
-              <ArrowRightLeft className="size-3" />
+      <div className="space-y-1 text-left">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-1.5">
+            <div className="flex size-4.5 items-center justify-center rounded bg-blue-100 text-blue-600 dark:bg-blue-950/40 dark:text-blue-400">
+              <ArrowRightLeft className="size-2.5" />
             </div>
-            <span className="text-xs font-medium text-left text-muted-foreground">Transition</span>
+            <span className="text-[11px] font-medium text-muted-foreground">Transition</span>
           </div>
 
-          <Badge variant="outline" className={getColorByText(row.original.transitionName)}>
-            <Circle className="mr-1 size-2 fill-current" />
+          <Badge variant="outline" className={`px-1.5 py-0 text-[10px] ${getColorByText(row.original.transitionName)}`}>
             {row.original.transitionName}
           </Badge>
         </div>
 
-        <div className="flex flex-row items-center justify-between">
-          <div className="flex gap-2">
-            <div className="flex size-5 items-center justify-center rounded bg-pink-100 text-pink-600 dark:bg-pink-950/40 dark:text-pink-400">
-              <Play className="size-3 fill-current" />
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-1.5">
+            <div className="flex size-4.5 items-center justify-center rounded bg-pink-100 text-pink-600 dark:bg-pink-950/40 dark:text-pink-400">
+              <Play className="size-2.5 fill-current" />
             </div>
-
-            <span className="text-xs font-medium text-left text-muted-foreground">Action</span>
+            <span className="text-[11px] font-medium text-muted-foreground">Action</span>
           </div>
 
-          <Badge variant="outline" className={getColorByText(row.original.actionName)}>
-            <Circle className="mr-1 size-2 fill-current" />
+          <Badge variant="outline" className={`px-1.5 py-0 text-[10px] ${getColorByText(row.original.actionName)}`}>
             {row.original.actionName}
           </Badge>
         </div>
@@ -133,14 +131,15 @@ export const columns: ColumnDef<RecipeSOPResponse>[] = [
   },
   {
     id: "sourceDestination",
-    header: "Source → Destination",
+    header: "Source → Dest",
+    size: 120,
     meta: {
       align: "center",
     },
     cell: ({ row }) => {
       const { fromEquipment, toEquipment } = row.original;
       return (
-        <div className="flex items-center justify-center gap-2">
+        <div className="flex items-center justify-center gap-1 whitespace-nowrap text-xs font-medium">
           {fromEquipment && (
             <>
               <span>{fromEquipment?.code}</span>

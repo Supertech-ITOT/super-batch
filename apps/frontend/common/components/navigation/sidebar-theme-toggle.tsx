@@ -39,16 +39,16 @@ export default function SidebarThemeToggle({ open }: Props) {
         onClick={toggleTheme}
         title={`Switch to ${resolvedTheme === "dark" ? "Light" : "Dark"} mode`}
         aria-label="Toggle theme"
-        className="mx-auto flex size-10 items-center justify-center rounded-xl text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+        className="mx-auto flex size-9 items-center justify-center rounded-xl text-muted-foreground transition-colors hover:bg-muted/70 hover:text-foreground"
       >
-        <ActiveIcon className="size-5" />
+        <ActiveIcon className="size-4" />
       </button>
     );
   }
 
   // Expanded sidebar: System, Light, Dark
   return (
-    <div className="grid grid-cols-3 gap-0.5 rounded-lg bg-background p-1">
+    <div className="grid grid-cols-3 gap-0.5 rounded-xl bg-muted/60 p-0.5">
       {THEMES.map((item) => {
         const Icon = item.icon;
         const isActive = theme === item.value;
@@ -60,12 +60,12 @@ export default function SidebarThemeToggle({ open }: Props) {
             onClick={() => setTheme(item.value)}
             aria-pressed={isActive}
             className={cn(
-              "flex items-center justify-center gap-1.5 rounded-md px-1.5 py-2 text-xs font-medium transition-colors",
-              isActive ? "bg-card text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground",
+              "flex h-7 items-center justify-center gap-1 rounded-lg px-1 text-[11px] font-medium transition-colors",
+              isActive ? "bg-card text-foreground shadow-xs" : "text-muted-foreground hover:text-foreground",
             )}
           >
-            <Icon className="size-4 shrink-0" />
-            <span>{item.label}</span>
+            <Icon className="size-3.5 shrink-0" />
+            <span className="truncate">{item.label}</span>
           </button>
         );
       })}

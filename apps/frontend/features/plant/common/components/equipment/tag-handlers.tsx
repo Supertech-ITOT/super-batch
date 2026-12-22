@@ -8,7 +8,7 @@ import { useCreateBulkTag, useDeleteBulkTag, useGetTags, useUpdateBulkTag } from
 import { TagDataType, TagRequest, TagResponse } from "@/features/plant/tag/types/tag.types";
 import { useGetControlModules } from "@/features/plant/control-module/hooks/control-module";
 import { useGetOpcUaServerConfigs } from "@/features/plant/opcua/hooks/use-opcua";
-import { tagColumns } from "./tagColumn";
+import { tagColumns } from "./tag-column";
 
 type Props = {
   controlModuleId?: number;

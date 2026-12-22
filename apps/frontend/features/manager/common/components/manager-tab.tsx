@@ -8,12 +8,12 @@ import CommonTabs, {
 
 const tabs: TabItem[] = [
     {
-        label: "Role",
+        label: "Roles",
         path: "/Manager/roles/",
         icon: ShieldCheck,
     },
     {
-        label: "User",
+        label: "Users",
         path: "/Manager/users/",
         icon: Users,
     },

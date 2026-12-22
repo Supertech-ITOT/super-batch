@@ -31,7 +31,7 @@ const tabs: TabItem[] = [
     icon: LucideClipboardCheck,
   },
   {
-    label: "Opc UA",
+    label: "OPC UA",
     path: "/PlantModel/opc-ua/",
     icon: Network,
   },

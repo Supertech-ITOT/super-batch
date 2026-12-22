@@ -1,7 +1,7 @@
 
 export const SIDEBAR_WIDTH = {
-    open: 240,
-    closed: 48,
+    open: 224,
+    closed: 52,
 } as const;
 
 export const SIDEBAR_TRANSITION = {

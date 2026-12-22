@@ -1,33 +1,16 @@
 "use client";
 import { ColumnDef } from "@tanstack/react-table";
-import { Circle, MoreHorizontal } from "lucide-react";
-import { Button } from "@/common/components/ui/button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/common/components/ui/dropdown-menu";
-import { DialogProp } from "./user-view";
+import { Circle } from "lucide-react";
 import { UserResponse } from "@/features/manager/user/types/user.types";
 import { format } from "date-fns";
 import { getColorByText } from "@/common/utils/color.util";
 import { Badge } from "@/common/components/ui/badge";
 
-export const columns = (setDialog: React.Dispatch<React.SetStateAction<DialogProp>>, page: number, size: number): ColumnDef<UserResponse>[] => [
-  {
-    id: "srNo",
-    header: "Sr. No.",
-    cell: ({ row }) => page * size + row.index + 1,
-    meta: {
-      align: "center",
-    },
-  },
+export const columns: ColumnDef<UserResponse>[] = [
   {
     id: "name",
-    header: "Name",
+    accessorKey: "name",
+    header: "User",
     cell: ({ row }) => {
       const user = row.original;
       if (!user) return "-";
@@ -39,12 +22,12 @@ export const columns = (setDialog: React.Dispatch<React.SetStateAction<DialogPro
         .toUpperCase();
       return (
         <div className="flex items-center gap-3">
-          <div className={`flex h-10 w-10 items-center justify-center rounded-full text-sm font-semibold ${getColorByText(user.name)}`}>
+          <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-sm font-semibold ${getColorByText(user.name)}`}>
             {initials}
           </div>
-          <div className="flex flex-col">
-            <span className="font-medium">{user.name}</span>
-            <span className="text-xs text-muted-foreground">{user.email}</span>
+          <div className="flex flex-col min-w-0">
+            <span className="font-medium truncate">{user.name}</span>
+            <span className="text-xs text-muted-foreground truncate">{user.email}</span>
           </div>
         </div>
       );
@@ -53,6 +36,7 @@ export const columns = (setDialog: React.Dispatch<React.SetStateAction<DialogPro
   {
     accessorKey: "role",
     header: "Role",
+    size: 160,
     meta: {
       align: "center",
     },
@@ -66,6 +50,7 @@ export const columns = (setDialog: React.Dispatch<React.SetStateAction<DialogPro
   {
     accessorKey: "lastLogin",
     header: "Last Login",
+    size: 190,
     meta: {
       align: "center",
     },
@@ -82,6 +67,7 @@ export const columns = (setDialog: React.Dispatch<React.SetStateAction<DialogPro
   {
     id: "lastModified",
     header: "Last Modified",
+    size: 190,
     meta: {
       align: "center",
     },
@@ -93,56 +79,6 @@ export const columns = (setDialog: React.Dispatch<React.SetStateAction<DialogPro
       }
 
       return format(new Date(value), "dd MMM yyyy hh:mm a");
-    },
-  },
-  {
-    id: "actions",
-    header: "Actions",
-    meta: {
-      align: "center",
-    },
-    cell: ({ row }) => {
-      const user = row.original;
-
-      return (
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button variant="ghost" className="h-8 w-8 p-0" onClick={(e) => e.stopPropagation()}>
-              <span className="sr-only">Open menu</span>
-              <MoreHorizontal className="h-4 w-4" />
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end">
-            <DropdownMenuLabel>Actions</DropdownMenuLabel>
-            <DropdownMenuItem
-              onClick={(e) => {
-                e.stopPropagation();
-                setDialog({ action: "edit", id: user.id, open: true });
-              }}
-            >
-              Edit
-            </DropdownMenuItem>
-            <DropdownMenuItem
-              onClick={(e) => {
-                e.stopPropagation();
-                setDialog({ action: "reset", id: user.id, open: true });
-              }}
-            >
-              Reset Password
-            </DropdownMenuItem>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem
-              variant="destructive"
-              onClick={(e) => {
-                e.stopPropagation();
-                setDialog({ action: "delete", id: user.id, open: true });
-              }}
-            >
-              Delete
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
-      );
     },
   },
 ];

@@ -2,12 +2,13 @@
 
 import { useEffect, useState } from "react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/common/components/ui/select";
-import { Separator } from "@/common/components/ui/separator";
 import { DataTable } from "@/common/components/data-table/data-table";
 import { ControlModuleResponse } from "@/features/plant/control-module/types/control-module.types";
 import { TagResponse } from "@/features/plant/tag/types/tag.types";
 import { ControlModuleHandler } from "./control-module-handlers";
 import { TagHandler } from "./tag-handlers";
+import { controlModuleSchema } from "@/features/plant/control-module/schema/control-module-schema";
+import { tagSchema } from "@/features/plant/tag/schema/tag-schema";
 
 type Props = {
   equipmentId?: number;
@@ -21,33 +22,31 @@ export default function EquipmentTableView({ equipmentId, controlModuleId }: Pro
   const tagTable = TagHandler({ controlModuleId });
 
   useEffect(() => {
-    setSelectedType(equipmentId != undefined ? "controlmodule" : "tag");
+    setSelectedType(controlModuleId != undefined ? "tag" : "controlmodule");
   }, [equipmentId, controlModuleId]);
+
+  const selectionType = (
+    <Select
+      value={selectedType}
+      onValueChange={(value) => {
+        if (value === "controlmodule" || value === "tag") {
+          setSelectedType(value);
+        }
+      }}
+    >
+      <SelectTrigger className="w-54 shadow-none focus:ring-0">
+        <SelectValue placeholder="Select Type" />
+      </SelectTrigger>
+
+      <SelectContent>
+        <SelectItem value="controlmodule">Control Module</SelectItem>
+        <SelectItem value="tag">Tag</SelectItem>
+      </SelectContent>
+    </Select>
+  );
 
   return (
     <div className="flex h-full w-full flex-col gap-3">
-      <div className="flex items-center justify-between flex-wrap gap-2">
-        <Select
-          value={selectedType}
-          onValueChange={(value) => {
-            if (value === "controlmodule" || value === "tag") {
-              setSelectedType(value);
-            }
-          }}
-        >
-          <SelectTrigger className="w-54 shadow-none focus:ring-0">
-            <SelectValue placeholder="Select Type" />
-          </SelectTrigger>
-
-          <SelectContent>
-            <SelectItem value="controlmodule">Control Module</SelectItem>
-            <SelectItem value="tag">Tag</SelectItem>
-          </SelectContent>
-        </Select>
-      </div>
-
-      <Separator />
-
       {selectedType === "controlmodule" ? (
         <DataTable<ControlModuleResponse, unknown>
           columns={controlModuleTable.columns}
@@ -66,6 +65,9 @@ export default function EquipmentTableView({ equipmentId, controlModuleId }: Pro
           createEmptyRow={controlModuleTable.createEmptyRow}
           onSaveNewRows={controlModuleTable.handleSave}
           rowClassName="h-10"
+          createValidationSchema={controlModuleSchema}
+          updateValidationSchema={controlModuleSchema}
+          toolbar={(table) => selectionType}
         />
       ) : (
         <DataTable<TagResponse, unknown>
@@ -85,6 +87,9 @@ export default function EquipmentTableView({ equipmentId, controlModuleId }: Pro
           createEmptyRow={tagTable.createEmptyRow}
           compact
           rowClassName="h-10"
+          createValidationSchema={tagSchema}
+          updateValidationSchema={tagSchema}
+          toolbar={(table) => selectionType}
         />
       )}
     </div>

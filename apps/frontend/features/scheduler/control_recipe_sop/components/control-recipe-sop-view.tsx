@@ -15,6 +15,9 @@ import { ControlRecipeSOPSkeleton } from "./control-recipe-sop-skeleton";
 import FeedbackState from "@/common/components/feedback-state";
 import { ChevronsDown, ChevronsUp, CornerLeftDown, CornerLeftUp, Plus, SquarePen, Trash } from "lucide-react";
 import { DataTable } from "@/common/components/data-table/data-table";
+import { Button } from "@/common/components/ui/button";
+import { Dialog, DialogContent, DialogTitle } from "@/common/components/ui/dialog";
+import { useIsMobile } from "@/common/hooks/use-mobile";
 
 export default function ControlRecipeSOPView({ controlRecipeId }: { controlRecipeId: number }) {
   const { data: controlRecipe, isLoading: controlRecipeIsLoading, isError: controlRecipeIsError } = useGetControlRecipeById(controlRecipeId);
@@ -27,7 +30,10 @@ export default function ControlRecipeSOPView({ controlRecipeId }: { controlRecip
   const loading = controlRecipeIsLoading || controlRecipeSOPIsLoading;
   const hideDialog = controlRecipe?.status === ControlRecipeStatus.TRANSFERRED;
   const nextStepNo = (controlRecipeSOP?.length ?? 0) + 1;
+  const isStackedView = useIsMobile(1023);
+
   const [dialog, setDialog] = useState<ControlRecipeSOPDialogType>({ controlRecipeId: controlRecipeId, action: "create", stepNo: nextStepNo });
+  const [mobileDialogOpen, setMobileDialogOpen] = useState(false);
 
   const { mutateAsync: moveUp } = useMoveUpControlRecipeSOP();
   const { mutateAsync: moveDown } = useMoveDownControlRecipeSOP();
@@ -35,11 +41,23 @@ export default function ControlRecipeSOPView({ controlRecipeId }: { controlRecip
   const [selectedRowId, setSelectedRowId] = useState<number | null>(null);
 
   useEffect(() => {
-    setDialog((prev) => ({ ...prev, controlRecipeId: controlRecipeId, stepNo: nextStepNo }));
+    setDialog((prev) => ({ ...prev, controlRecipeId: controlRecipeId, stepNo: prev.action === "create" ? nextStepNo : prev.stepNo }));
   }, [controlRecipeSOP, controlRecipeId, nextStepNo]);
+
   const handleClose = () => {
-    setDialog({ controlRecipeId: controlRecipeId, action: "create" });
+    setSelectedRowId(null);
+    setMobileDialogOpen(false);
+    setDialog({ controlRecipeId: controlRecipeId, action: "create", stepNo: nextStepNo });
   };
+
+  const openCreateStep = () => {
+    setSelectedRowId(null);
+    setDialog({ action: "create", stepNo: nextStepNo, controlRecipeId });
+    if (isStackedView) {
+      setMobileDialogOpen(true);
+    }
+  };
+
   const handleAction = async (action: controlRecipeSOPActionType, row: ControlRecipeSOPResponse) => {
     switch (action) {
       case "move-up": {
@@ -48,9 +66,8 @@ export default function ControlRecipeSOPView({ controlRecipeId }: { controlRecip
           toast.success(res.message ?? "Moved up successfully.");
         } catch (err) {
           showApiError(err);
-        } finally {
-          return;
         }
+        return;
       }
       case "move-down": {
         try {
@@ -58,24 +75,31 @@ export default function ControlRecipeSOPView({ controlRecipeId }: { controlRecip
           toast.success(res.message ?? "Moved down successfully.");
         } catch (err) {
           showApiError(err);
-        } finally {
-          return;
         }
+        return;
       }
       case "create": {
         setDialog({ action, stepNo: nextStepNo, controlRecipeId: controlRecipeId });
+        if (isStackedView) setMobileDialogOpen(true);
         return;
       }
       case "insert-below": {
         setDialog({ controlRecipeId: controlRecipeId, stepNo: row.stepNo + 1, action, controlRecipeSOPId: row.id });
+        if (isStackedView) setMobileDialogOpen(true);
+        return;
+      }
+      case "delete": {
+        setDialog({ controlRecipeId: controlRecipeId, controlRecipeSOPId: row.id, stepNo: row.stepNo, action });
         return;
       }
       default: {
         setDialog({ controlRecipeId: controlRecipeId, controlRecipeSOPId: row.id, stepNo: row.stepNo, action });
+        if (isStackedView) setMobileDialogOpen(true);
         return;
       }
     }
   };
+
   if (loading) {
     return <ControlRecipeSOPSkeleton />;
   }
@@ -85,24 +109,57 @@ export default function ControlRecipeSOPView({ controlRecipeId }: { controlRecip
   if (!controlRecipeSOP || !controlRecipe) {
     return <FeedbackState variant="empty" />;
   }
+
+  const formDialogContent = (
+    <ControlRecipeSOPDialog
+      action={dialog.action}
+      controlRecipeId={controlRecipeId}
+      stepNo={dialog.action === "create" ? nextStepNo : dialog.stepNo}
+      controlRecipeSOPId={dialog.controlRecipeSOPId}
+      unitId={controlRecipe.unit.id}
+      recipeQuantityType={controlRecipe.unit.recipeQuantityType}
+      onSuccess={isStackedView ? handleClose : undefined}
+    />
+  );
+
   return (
-    <div className="flex min-w-0 flex-col gap-2 rounded-2xl border bg-card p-2 shadow sm:gap-4 sm:p-4">
+    <div className="flex min-w-0 flex-col gap-3 rounded-2xl border bg-card p-2.5 shadow-sm sm:gap-4 sm:p-4">
       <ControlRecipeSOPInfo controlRecipe={controlRecipe} />
 
-      {/* Main Content */}
-      <div className="flex min-h-0 min-w-0 flex-col gap-2 overflow-hidden sm:gap-4 lg:h-[calc(100dvh-300px)] lg:flex-row">
-        {/* Table */}
-        <div className="flex h-[60dvh] min-h-0 min-w-0 w-full flex-1 overflow-hidden lg:h-full">
+      {/* Main Dashboard Workspace */}
+      <div className="flex min-h-0 min-w-0 flex-col gap-3 lg:h-[calc(100dvh-290px)] lg:min-h-135 lg:flex-row">
+        {/* Steps Table */}
+        <div className="flex min-h-95 min-w-0 w-full flex-1 flex-col overflow-hidden rounded-2xl border bg-card/60 p-2.5 shadow-xs sm:p-3 lg:h-full lg:min-h-0">
           <DataTable
             columns={columns}
             data={controlRecipeSOP}
-            rowClassName="h-15"
+            compact
+            rowClassName="h-12"
+            tableClassName="min-h-0"
+            toolbar={() => (
+              <div className="flex flex-wrap items-center justify-between gap-2 pb-1">
+                <div className="flex items-center gap-2">
+                  <h2 className="text-sm font-semibold text-primary sm:text-base">Process Steps</h2>
+                  <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[11px] font-semibold text-primary">
+                    {controlRecipeSOP.length}
+                  </span>
+                </div>
+
+                {!hideDialog && (
+                  <Button size="sm" className="h-8 gap-1.5 text-white" onClick={openCreateStep}>
+                    <Plus className="size-4" />
+                    Add Step
+                  </Button>
+                )}
+              </div>
+            )}
             onRowClick={(r) => setSelectedRowId(r.id)}
             isRowSelected={(r) => r.id === selectedRowId}
+            emptyMessage="No control recipe steps added yet."
             contextMenu={
               !hideDialog
                 ? {
-                    label: "Action",
+                    label: "Step Actions",
                     items: [
                       {
                         label: "Add",
@@ -147,26 +204,39 @@ export default function ControlRecipeSOPView({ controlRecipeId }: { controlRecip
           />
         </div>
 
-        {/* Dialog */}
+        {/* Desktop Side Panel (hidden on mobile/tablet) */}
         {!hideDialog && (
-          <div className="flex min-w-0 w-full flex-1 flex-col overflow-hidden rounded-2xl border shadow lg:h-full min-h-100 lg:w-105 lg:min-w-105 lg:max-w-105 lg:flex-none">
-            <ControlRecipeSOPDialog
-              action={dialog.action}
-              controlRecipeId={controlRecipeId}
-              stepNo={dialog.action === "create" ? nextStepNo : dialog.stepNo}
-              controlRecipeSOPId={dialog.controlRecipeSOPId}
-              unitId={controlRecipe.unit.id}
-              recipeQuantityType={controlRecipe.unit.recipeQuantityType}
-            />
-
-            {dialog.action === "delete" && dialog.controlRecipeSOPId && (
-              <ControlRecipeSOPDeleteDialog open id={dialog.controlRecipeSOPId} controlRecipeId={controlRecipeId} onClose={handleClose} />
-            )}
+          <div className="hidden min-h-0 flex-col overflow-hidden rounded-2xl border bg-card shadow-xs lg:flex lg:h-full lg:w-97.5 lg:min-w-97.5 lg:max-w-97.5 xl:w-105 xl:min-w-105 xl:max-w-105 lg:flex-none">
+            {formDialogContent}
           </div>
         )}
       </div>
 
-      {/* Summary */}
+      {/* Mobile / Tablet Step Dialog */}
+      {!hideDialog && (
+        <Dialog
+          open={isStackedView && mobileDialogOpen && dialog.action !== "delete"}
+          onOpenChange={(open) => {
+            if (!open) handleClose();
+          }}
+        >
+          <DialogContent className="flex h-[90dvh] max-h-[90dvh] w-[calc(100%-1rem)] max-w-lg flex-col overflow-hidden p-0">
+            <DialogTitle className="sr-only">
+              {dialog.action === "edit" ? "Edit Step" : "Create Step"}
+            </DialogTitle>
+            <div className="min-h-0 flex-1 overflow-hidden">
+              {formDialogContent}
+            </div>
+          </DialogContent>
+        </Dialog>
+      )}
+
+      {/* Delete Confirmation Dialog (all screen sizes) */}
+      {!hideDialog && dialog.action === "delete" && dialog.controlRecipeSOPId && (
+        <ControlRecipeSOPDeleteDialog open id={dialog.controlRecipeSOPId} controlRecipeId={controlRecipeId} onClose={handleClose} />
+      )}
+
+      {/* Summary Dashboard */}
       <div className="min-h-0 shrink-0">
         <ControlRecipeSOPSummary controlRecipeId={controlRecipeId} />
       </div>

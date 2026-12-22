@@ -58,7 +58,7 @@ export default function MessageView() {
         pageSize={10}
         rowClassName="h-14.5"
         toolbar={(table) => (
-          <div className="flex items-center gap-2">
+          <div className="flex items-center  gap-2">
             <DataTableSearch table={table} column="name" placeholder="Search messages..." />
             <Button className="ml-auto text-white h-8 sm:h-10" onClick={() => setDialog({ open: true, action: "create", id: null })}>
               <Plus className="mr-2 h-4 w-4" />

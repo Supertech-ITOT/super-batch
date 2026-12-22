@@ -11,7 +11,7 @@ import {
 } from "@/features/plant/control-module/hooks/control-module";
 import { ControlModuleResponse, ControlModuleType } from "@/features/plant/control-module/types/control-module.types";
 import { useGetEquipment } from "@/features/plant/equipment/hooks/use-equipment";
-import { ControlModuleColumns } from "./controlModuleColumn";
+import { ControlModuleColumns } from "./control-module-column";
 
 type Props = {
   equipmentId?: number;

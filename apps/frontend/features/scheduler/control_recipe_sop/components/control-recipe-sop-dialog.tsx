@@ -45,6 +45,7 @@ type ControlRecipeSOPDialogProp = {
   action: controlRecipeSOPActionType;
   unitId: number;
   recipeQuantityType: RecipeQuantityType;
+  onSuccess?: () => void;
 };
 export default function ControlRecipeSOPDialog({
   controlRecipeSOPId,
@@ -53,6 +54,7 @@ export default function ControlRecipeSOPDialog({
   stepNo,
   unitId,
   recipeQuantityType,
+  onSuccess,
 }: ControlRecipeSOPDialogProp) {
   const isEdit = action === "edit";
   const { data: transitions, isLoading: transitionsIsLoading } = useGetTransitions();
@@ -214,6 +216,7 @@ export default function ControlRecipeSOPDialog({
 
       toast.success(res?.message ?? "Step created.");
       handleClear();
+      onSuccess?.();
     } catch (err) {
       showApiError(err);
     }
@@ -258,7 +261,7 @@ export default function ControlRecipeSOPDialog({
 
         {/* Body */}
         <CardContent className="min-h-0 h-full flex-1 overflow-y-auto scrollbar-none p-4 space-y-2">
-          <div className="grid grid-cols-2 gap-2">
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             <TextInput label="Step No" icon={Hash} disabled readOnly value={stepNo ?? 0} />
             <Controller
               control={control}
@@ -288,7 +291,7 @@ export default function ControlRecipeSOPDialog({
               />
             )}
           />
-          <div className="grid grid-cols-2 gap-2">
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             <Controller
               control={control}
               name="transitionId"
@@ -332,7 +335,7 @@ export default function ControlRecipeSOPDialog({
               )}
             />
           </div>
-          <div className="grid grid-cols-2 gap-2">
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             <Controller
               control={control}
               name="fromEquipmentId"

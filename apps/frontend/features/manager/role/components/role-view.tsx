@@ -11,7 +11,7 @@ import { Separator } from "@/common/components/ui/separator";
 import { useGetModules } from "../../module/hooks/use-module";
 import { DataTable } from "@/common/components/data-table/data-table";
 import { Button } from "@/common/components/ui/button";
-import { Plus } from "lucide-react";
+import { PencilLine, Plus, Trash2 } from "lucide-react";
 import DataTableSearch from "@/common/components/data-table/data-table-search";
 import RoleSkeleton from "./role-skeleton";
 import FeedbackState from "../../../../common/components/feedback-state";
@@ -42,7 +42,7 @@ export default function RoleView() {
       <RoleStat totalRole={roles.length} totalModule={modules.length} />
       <Separator className="my-2" />
       <DataTable
-        columns={columns(setDialog, modules.length)}
+        columns={columns(modules.length)}
         data={roles}
         pageSize={10}
         toolbar={(table) => (
@@ -54,6 +54,22 @@ export default function RoleView() {
             </Button>
           </div>
         )}
+        contextMenu={{
+          label: "Actions",
+          items: [
+            {
+              label: "Edit",
+              icon: PencilLine,
+              onClick: (row) => setDialog({ action: "edit", id: row.id, open: true }),
+            },
+            {
+              label: "Delete",
+              icon: Trash2,
+              onClick: (row) => setDialog({ action: "delete", id: row.id, open: true }),
+              variant: "destructive",
+            },
+          ],
+        }}
       />
 
       {
