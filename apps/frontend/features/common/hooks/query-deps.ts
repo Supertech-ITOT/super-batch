@@ -51,7 +51,7 @@ export const queryDeps = {
 
   audits: [queryKeys.audits.all],
 
-  batches: [queryKeys.batches.all],
+  batches: [queryKeys.batches.all, queryKeys.dashboard.all],
 
   reportsConfiguration: [queryKeys.reportsConfiguration.logo(), queryKeys.reportsExport.metadata],
 
