@@ -90,14 +90,23 @@ export const LicenseStatusConfig: Record<
     },
 };
 
-export const getLicenseInfo = (license: LicenseResponse) => [
-    { label: "License Key", value: license.licenseKey, icon: KeyRound, mono: true, copy: true },
-    { label: "License Number", value: license.licenseNumber, icon: Tag, mono: true, copy: true },
+export interface LicenseInfoItem {
+    label: string;
+    value: string | number | null;
+    icon: React.ElementType;
+    mono?: boolean;
+    copy?: boolean;
+    sensitive?: boolean;
+}
+
+export const getLicenseInfo = (license: LicenseResponse): LicenseInfoItem[] => [
+    { label: "License Key", value: license.licenseKey, icon: KeyRound, mono: true, copy: true, sensitive: true },
+    { label: "License Number", value: license.licenseNumber, icon: Tag, mono: true, copy: true, sensitive: true },
     { label: "Customer Name", value: license.customerName, icon: UserRound },
     { label: "Company Name", value: license.companyName, icon: Building2 },
-    { label: "Machine Fingerprint", value: license.machineFingerprint, icon: Fingerprint, mono: true, copy: true },
+    { label: "Machine Fingerprint", value: license.machineFingerprint, icon: Fingerprint, mono: true, copy: true, sensitive: true },
     { label: "Product", value: "SuperBatch", icon: Package },
-    { label: "Plan ID", value: license.planId, icon: Tag, mono: true },
+    { label: "Plan ID", value: license.planId, icon: Tag, mono: true, sensitive: true },
     { label: "Plan Name", value: license.planName, icon: Tag },
     { label: "Plan Description", value: license.planDescription, icon: Info },
     {

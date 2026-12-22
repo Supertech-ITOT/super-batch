@@ -15,6 +15,7 @@ interface DataTableBodyProps<TData, TValue> {
   newRows: TData[];
   rowClassName: string | ((row?: TData) => string);
   tableColumns: any[];
+  explicitSizeColumnIds: Set<string>;
 
   enableInlineAdd?: boolean;
   enableInlineEdit?: boolean;
@@ -39,6 +40,7 @@ export default function DataTableBody<TData, TValue>({
   newRows,
   rowClassName,
   tableColumns,
+  explicitSizeColumnIds,
 
   enableInlineAdd,
   enableInlineEdit,
@@ -72,6 +74,7 @@ export default function DataTableBody<TData, TValue>({
                 onClick={() => onRowClick?.(row.original)}
                 isSelected={isRowSelected?.(row.original)}
                 compact={compact}
+                explicitSizeColumnIds={explicitSizeColumnIds}
                 onCellChange={(_, key, value) => onCellChange(row.index, key, value)}
               />
             ) : (
@@ -83,6 +86,7 @@ export default function DataTableBody<TData, TValue>({
                 onClick={() => onRowClick?.(row.original)}
                 isSelected={isRowSelected?.(row.original)}
                 compact={compact}
+                explicitSizeColumnIds={explicitSizeColumnIds}
               />
             ),
           )}

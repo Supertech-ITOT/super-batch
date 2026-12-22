@@ -11,7 +11,7 @@ import { Separator } from "@/common/components/ui/separator";
 import ResetPasswordUserDialog from "./reset-password-user-dialog";
 import DataTableSearch from "@/common/components/data-table/data-table-search";
 import { Button } from "@/common/components/ui/button";
-import { Plus } from "lucide-react";
+import { KeyRound, PencilLine, Plus, Trash2 } from "lucide-react";
 import { DataTable } from "@/common/components/data-table/data-table";
 import UserSkeleton from "./user-skeleton";
 import FeedbackState from "../../../../common/components/feedback-state";
@@ -46,7 +46,7 @@ export default function UserView() {
       <UserStat data={users.content} />
       <Separator className="my-2" />
       <DataTable
-        columns={columns(setDialog, page, size)}
+        columns={columns}
         data={users.content}
         pageSize={size}
         serverPagination={{
@@ -63,6 +63,27 @@ export default function UserView() {
             </Button>
           </div>
         )}
+        contextMenu={{
+          label: "Actions",
+          items: [
+            {
+              label: "Edit",
+              icon: PencilLine,
+              onClick: (row) => setDialog({ action: "edit", id: row.id, open: true }),
+            },
+            {
+              label: "Reset Password",
+              icon: KeyRound,
+              onClick: (row) => setDialog({ action: "reset", id: row.id, open: true }),
+            },
+            {
+              label: "Delete",
+              icon: Trash2,
+              onClick: (row) => setDialog({ action: "delete", id: row.id, open: true }),
+              variant: "destructive",
+            },
+          ],
+        }}
       />
 
       {

@@ -12,9 +12,10 @@ interface DataTableRowProps<TData> {
   onClick?: () => void;
   isSelected?: boolean;
   compact?: boolean;
+  explicitSizeColumnIds: Set<string>;
 }
 
-export default function DataTableRow<TData>({ row, rowClassName, contextMenu, onClick, isSelected, compact = false }: DataTableRowProps<TData>) {
+export default function DataTableRow<TData>({ row, rowClassName, contextMenu, onClick, isSelected, compact = false, explicitSizeColumnIds }: DataTableRowProps<TData>) {
   const className = typeof rowClassName === "function" ? rowClassName(row.original) : rowClassName;
 
   const selectedClass = isSelected
@@ -23,25 +24,36 @@ export default function DataTableRow<TData>({ row, rowClassName, contextMenu, on
 
   const cells = (
     <>
-      {row.getVisibleCells().map((cell) => (
-        <TableCell
-          key={cell.id}
-          style={{ width: cell.column.getSize() }}
-          className={`border-r last:border-r-0 ${
-            cell.column.id === "select"
-              ? "px-1 text-center"
-              : compact
-                ? "px-1.5 py-1 text-[10px] sm:px-2 sm:py-1.5 sm:text-xs"
-                : "px-2 py-2 text-xs sm:px-4 sm:py-2 sm:text-sm"
-          } ${alignClass[cell.column.columnDef.meta?.align ?? "left"]}`}
-        >
-          {cell.column.id === "select" ? (
-            <div className="flex w-full items-center justify-center">{flexRender(cell.column.columnDef.cell, cell.getContext())}</div>
-          ) : (
-            flexRender(cell.column.columnDef.cell, cell.getContext())
-          )}
-        </TableCell>
-      ))}
+      {row.getVisibleCells().map((cell) => {
+        const isFixed = explicitSizeColumnIds.has(cell.column.id);
+        return (
+          <TableCell
+            key={cell.id}
+            style={
+              isFixed
+                ? {
+                    width: cell.column.getSize(),
+                    minWidth: cell.column.getSize(),
+                    maxWidth: cell.column.getSize(),
+                  }
+                : undefined
+            }
+            className={`border-r last:border-r-0 ${
+              cell.column.id === "select"
+                ? "px-1 text-center"
+                : compact
+                  ? "px-1.5 py-1 text-[10px] sm:px-2 sm:py-1.5 sm:text-xs"
+                  : "px-2 py-2 text-xs sm:px-4 sm:py-2 sm:text-sm"
+            } ${alignClass[cell.column.columnDef.meta?.align ?? "left"]}`}
+          >
+            {cell.column.id === "select" ? (
+              <div className="flex w-full items-center justify-center">{flexRender(cell.column.columnDef.cell, cell.getContext())}</div>
+            ) : (
+              flexRender(cell.column.columnDef.cell, cell.getContext())
+            )}
+          </TableCell>
+        );
+      })}
     </>
   );
 

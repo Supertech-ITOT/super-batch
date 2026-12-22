@@ -18,6 +18,9 @@ export const columns: ColumnDef<MaterialResponse>[] = [
   {
     accessorKey: "id",
     header: "ID",
+    size: 40,
+    minSize: 40,
+    maxSize: 40,
     meta: {
       align: "center",
     },
