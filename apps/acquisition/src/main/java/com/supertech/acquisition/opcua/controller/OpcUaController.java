@@ -6,6 +6,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import com.supertech.acquisition.common.dto.ApiResponse;
 import com.supertech.acquisition.opcua.dto.OpcUaBrowseResponse;
+import com.supertech.acquisition.opcua.dto.OpcUaConnectionConfig;
 import com.supertech.acquisition.opcua.dto.OpcUaConnectionTestRequest;
 import com.supertech.acquisition.opcua.dto.OpcUaConnectionTestResponse;
 import com.supertech.acquisition.opcua.dto.OpcUaReadResponse;
@@ -46,6 +47,12 @@ public class OpcUaController {
             @RequestParam String nodeId) {
         OpcUaReadResponse response = readService.read(serverConfigId, nodeId);
         return ResponseEntity.ok(ApiResponse.success("OPC UA node value fetched successfully", response));
+    }
+
+    @GetMapping("/available-clients")
+    public ResponseEntity<ApiResponse<List<OpcUaConnectionConfig>>> getAvailableClients() {
+        List<OpcUaConnectionConfig> clients = connectionService.getAvailableClients();
+        return ResponseEntity.ok(ApiResponse.success("Available OPC UA clients fetched successfully", clients));
     }
 
 }

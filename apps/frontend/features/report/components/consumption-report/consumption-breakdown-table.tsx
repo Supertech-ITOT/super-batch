@@ -1,0 +1,44 @@
+"use client";
+
+import { useMemo } from "react";
+import { DataTable } from "@/common/components/data-table/data-table";
+import { Badge } from "@/common/components/ui/badge";
+import { ConsumptionReportResponse } from "../../types/consumption-report.types";
+import {
+  type ConsumptionBreakdownRow,
+  getConsumptionBreakdownColumns,
+} from "./consumption-breakdown-columns";
+
+export default function ConsumptionBreakdownTable({ report }: { report: ConsumptionReportResponse }) {
+  const columns = useMemo(() => getConsumptionBreakdownColumns(report), [report]);
+
+  const data = useMemo<ConsumptionBreakdownRow[]>(() => {
+    const singleBuckets = report.tags.length === 1 ? report.tags[0].buckets : null;
+    return report.rows.map((row, idx) => ({
+      ...row,
+      openingValue: singleBuckets ? singleBuckets[idx]?.openingValue : null,
+      closingValue: singleBuckets ? singleBuckets[idx]?.closingValue : null,
+    }));
+  }, [report]);
+
+  return (
+    <div className="rounded-2xl border bg-card overflow-hidden">
+      <div className="border-b px-4 py-3 flex items-center justify-between">
+        <div>
+          <h3 className="text-sm font-semibold">Period Breakdown</h3>
+          <p className="text-xs text-muted-foreground">
+            Opening/closing readings, consumption, share %, and period comparisons.
+          </p>
+        </div>
+        <Badge variant="secondary" className="text-xs">{report.rows.length} rows</Badge>
+      </div>
+      <DataTable
+        columns={columns}
+        data={data}
+        compact
+        pageSize={16}
+        rowClassName="h-10"
+      />
+    </div>
+  );
+}

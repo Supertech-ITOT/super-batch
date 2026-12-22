@@ -12,5 +12,5 @@ public interface OpcUaServerConfigRepository extends JpaRepository<OpcUaServerCo
 
     List<OpcUaServerConfig> findAllByDeletedFalse();
 
-    List<Long> findAllIdsAndDeletedFalse();
+    List<Long> findAllByIdInAndDeletedFalse(List<Long> ids);
 }

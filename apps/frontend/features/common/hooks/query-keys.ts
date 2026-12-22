@@ -4,6 +4,7 @@ import { InsightPeriod } from "@/features/dashboard/type/dashboard.types";
 import { UserSearchRequest } from "@/features/manager/user/types/user.types";
 import { RecipeStatus } from "@/features/recipe/recipe/types/recipe.types";
 import { ReportFilterRequest } from "@/features/report/types/report.types";
+import { ConsumptionReportRequest } from "@/features/report/types/consumption-report.types";
 
 export const queryKeys = {
   plants: {
@@ -205,6 +206,7 @@ export const queryKeys = {
       parameterValue: (id: number) => ["reports", "batches", id, "parameter-value"] as const,
       qualityCheck: (id: number) => ["reports", "batches", id, "quality-check"] as const,
     },
+    consumption: (request: ConsumptionReportRequest | null) => ["reports", "consumption", request] as const,
   },
 
   reportsExport: {

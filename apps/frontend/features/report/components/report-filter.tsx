@@ -1,4 +1,4 @@
-import { Activity, BookOpenText, Boxes, Hash, Package, RotateCcw, Search, Settings, Settings2 } from "lucide-react";
+import { Activity, BookOpenText, Boxes, LayoutGrid, Package, RotateCcw, Search, Settings2 } from "lucide-react";
 import { Button } from "@/common/components/ui/button";
 import { BatchesResponse, ReportFilterDetails, ReportFilterRequest } from "../types/report.types";
 import { DateRangeInput } from "@/common/components/form/date-range-input";
@@ -15,6 +15,7 @@ import { showApiError } from "@/common/lib/show-api-error";
 import { useGenerateProductionReport, useGetMetadata } from "../hooks/use-report-export";
 import { useState } from "react";
 import ReportSettingsDialog from "./report-configuration/report-settings-dialog";
+import ReportCatalogDialog from "./report-catalog/report-catalog-dialog";
 
 type prop = {
   filter: ReportFilterRequest;
@@ -23,6 +24,7 @@ type prop = {
 };
 export default function ReportFilter({ filter, onFilterChange, onReset }: prop) {
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [catalogOpen, setCatalogOpen] = useState(false);
   const { data: units } = useGetUnits();
   const { data: products } = useGetMaterials();
   const { data: recipes } = useGetRecipes();
@@ -133,9 +135,13 @@ export default function ReportFilter({ filter, onFilterChange, onReset }: prop) 
           className="h-9 flex-2"
           disabled={!metadata}
         />
+        <Button variant="outline" className="size-9 shrink-0 px-0!" title="More Reports" onClick={() => setCatalogOpen(true)}>
+          <LayoutGrid className="size-4" />
+        </Button>
         <Button variant="outline" className="size-9 shrink-0 px-0!" onClick={() => setSettingsOpen(true)}>
           <Settings2 className="size-4" />
         </Button>
+        <ReportCatalogDialog open={catalogOpen} onOpenChange={setCatalogOpen} />
         <ReportSettingsDialog open={settingsOpen} onOpenChange={setSettingsOpen} />
       </div>
     </div>

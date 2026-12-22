@@ -1,12 +1,16 @@
 package com.supertech.acquisition.opcua.service.impl;
 
+import java.util.List;
+
 import org.eclipse.milo.opcua.sdk.client.OpcUaClient;
 import org.springframework.stereotype.Service;
 import com.supertech.acquisition.opcua.client.OpcUaClientManager;
 import com.supertech.acquisition.opcua.dto.OpcUaConnectionConfig;
 import com.supertech.acquisition.opcua.dto.OpcUaConnectionTestRequest;
 import com.supertech.acquisition.opcua.dto.OpcUaConnectionTestResponse;
+import com.supertech.acquisition.opcua.entity.OpcUaServerConfig;
 import com.supertech.acquisition.opcua.mapper.OpcUaServerConfigMapper;
+import com.supertech.acquisition.opcua.repository.OpcUaServerConfigRepository;
 import com.supertech.acquisition.opcua.service.OpcUaConnectionService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -17,6 +21,8 @@ import lombok.extern.slf4j.Slf4j;
 public class OpcUaConnectionServiceImpl implements OpcUaConnectionService {
     private final OpcUaServerConfigMapper configMapper;
     private final OpcUaClientManager clientManager;
+
+    private final OpcUaServerConfigRepository opcUaServerConfigRepository;
 
     @Override
     public OpcUaConnectionTestResponse testConnection(OpcUaConnectionTestRequest request) {
@@ -64,8 +70,20 @@ public class OpcUaConnectionServiceImpl implements OpcUaConnectionService {
     }
 
     @Override
-    public boolean isClientAvailable(Long serverConfigId) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'isClientAvailable'");
+    public List<OpcUaConnectionConfig> getAvailableClients() {
+
+        List<OpcUaServerConfig> configs = opcUaServerConfigRepository.findAllByDeletedFalse();
+
+        log.info("Total active OPC UA configurations: {}", configs.size());
+
+        configs.forEach(config -> log.info("ServerConfigId: {}, Connected: {}",
+                config.getId(),
+                clientManager.isConnected(config.getId())));
+
+        return configs.stream()
+                .map(configMapper::toResponse)
+                .filter(config -> clientManager.isConnected(config.serverConfigId()))
+                .toList();
     }
+
 }
