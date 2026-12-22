@@ -12,3 +12,10 @@ export interface OpcUaConnectionTestRequest {
   authenticationType: OpcUaAuthenticationType;
   securityPolicy: OpcUaSecurityPolicy;
 }
+
+export interface OpcUaBrowseNode {
+  nodeId: string;
+  browseName: string;
+  nodeClass: string;
+  children?: OpcUaBrowseNode[] | null;
+}

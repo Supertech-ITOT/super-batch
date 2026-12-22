@@ -1,9 +1,12 @@
 "use client";
 
 import { Input } from "@/common/components/ui/input";
+import { Button } from "@/common/components/ui/button";
 import { TableCell, TableRow } from "@/common/components/ui/table";
 import { ColumnDef } from "@tanstack/react-table";
+import { Trash2 } from "lucide-react";
 import SearchableSelect from "../form/searchable-select";
+import OpcUaNodePicker from "../opcua-node-picker/opcua-node-picker";
 
 interface DataTableInlineAddProps<TData, TValue> {
   columns: ColumnDef<TData, TValue>[];
@@ -22,11 +25,33 @@ export default function DataTableInlineAdd<TData, TValue>({
     onChange(rows.map((row, index) => (index === rowIndex ? ({ ...row, [key]: value } as TData) : row)));
   };
 
+  const removeRow = (rowIndex: number) => {
+    onChange(rows.filter((_, index) => index !== rowIndex));
+  };
+
+  const renderRemoveButton = (rowIndex: number) => (
+    <Button
+      type="button"
+      variant="ghost"
+      size="icon"
+      onClick={() => removeRow(rowIndex)}
+      title="Remove row"
+      aria-label="Remove row"
+      className="h-7 w-7 shrink-0 text-muted-foreground hover:text-destructive"
+    >
+      <Trash2 className="h-4 w-4" />
+    </Button>
+  );
+
   return (
     <>
       {rows.map((row, rowIndex) => (
         <TableRow key={`new-${rowIndex}`} className="h-12">
-          {enableSelection && <TableCell className="w-10 min-w-10 p-0" />}
+          {enableSelection && (
+            <TableCell className="w-10 min-w-10 p-0 text-center">
+              <div className="flex items-center justify-center">{renderRemoveButton(rowIndex)}</div>
+            </TableCell>
+          )}
 
           {columns.map((column, cellIndex) => {
             const key = "accessorKey" in column ? String(column.accessorKey) : "";
@@ -34,32 +59,46 @@ export default function DataTableInlineAdd<TData, TValue>({
             const value = key ? (row as Record<string, unknown>)[key] : undefined;
 
             const meta = column.meta;
+            const isLastCell = cellIndex === columns.length - 1;
 
             return (
               <TableCell key={key || cellIndex}>
-                {meta?.inlineEditor === "text" && (
-                  <Input
-                    value={String(value ?? "")}
-                    onChange={(e) => updateCell(rowIndex, key, e.target.value)}
-                    placeholder="Enter value"
-                    className="h-8"
-                  />
-                )}
+                <div className={!enableSelection && isLastCell ? "flex items-center gap-1" : undefined}>
+                  {meta?.inlineEditor === "text" && (
+                    <Input
+                      value={String(value ?? "")}
+                      onChange={(e) => updateCell(rowIndex, key, e.target.value)}
+                      placeholder="Enter value"
+                      className="h-8"
+                    />
+                  )}
 
-                {meta?.inlineEditor === "select" && (
-                  <SearchableSelect
-                    options={meta.options ?? []}
-                    value={value as string | number | undefined}
-                    onChange={(selectedValue) => {
-                      if (selectedValue === undefined || Array.isArray(selectedValue)) return;
+                  {meta?.inlineEditor === "select" && (
+                    <SearchableSelect
+                      options={meta.options ?? []}
+                      value={value as string | number | undefined}
+                      onChange={(selectedValue) => {
+                        if (selectedValue === undefined || Array.isArray(selectedValue)) return;
 
-                      updateCell(rowIndex, key, selectedValue);
-                    }}
-                    placeholder="Select..."
-                    searchPlaceholder="Search..."
-                    className="h-8"
-                  />
-                )}
+                        updateCell(rowIndex, key, selectedValue);
+                      }}
+                      placeholder="Select..."
+                      searchPlaceholder="Search..."
+                      className="h-8"
+                    />
+                  )}
+
+                  {meta?.inlineEditor === "opcua-node" && meta.useBrowseNodes && (
+                    <OpcUaNodePicker
+                      serverConfigId={meta.getServerConfigId?.(row)}
+                      value={String(value ?? "")}
+                      onChange={(newValue) => updateCell(rowIndex, key, newValue)}
+                      useBrowseNodes={meta.useBrowseNodes}
+                    />
+                  )}
+
+                  {!enableSelection && isLastCell && renderRemoveButton(rowIndex)}
+                </div>
               </TableCell>
             );
           })}

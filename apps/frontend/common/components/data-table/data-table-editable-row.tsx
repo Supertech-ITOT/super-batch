@@ -5,6 +5,7 @@ import { flexRender, Row } from "@tanstack/react-table";
 import { TableCell, TableRow } from "@/common/components/ui/table";
 import { Input } from "@/common/components/ui/input";
 import SearchableSelect from "../form/searchable-select";
+import OpcUaNodePicker from "../opcua-node-picker/opcua-node-picker";
 import { alignClass, DataTableProps } from "./types";
 import { ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuLabel, ContextMenuTrigger } from "../ui/context-menu";
 
@@ -116,6 +117,14 @@ export default function DataTableEditableRow<TData>({
                   className="h-8"
                 />
               </div>
+            ) : isEditing && editor === "opcua-node" && meta?.useBrowseNodes ? (
+              <OpcUaNodePicker
+                serverConfigId={meta.getServerConfigId?.(row.original)}
+                value={String(value ?? "")}
+                onChange={handleChange}
+                useBrowseNodes={meta.useBrowseNodes}
+                onDone={() => setEditingCell(null)}
+              />
             ) : (
               <div>{flexRender(cell.column.columnDef.cell, cell.getContext())}</div>
             )}
