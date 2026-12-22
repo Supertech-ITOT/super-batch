@@ -15,7 +15,7 @@ public class LicenseValidationScheduler {
     private final LicenseValidationService licenseValidationService;
     private final LicenseStatusService licenseStatusService;
 
-    @Scheduled(fixedDelayString = "${license.validation.interval}")
+    @Scheduled(initialDelayString = "${license.validation.interval}", fixedDelayString = "${license.validation.interval}")
     public void validateLicense() {
 
         try {
