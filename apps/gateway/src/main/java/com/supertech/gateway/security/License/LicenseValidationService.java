@@ -41,7 +41,9 @@ public class LicenseValidationService {
             }
             return response.get("data").asBoolean();
         } catch (RestClientResponseException ex) {
-            throw new LicenseServerException("Main Backend license validation failed.", HttpStatus.BAD_GATEWAY);
+            throw new LicenseServerException(
+                    "Main Backend license validation failed (" + ex.getStatusCode() + ").",
+                    HttpStatus.BAD_GATEWAY);
         } catch (RestClientException ex) {
             throw new LicenseServerException("Unable to communicate with Main Backend.",
                     HttpStatus.SERVICE_UNAVAILABLE);

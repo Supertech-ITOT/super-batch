@@ -1,3 +1,8 @@
+[Dirs]
+Name: "{app}"; Permissions: users-full
+Name: "{commonappdata}\{#CompanyName}\{#AppName}"; Permissions: users-full; Check: IsServerInstallation
+Name: "{commonappdata}\{#CompanyName}\{#AppName}\logs"; Permissions: users-full; Check: IsServerInstallation
+
 [Files]
 Source: "dist\backend\superbatch-backend.jar"; DestDir: "{app}\backend"; Flags: ignoreversion; Check: IsServerInstallation
 Source: "dist\backend\application.properties"; DestDir: "{app}\backend"; Flags: onlyifdoesntexist; Check: IsServerInstallation
