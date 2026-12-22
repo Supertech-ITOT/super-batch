@@ -41,7 +41,7 @@ api.interceptors.response.use(
     if (
       typeof window !== "undefined" &&
       status === 401 &&
-      ["TOKEN_EXPIRED", "INVALID_TOKEN"].includes(message) &&
+      ["TOKEN_EXPIRED", "INVALID_TOKEN", "AUTHENTICATION_REQUIRED"].includes(message) &&
       !isRedirectingForAuth
     ) {
       isRedirectingForAuth = true;
