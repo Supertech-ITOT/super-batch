@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { addParentIds, DialogType, PlantHierarchyResponse } from "../../types/plant-hierarchy.types";
 import { usePlantHierarchy } from "../../hooks/use-plant-hierarchy";
 import { useFilterTree } from "../../hooks/use-filter-tree";
@@ -13,6 +14,7 @@ import FeedbackState from "@/common/components/feedback-state";
 import { PLANT_TREE_ACTIONS } from "./plant-tree-action";
 
 export default function PlantTreeView() {
+  const router = useRouter();
   const { data, isLoading, isError } = usePlantHierarchy();
   const hierarchy = data ? addParentIds(data) : [];
   const [selectedNodeKey, setSelectedNodeKey] = useState<string | null>(null);
@@ -50,6 +52,10 @@ export default function PlantTreeView() {
             actions={PLANT_TREE_ACTIONS}
             selectedNodeKey={selectedNodeKey}
             onSelect={(node) => setSelectedNodeKey(`${node.type}-${node.id}`)}
+            onNodeClick={(node) => {
+              setSelectedNodeKey(`${node.type}-${node.id}`);
+              router.push(`/PlantModel/${node.type}?id=${node.id}`);
+            }}
             onAction={handleAction}
           />
         )}

@@ -7,9 +7,9 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 
-import { Button } from "../ui/button";
 import { Separator } from "../ui/separator";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "../ui/dropdown-menu";
+import { cn } from "@/common/lib/utils";
 
 import { showApiError } from "@/common/lib/show-api-error";
 import { useLogout } from "@/features/manager/auth/hooks/use-auth";
@@ -43,9 +43,15 @@ export default function SidebarUserMenu({ open, user }: Props) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button className="flex w-full! items-center justify-between rounded-xl bg-card! transition-colors hover:bg-muted m-0! p-0!">
-          <div className="flex min-w-0 items-center gap-3">
-            <UserAvatar name={user.name ?? ""} className={open ? "size-12" : "size-8"} />
+        <button
+          type="button"
+          className={cn(
+            "flex w-full items-center rounded-xl transition-colors hover:bg-muted/70 focus:outline-none",
+            open ? "justify-between gap-2 p-1.5" : "justify-center p-0.5",
+          )}
+        >
+          <div className={cn("flex min-w-0 items-center", open && "gap-2.5")}>
+            <UserAvatar name={user.name ?? ""} className="size-8 shrink-0 border" />
 
             <AnimatePresence initial={false}>
               {open && (
@@ -54,17 +60,17 @@ export default function SidebarUserMenu({ open, user }: Props) {
                   animate={SIDEBAR_ANIMATION.label.animate}
                   exit={SIDEBAR_ANIMATION.label.exit}
                   transition={SIDEBAR_ANIMATION.userTransition}
-                  className="flex min-w-0 flex-col text-left"
+                  className="flex min-w-0 flex-col text-left leading-tight"
                 >
-                  <span className="truncate text-sm font-medium text-foreground">{user.name ?? "-"}</span>
-                  <span className="truncate text-xs text-muted-foreground">{user.roleName ?? "-"}</span>
+                  <span className="truncate text-xs font-semibold text-foreground">{user.name ?? "-"}</span>
+                  <span className="truncate text-[11px] text-muted-foreground">{user.roleName ?? "-"}</span>
                 </motion.div>
               )}
             </AnimatePresence>
           </div>
 
-          {open && <ChevronUp className="size-4 shrink-0 text-muted-foreground" />}
-        </Button>
+          {open && <ChevronUp className="size-3.5 shrink-0 text-muted-foreground" />}
+        </button>
       </DropdownMenuTrigger>
 
       <DropdownMenuContent side="right" align="end" className="w-62 rounded-xl p-2">

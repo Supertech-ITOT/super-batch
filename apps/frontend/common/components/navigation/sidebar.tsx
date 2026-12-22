@@ -28,11 +28,10 @@ export default function SideBar() {
         width: open ? SIDEBAR_WIDTH.open : SIDEBAR_WIDTH.closed,
       }}
       transition={isElectron ? SIDEBAR_TRANSITION.electron : SIDEBAR_TRANSITION.web}
-      className={`m-2! flex h-[calc(100%-1rem)] shrink-0 flex-col overflow-hidden  rounded-2xl border bg-card/95 supports-backdrop-filter:bg-card/80 z-50 ${
-        isElectron ? "" : "backdrop-blur"
-      }`}
+      className={`m-2! z-50 flex h-[calc(100%-1rem)] shrink-0 flex-col overflow-hidden rounded-2xl border bg-card/95 shadow-xs supports-backdrop-filter:bg-card/80 ${
+        isElectron ? "" : "backdrop-blur-md"
+      } ${loading ? "p-0" : open ? "p-2" : "p-1.5"}`}
       style={{
-        padding: loading ? 0 : open ? 10 : 0,
         willChange: "width",
       }}
     >
@@ -41,9 +40,9 @@ export default function SideBar() {
       ) : (
         <>
           <SidebarNavigation open={open} isElectron={isElectron} permissions={user.permissions} setOpen={setOpen} />
-          <div className="mt-auto p-1">
+          <div className="mt-auto shrink-0 pt-2">
             <SidebarThemeToggle open={open} />
-            <Separator className="my-4" />
+            <Separator className="my-2" />
             <SidebarUserMenu open={open} user={user} />
           </div>
         </>
