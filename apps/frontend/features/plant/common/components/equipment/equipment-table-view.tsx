@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useOpcUaBrowse } from "@/features/acquisition/hooks/use-opcua-browse";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/common/components/ui/select";
 import { DataTable } from "@/common/components/data-table/data-table";
 import { ControlModuleResponse } from "@/features/plant/control-module/types/control-module.types";
@@ -19,7 +20,7 @@ type Variant = "controlmodule" | "tag";
 export default function EquipmentTableView({ equipmentId, controlModuleId }: Props) {
   const [selectedType, setSelectedType] = useState<Variant>("controlmodule");
   const controlModuleTable = ControlModuleHandler({ equipmentId });
-  const tagTable = TagHandler({ controlModuleId });
+  const tagTable = TagHandler({ controlModuleId, useBrowseNodes: useOpcUaBrowse });
 
   useEffect(() => {
     setSelectedType(controlModuleId != undefined ? "tag" : "controlmodule");

@@ -8,13 +8,15 @@ import { useCreateBulkTag, useDeleteBulkTag, useGetTags, useUpdateBulkTag } from
 import { TagDataType, TagRequest, TagResponse } from "@/features/plant/tag/types/tag.types";
 import { useGetControlModules } from "@/features/plant/control-module/hooks/control-module";
 import { useGetOpcUaServerConfigs } from "@/features/plant/opcua/hooks/use-opcua";
+import type { UseBrowseNodesHook } from "@/common/components/opcua-node-picker/opcua-browse.utils";
 import { tagColumns } from "./tag-column";
 
 type Props = {
   controlModuleId?: number;
+  useBrowseNodes?: UseBrowseNodesHook;
 };
 
-export function TagHandler({ controlModuleId }: Props) {
+export function TagHandler({ controlModuleId, useBrowseNodes }: Props) {
   const [selectedTags, setSelectedTags] = useState<TagResponse[]>([]);
   const { data: tags } = useGetTags();
   const { data: controlModules } = useGetControlModules();
@@ -44,7 +46,10 @@ export function TagHandler({ controlModuleId }: Props) {
       })),
     [opcUaServerConfigs],
   );
-  const columns = useMemo(() => tagColumns({ controlModuleOptions, opcUaServerOptions }), [controlModuleOptions, opcUaServerOptions]);
+  const columns = useMemo(
+    () => tagColumns({ controlModuleOptions, opcUaServerOptions, useBrowseNodes }),
+    [controlModuleOptions, opcUaServerOptions, useBrowseNodes],
+  );
   const handleSave = async (rows: TagResponse[]) => {
     try {
       const payload: TagRequest[] = rows.map(({ name, tagName, description, dataType, controlModuleId, opcUaServerConfigId, nodeId }) => ({

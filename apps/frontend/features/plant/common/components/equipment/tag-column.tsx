@@ -3,13 +3,15 @@
 import { ColumnDef } from "@tanstack/react-table";
 import { toDisplayText } from "@/common/lib/format-enum";
 import { TagDataType, TagResponse } from "@/features/plant/tag/types/tag.types";
+import type { UseBrowseNodesHook } from "@/common/components/opcua-node-picker/opcua-browse.utils";
 
 interface TagColumnProps {
   controlModuleOptions: { label: string; value: number }[];
   opcUaServerOptions: { label: string; value: number }[];
+  useBrowseNodes?: UseBrowseNodesHook;
 }
 
-export const tagColumns = ({ controlModuleOptions, opcUaServerOptions }: TagColumnProps): ColumnDef<TagResponse>[] => [
+export const tagColumns = ({ controlModuleOptions, opcUaServerOptions, useBrowseNodes }: TagColumnProps): ColumnDef<TagResponse>[] => [
   {
     accessorKey: "name",
     header: "Name",
@@ -63,6 +65,11 @@ export const tagColumns = ({ controlModuleOptions, opcUaServerOptions }: TagColu
     accessorKey: "nodeId",
     header: "Node Id",
     cell: ({ row }) => row.original.nodeId || "-",
-    meta: { align: "center", inlineEditor: "text" },
+    meta: {
+      align: "center",
+      inlineEditor: "opcua-node",
+      useBrowseNodes,
+      getServerConfigId: (row) => row.opcUaServerConfigId,
+    },
   },
 ];

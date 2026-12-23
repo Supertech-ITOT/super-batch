@@ -201,6 +201,7 @@ export function DataTable<TData, TValue>({
               enableInlineAdd={enableInlineAdd}
               enableInlineEdit={enableInlineEdit}
               enableSelection={enableSelection}
+              enableDelete={enableDelete}
               showEmptyRows={showEmptyRows}
               compact={compact}
               pageSize={pageSize}

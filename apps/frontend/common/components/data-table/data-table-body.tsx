@@ -20,6 +20,7 @@ interface DataTableBodyProps<TData, TValue> {
   enableInlineAdd?: boolean;
   enableInlineEdit?: boolean;
   enableSelection?: boolean;
+  enableDelete?: boolean;
   showEmptyRows?: boolean;
   compact?: boolean;
 
@@ -45,6 +46,7 @@ export default function DataTableBody<TData, TValue>({
   enableInlineAdd,
   enableInlineEdit,
   enableSelection,
+  enableDelete,
   showEmptyRows = true,
   compact = false,
 
@@ -92,7 +94,12 @@ export default function DataTableBody<TData, TValue>({
           )}
 
           {enableInlineAdd && (
-            <DataTableInlineAdd<TData, TValue> columns={columns} rows={newRows} onChange={onNewRowsChange} enableSelection={enableSelection} />
+            <DataTableInlineAdd<TData, TValue>
+              columns={columns}
+              rows={newRows}
+              onChange={onNewRowsChange}
+              enableSelection={Boolean(enableSelection || enableDelete)}
+            />
           )}
 
           {Array.from({ length: emptyRows }).map((_, index) => {

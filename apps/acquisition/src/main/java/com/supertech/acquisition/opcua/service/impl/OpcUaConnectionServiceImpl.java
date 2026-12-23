@@ -12,6 +12,7 @@ import com.supertech.acquisition.opcua.entity.OpcUaServerConfig;
 import com.supertech.acquisition.opcua.mapper.OpcUaServerConfigMapper;
 import com.supertech.acquisition.opcua.repository.OpcUaServerConfigRepository;
 import com.supertech.acquisition.opcua.service.OpcUaConnectionService;
+import com.supertech.acquisition.opcua.util.OpcUaErrorUtils;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
@@ -41,7 +42,7 @@ public class OpcUaConnectionServiceImpl implements OpcUaConnectionService {
             log.error("OPC UA connection test failed", exception);
             return OpcUaConnectionTestResponse.builder()
                     .connected(false)
-                    .message(getErrorMessage(exception))
+                    .message(OpcUaErrorUtils.getErrorMessage(exception))
                     .build();
 
         } finally {
@@ -49,24 +50,6 @@ public class OpcUaConnectionServiceImpl implements OpcUaConnectionService {
                 clientManager.disconnectTemporary(client);
             }
         }
-    }
-
-    private String getErrorMessage(Throwable exception) {
-        Throwable cause = exception;
-        while (cause.getCause() != null) {
-            cause = cause.getCause();
-        }
-        String message = cause.getMessage();
-        if (message == null || message.isBlank()) {
-            return "OPC UA connection failed";
-        }
-        if (message.contains("description=")) {
-            return message.substring(message.indexOf("description=") + 12).trim();
-        }
-        if (message.contains("message=")) {
-            return message.substring(message.indexOf("message=") + 8).trim();
-        }
-        return message;
     }
 
     @Override
