@@ -4,9 +4,11 @@ import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.EnumSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
@@ -42,6 +44,11 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class ConsumptionReportServiceImpl implements ConsumptionReportService {
 
+    private static final Set<TagDataType> ALLOWED_TYPES = EnumSet.of(
+            TagDataType.DOUBLE,
+            TagDataType.FLOAT,
+            TagDataType.INTEGER);
+
     private final TagRepository tagRepository;
     private final TagLogRepository tagLogRepository;
     private final ConsumptionSampleSeeder sampleSeeder;
@@ -69,8 +76,8 @@ public class ConsumptionReportServiceImpl implements ConsumptionReportService {
 
         List<Long> ids = req.getTagIds().stream().distinct().toList();
         List<Tag> tags = fetchOrderedTags(ids);
-        if (tags.stream().anyMatch(t -> t.getDataType() != TagDataType.DOUBLE)) {
-            throw new BadRequestException("Consumption report only supports DOUBLE data type tags");
+        if (tags.stream().anyMatch(t -> !ALLOWED_TYPES.contains(t.getDataType()))) {
+            throw new BadRequestException("Consumption report only supports DOUBLE, FLOAT, and INTEGER data type tags");
         }
 
         LocalDate prevStart = req.getStartDate().minusDays(totalDays);

@@ -7,7 +7,6 @@ import { ArrowLeft, FileBarChart2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/common/components/ui/button";
 import { Badge } from "@/common/components/ui/badge";
-import { ScrollArea } from "@/common/components/ui/scroll-area";
 import { useGetTags } from "@/features/plant/tag/hooks/use-tag";
 import { showApiError } from "@/common/lib/show-api-error";
 import { useSeedSampleTagLogs } from "../../hooks/use-consumption-report";
@@ -28,7 +27,7 @@ export default function ConsumptionReportConfig({ onBack, onClose }: Props) {
   const seedMutation = useSeedSampleTagLogs();
   const today = useMemo(() => new Date(), []);
 
-  const [selectedTagId, setSelectedTagId] = useState<number | null>(null);
+  const [selectedTagIds, setSelectedTagIds] = useState<number[]>([]);
   const [preset, setPreset] = useState<PresetKey>("30d");
   const [startDate, setStartDate] = useState(toIso(subDays(today, 29)));
   const [endDate, setEndDate] = useState(toIso(today));
@@ -60,9 +59,9 @@ export default function ConsumptionReportConfig({ onBack, onClose }: Props) {
   };
 
   const handleSeedSample = async () => {
-    if (selectedTagId === null) return toast.info("Select a tag first.");
+    if (!selectedTagIds.length) return toast.info("Select at least one tag first.");
     try {
-      const res = await seedMutation.mutateAsync({ tagIds: [selectedTagId], days: 60, calculationMode, readingsPerDay: 24, replaceExisting: true });
+      const res = await seedMutation.mutateAsync({ tagIds: selectedTagIds, days: 60, calculationMode, readingsPerDay: 24, replaceExisting: true });
       toast.success("Sample TagLog data ready", {
         description: `Created ${res.data.logsCreated.toLocaleString()} readings across ${res.data.tagsSeeded} tag(s).`,
       });
@@ -72,10 +71,10 @@ export default function ConsumptionReportConfig({ onBack, onClose }: Props) {
   };
 
   const handleGenerate = () => {
-    if (selectedTagId === null) return toast.error("Please select a tag.");
+    if (!selectedTagIds.length) return toast.error("Please select at least one tag.");
     if (!startDate || !endDate || endDate < startDate) return toast.error("Please choose a valid date range.");
     const params = new URLSearchParams({
-      tagIds: String(selectedTagId),
+      tagIds: selectedTagIds.join(","),
       startDate,
       endDate,
       granularity: granularity === ConsumptionGranularity.HOURLY && rangeDays > 7 ? ConsumptionGranularity.DAILY : granularity,
@@ -100,45 +99,64 @@ export default function ConsumptionReportConfig({ onBack, onClose }: Props) {
         <div className="min-w-0">
           <div className="flex items-center gap-2">
             <h2 className="text-base sm:text-lg font-semibold truncate">Configure Consumption Report</h2>
-            <Badge variant="secondary" className="text-[10px]">TagLog</Badge>
+            <Badge variant="secondary" className="text-[10px]">
+              TagLog
+            </Badge>
           </div>
-          <p className="text-xs text-muted-foreground truncate">
-            Pick tags, date range, and breakdown interval (7-7 weekly, daily, or monthly).
-          </p>
+          <p className="text-xs text-muted-foreground truncate">Pick tags, date range, and breakdown interval (7-7 weekly, daily, or monthly).</p>
         </div>
       </div>
 
-      <ScrollArea className="flex-1 min-h-0">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 p-5">
+      <div className="flex-1 min-h-0 overflow-y-auto">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 p-5 items-start">
           <TagMultiSelect
             tags={tags}
             isLoading={tagsLoading}
-            selectedTagId={selectedTagId}
-            onSelect={(id) => setSelectedTagId(id)}
-            onClear={() => setSelectedTagId(null)}
+            selectedTagIds={selectedTagIds}
+            onToggle={(id) => setSelectedTagIds((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]))}
+            onClear={() => setSelectedTagIds([])}
             onSeedSample={handleSeedSample}
             isSeeding={seedMutation.isPending}
           />
           <ConsumptionOptionsForm
-            preset={preset} onPreset={applyPreset}
-            startDate={startDate} endDate={endDate} rangeDays={rangeDays}
-            onStartDate={(v) => { setPreset("custom"); setStartDate(v); }}
-            onEndDate={(v) => { setPreset("custom"); setEndDate(v); }}
-            granularity={granularity} onGranularity={setGranularity}
-            calculationMode={calculationMode} onCalculationMode={setCalculationMode}
-            unit={unit} onUnit={setUnit}
-            costPerUnit={costPerUnit} onCostPerUnit={setCostPerUnit}
-            targetPerPeriod={targetPerPeriod} onTargetPerPeriod={setTargetPerPeriod}
-            includePreviousPeriod={includePreviousPeriod} onIncludePreviousPeriod={setIncludePreviousPeriod}
-            goodQualityOnly={goodQualityOnly} onGoodQualityOnly={setGoodQualityOnly}
-            dayStartHour={dayStartHour} onDayStartHour={setDayStartHour}
+            preset={preset}
+            onPreset={applyPreset}
+            startDate={startDate}
+            endDate={endDate}
+            rangeDays={rangeDays}
+            onStartDate={(v) => {
+              setPreset("custom");
+              setStartDate(v);
+            }}
+            onEndDate={(v) => {
+              setPreset("custom");
+              setEndDate(v);
+            }}
+            granularity={granularity}
+            onGranularity={setGranularity}
+            calculationMode={calculationMode}
+            onCalculationMode={setCalculationMode}
+            unit={unit}
+            onUnit={setUnit}
+            costPerUnit={costPerUnit}
+            onCostPerUnit={setCostPerUnit}
+            targetPerPeriod={targetPerPeriod}
+            onTargetPerPeriod={setTargetPerPeriod}
+            includePreviousPeriod={includePreviousPeriod}
+            onIncludePreviousPeriod={setIncludePreviousPeriod}
+            goodQualityOnly={goodQualityOnly}
+            onGoodQualityOnly={setGoodQualityOnly}
+            dayStartHour={dayStartHour}
+            onDayStartHour={setDayStartHour}
           />
         </div>
-      </ScrollArea>
+      </div>
 
       <div className="flex items-center justify-between gap-3 border-t px-5 py-3.5 bg-muted/20 shrink-0">
-        <Button variant="outline" onClick={onBack}>Back to Reports</Button>
-        <Button onClick={handleGenerate} disabled={selectedTagId === null} className="gap-2">
+        <Button variant="outline" onClick={onBack}>
+          Back to Reports
+        </Button>
+        <Button onClick={handleGenerate} disabled={!selectedTagIds.length} className="gap-2">
           <FileBarChart2 className="size-4" /> Generate Consumption Report
         </Button>
       </div>

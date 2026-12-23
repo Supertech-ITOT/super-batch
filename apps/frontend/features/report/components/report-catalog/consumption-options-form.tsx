@@ -165,7 +165,7 @@ export default function ConsumptionOptionsForm(p: Props) {
         </div>
         <div className="space-y-1">
           <Label className="text-xs text-muted-foreground">Target / Period</Label>
-          <Input type="number" min="0" step="any" value={p.targetPerPeriod} onChange={(e) => p.onTargetPerPeriod(e.target.value)} placeholder="Threshold alert" className="h-9" />
+          <Input type="number" min="0" step="any" value={p.targetPerPeriod} onChange={(e) => p.onTargetPerPeriod(e.target.value)} placeholder="e.g. 500" className="h-9" />
         </div>
       </div>
 
