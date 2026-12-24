@@ -7,6 +7,7 @@ import { Toaster } from "@/common/components/ui/sonner";
 import QueryProvider from "@/common/providers/query-provider";
 import ThemeProvider from "@/common/providers/theme-provider";
 import AuthGuardProvider from "@/common/providers/auth-guard-provider";
+import ServerStatusProvider from "@/common/components/server-unavailable/server-status-provider";
 import TitleBar from "@/features/title-bar/title-bar";
 import { SidebarProvider } from "@/common/components/navigation/sidebar-provider";
 
@@ -35,7 +36,9 @@ export default function RootLayout({
               <SidebarProvider>
                 <div className="flex h-full flex-col">
                   <TitleBar />
-                  <main className="min-h-0 flex-1 overflow-hidden">{children}</main>
+                  <main className="relative min-h-0 flex-1 overflow-hidden">
+                    <ServerStatusProvider>{children}</ServerStatusProvider>
+                  </main>
                 </div>
               </SidebarProvider>
             </AuthGuardProvider>
