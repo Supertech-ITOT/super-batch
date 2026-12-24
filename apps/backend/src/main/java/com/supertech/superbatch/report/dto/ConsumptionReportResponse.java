@@ -1,27 +1,20 @@
 package com.supertech.superbatch.report.dto;
 
-import java.time.LocalDate;
-import java.util.List;
-import java.util.Map;
-
-import com.supertech.superbatch.report.enums.ConsumptionCalculationMode;
-import com.supertech.superbatch.report.enums.ConsumptionGranularity;
-
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Data;
-import lombok.NoArgsConstructor;
+import java.time.LocalDateTime;
+import java.util.*;
+import com.supertech.superbatch.report.enums.*;
+import lombok.*;
 
 @Data
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
 public class ConsumptionReportResponse {
-    private LocalDate startDate;
-    private LocalDate endDate;
+    private LocalDateTime startDate;
+    private LocalDateTime endDate;
     private long totalDays;
-    private LocalDate previousPeriodStart;
-    private LocalDate previousPeriodEnd;
+    private LocalDateTime previousPeriodStart;
+    private LocalDateTime previousPeriodEnd;
     private ConsumptionGranularity granularity;
     private ConsumptionCalculationMode calculationMode;
     private String unit;
@@ -87,8 +80,8 @@ public class ConsumptionReportResponse {
     public static class ConsumptionBucket {
         private String key;
         private String label;
-        private LocalDate startDate;
-        private LocalDate endDate;
+        private LocalDateTime startDate;
+        private LocalDateTime endDate;
         private Double openingValue;
         private Double closingValue;
         private double consumption;
@@ -109,8 +102,8 @@ public class ConsumptionReportResponse {
     public static class ConsumptionPeriodRow {
         private String key;
         private String label;
-        private LocalDate startDate;
-        private LocalDate endDate;
+        private LocalDateTime startDate;
+        private LocalDateTime endDate;
         private double totalConsumption;
         private Double previousTotalConsumption;
         private Double changePercent;

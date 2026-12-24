@@ -43,6 +43,26 @@ public final class ConsumptionPeriodBucketer {
         };
     }
 
+    public static List<PeriodBucketDef> buildClamped(
+            LocalDateTime start,
+            LocalDateTime end,
+            ConsumptionGranularity granularity,
+            int dayStartHour) {
+        List<PeriodBucketDef> raw = build(
+                start.toLocalDate().minusDays(1), end.toLocalDate(), granularity, dayStartHour);
+        List<PeriodBucketDef> clamped = new ArrayList<>();
+        for (PeriodBucketDef def : raw) {
+            if (def.endDateTime().isBefore(start) || def.startDateTime().isAfter(end)) {
+                continue;
+            }
+            LocalDateTime bStart = def.startDateTime().isBefore(start) ? start : def.startDateTime();
+            LocalDateTime bEnd = def.endDateTime().isAfter(end) ? end : def.endDateTime();
+            clamped.add(new PeriodBucketDef(
+                    def.key(), def.label(), bStart.toLocalDate(), bEnd.toLocalDate(), bStart, bEnd));
+        }
+        return clamped;
+    }
+
     public static LocalDateTime rangeStart(LocalDate startDate, int dayStartHour) {
         return startDate.atTime(Math.max(0, Math.min(23, dayStartHour)), 0);
     }

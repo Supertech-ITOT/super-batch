@@ -23,4 +23,8 @@ public interface TagLogRepository extends JpaRepository<TagLog, Long>, JpaSpecif
             LocalDateTime endDate);
 
     Optional<TagLog> findFirstByTagIdOrderByLoggedAtDesc(Long tagId);
+
+    Optional<TagLog> findFirstByTagIdAndLoggedAtLessThanOrderByLoggedAtDesc(
+            Long tagId,
+            LocalDateTime before);
 }

@@ -40,10 +40,14 @@ export default function ConsumptionReportView() {
     const rawMode = (searchParams.get("mode") ?? "TOTALIZER").toUpperCase();
     const cost = searchParams.get("costPerUnit");
     const target = searchParams.get("targetPerPeriod");
+    const rawStart = searchParams.get("startDate") ?? format(subDays(today, 29), "yyyy-MM-dd'T'00:00:00");
+    const rawEnd = searchParams.get("endDate") ?? format(today, "yyyy-MM-dd'T'23:59:59");
+    const toDateTime = (val: string, endOfDay: boolean) =>
+      val.includes("T") ? (val.length === 16 ? `${val}:${endOfDay ? "59" : "00"}` : val) : `${val}T${endOfDay ? "23:59:59" : "00:00:00"}`;
     return {
       tagIds,
-      startDate: searchParams.get("startDate") ?? format(subDays(today, 29), "yyyy-MM-dd"),
-      endDate: searchParams.get("endDate") ?? format(today, "yyyy-MM-dd"),
+      startDate: toDateTime(rawStart, false),
+      endDate: toDateTime(rawEnd, true),
       granularity: Object.values(ConsumptionGranularity).includes(rawGran as ConsumptionGranularity)
         ? (rawGran as ConsumptionGranularity)
         : ConsumptionGranularity.WEEKLY,
@@ -129,7 +133,11 @@ export default function ConsumptionReportView() {
         onDownload={() => runPdf("download")}
         onQuickRange={(days, granularity) => {
           const today = new Date();
-          updateParam({ startDate: format(subDays(today, days - 1), "yyyy-MM-dd"), endDate: format(today, "yyyy-MM-dd"), granularity });
+          updateParam({
+            startDate: format(subDays(today, days - 1), "yyyy-MM-dd'T'00:00:00"),
+            endDate: format(today, "yyyy-MM-dd'T'23:59:59"),
+            granularity,
+          });
         }}
         onGranularity={(granularity) => updateParam({ granularity })}
       />

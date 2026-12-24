@@ -20,9 +20,11 @@ const triggerDownload = (blob: Blob, fileName: string) => {
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 };
 
+const safeFileStamp = (value: string) => value.replace(/[T:]/g, "-").slice(0, 16);
+
 export async function downloadConsumptionPdf(report: ConsumptionReportResponse, metadata: ReportMetadataResponse) {
   const blob = await pdf(<ConsumptionReportPdf report={report} metadata={metadata} />).toBlob();
-  triggerDownload(blob, `consumption-report-${report.startDate}-to-${report.endDate}.pdf`);
+  triggerDownload(blob, `consumption-report-${safeFileStamp(report.startDate)}-to-${safeFileStamp(report.endDate)}.pdf`);
   toast.success("Consumption report PDF downloaded");
 }
 
@@ -70,6 +72,6 @@ export function exportConsumptionCsv(report: ConsumptionReportResponse) {
     ].join(",")
   );
   const blob = new Blob([[headers.join(","), ...rows].join("\n")], { type: "text/csv;charset=utf-8;" });
-  triggerDownload(blob, `consumption-report-${report.startDate}-to-${report.endDate}.csv`);
+  triggerDownload(blob, `consumption-report-${safeFileStamp(report.startDate)}-to-${safeFileStamp(report.endDate)}.csv`);
   toast.success("CSV exported successfully");
 }

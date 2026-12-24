@@ -3,7 +3,7 @@ import {
   BellRing,
   FlaskConical,
   Gauge,
-  Layers,
+  Power,
   ShieldCheck,
   type LucideIcon,
 } from "lucide-react";
@@ -36,10 +36,6 @@ export const REPORT_CATALOG_CATEGORIES: ReportCatalogCategory[] = [
   "Quality",
 ];
 
-/**
- * Central registry for all configurable reports.
- * To add a new report, append an entry here and map its `id` in `ReportCatalogDialog`.
- */
 export const REPORT_CATALOG: ReportCatalogItem[] = [
   {
     id: "consumption",
@@ -53,15 +49,15 @@ export const REPORT_CATALOG: ReportCatalogItem[] = [
     accentClass: "bg-primary/10 text-primary border-primary/20",
   },
   {
-    id: "production-summary",
-    title: "Production Summary",
+    id: "on-off",
+    title: "ON-OFF Runtime Report",
     description:
-      "Cross-batch throughput, completion rates, standard vs actual cycle times, and unit utilization summary.",
-    category: "Batch Analytics",
-    icon: Layers,
-    status: "coming-soon",
-    highlights: ["Unit KPIs", "Throughput", "Batch Yield"],
-    accentClass: "bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/20",
+      "Calculate equipment running duration, start cycles, utilization %, and ON/OFF session timelines based on 1/0 (true/false) TagLog transitions.",
+    category: "Operations",
+    icon: Power,
+    status: "available",
+    highlights: ["1/0 Duration", "Start Cycles", "Utilization %", "Session Log"],
+    accentClass: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20",
   },
   {
     id: "tag-trend",

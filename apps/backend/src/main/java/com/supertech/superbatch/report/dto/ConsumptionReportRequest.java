@@ -1,6 +1,6 @@
 package com.supertech.superbatch.report.dto;
 
-import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 
 import com.supertech.superbatch.report.enums.ConsumptionCalculationMode;
@@ -25,10 +25,10 @@ public class ConsumptionReportRequest {
     private List<Long> tagIds;
 
     @NotNull(message = "Start date is required")
-    private LocalDate startDate;
+    private LocalDateTime startDate;
 
     @NotNull(message = "End date is required")
-    private LocalDate endDate;
+    private LocalDateTime endDate;
 
     @Builder.Default
     private ConsumptionGranularity granularity = ConsumptionGranularity.DAILY;

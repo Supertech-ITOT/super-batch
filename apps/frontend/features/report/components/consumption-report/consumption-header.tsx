@@ -1,6 +1,7 @@
 "use client";
 
 import { ArrowLeft, Download, FileSpreadsheet, Loader2, Printer, SlidersHorizontal } from "lucide-react";
+import { format, parseISO } from "date-fns";
 import { Button } from "@/common/components/ui/button";
 import { Badge } from "@/common/components/ui/badge";
 import { cn } from "@/common/lib/utils";
@@ -22,6 +23,13 @@ type Props = {
 
 export default function ConsumptionHeader(p: Props) {
   const { report } = p;
+  const formatDateTimeLabel = (value: string) => {
+    try {
+      return format(parseISO(value.includes("T") ? value : `${value}T00:00:00`), "dd MMM yyyy, hh:mm a");
+    } catch {
+      return value;
+    }
+  };
   return (
     <div className="space-y-3">
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 rounded-2xl border bg-card p-3.5">
@@ -41,7 +49,7 @@ export default function ConsumptionHeader(p: Props) {
               <Badge variant="secondary" className="text-[11px]">{report.calculationMode}</Badge>
             </div>
             <p className="text-xs text-muted-foreground mt-0.5 truncate">
-              {report.startDate} to {report.endDate} ({report.totalDays} days) • {report.tags.length} tag
+              {formatDateTimeLabel(report.startDate)} to {formatDateTimeLabel(report.endDate)} ({report.totalDays} days) • {report.tags.length} tag
               {report.tags.length === 1 ? "" : "s"} • {report.summary.totalDataPoints.toLocaleString()} readings
             </p>
           </div>

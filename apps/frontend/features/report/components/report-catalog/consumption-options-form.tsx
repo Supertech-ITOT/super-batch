@@ -86,12 +86,12 @@ export default function ConsumptionOptionsForm(p: Props) {
         </div>
         <div className="grid grid-cols-2 gap-3 pt-1">
           <div className="space-y-1">
-            <Label className="text-xs text-muted-foreground">Start Date</Label>
-            <Input type="date" value={p.startDate} onChange={(e) => p.onStartDate(e.target.value)} className="h-9" />
+            <Label className="text-xs text-muted-foreground">Start Date &amp; Time</Label>
+            <Input type="datetime-local" value={p.startDate} onChange={(e) => p.onStartDate(e.target.value)} className="h-9" />
           </div>
           <div className="space-y-1">
-            <Label className="text-xs text-muted-foreground">End Date</Label>
-            <Input type="date" value={p.endDate} min={p.startDate} onChange={(e) => p.onEndDate(e.target.value)} className="h-9" />
+            <Label className="text-xs text-muted-foreground">End Date &amp; Time</Label>
+            <Input type="datetime-local" value={p.endDate} min={p.startDate} onChange={(e) => p.onEndDate(e.target.value)} className="h-9" />
           </div>
         </div>
       </div>

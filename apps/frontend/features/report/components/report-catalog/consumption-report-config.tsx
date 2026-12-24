@@ -19,7 +19,15 @@ type Props = {
   onClose: () => void;
 };
 
-const toIso = (d: Date) => format(d, "yyyy-MM-dd");
+const toStartOfDayInput = (d: Date) => format(d, "yyyy-MM-dd'T'00:00");
+const toEndOfDayInput = (d: Date) => format(d, "yyyy-MM-dd'T'23:59");
+const normalizeToDateTime = (value: string, endOfDay: boolean) => {
+  if (!value) return value;
+  if (value.includes("T")) {
+    return value.length === 16 ? `${value}:${endOfDay ? "59" : "00"}` : value;
+  }
+  return `${value}T${endOfDay ? "23:59:59" : "00:00:00"}`;
+};
 
 export default function ConsumptionReportConfig({ onBack, onClose }: Props) {
   const router = useRouter();
@@ -29,8 +37,8 @@ export default function ConsumptionReportConfig({ onBack, onClose }: Props) {
 
   const [selectedTagIds, setSelectedTagIds] = useState<number[]>([]);
   const [preset, setPreset] = useState<PresetKey>("30d");
-  const [startDate, setStartDate] = useState(toIso(subDays(today, 29)));
-  const [endDate, setEndDate] = useState(toIso(today));
+  const [startDate, setStartDate] = useState(toStartOfDayInput(subDays(today, 29)));
+  const [endDate, setEndDate] = useState(toEndOfDayInput(today));
   const [granularity, setGranularity] = useState(ConsumptionGranularity.WEEKLY);
   const [calculationMode, setCalculationMode] = useState(ConsumptionCalculationMode.TOTALIZER);
   const [unit, setUnit] = useState("kWh");
@@ -52,8 +60,8 @@ export default function ConsumptionReportConfig({ onBack, onClose }: Props) {
     setPreset(next);
     if (next === "custom") return;
     const days = next === "7d" ? 7 : next === "14d" ? 14 : 30;
-    setStartDate(toIso(subDays(today, days - 1)));
-    setEndDate(toIso(today));
+    setStartDate(toStartOfDayInput(subDays(today, days - 1)));
+    setEndDate(toEndOfDayInput(today));
     if (next === "7d" && granularity === ConsumptionGranularity.WEEKLY) setGranularity(ConsumptionGranularity.DAILY);
     if (next === "30d" && granularity === ConsumptionGranularity.HOURLY) setGranularity(ConsumptionGranularity.WEEKLY);
   };
@@ -75,8 +83,8 @@ export default function ConsumptionReportConfig({ onBack, onClose }: Props) {
     if (!startDate || !endDate || endDate < startDate) return toast.error("Please choose a valid date range.");
     const params = new URLSearchParams({
       tagIds: selectedTagIds.join(","),
-      startDate,
-      endDate,
+      startDate: normalizeToDateTime(startDate, false),
+      endDate: normalizeToDateTime(endDate, true),
       granularity: granularity === ConsumptionGranularity.HOURLY && rangeDays > 7 ? ConsumptionGranularity.DAILY : granularity,
       mode: calculationMode,
       compare: includePreviousPeriod ? "1" : "0",

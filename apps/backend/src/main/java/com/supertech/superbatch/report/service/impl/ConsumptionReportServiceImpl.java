@@ -1,6 +1,7 @@
 package com.supertech.superbatch.report.service.impl;
 
-import java.time.LocalDate;
+import java.time.Duration;
+import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -69,7 +70,7 @@ public class ConsumptionReportServiceImpl implements ConsumptionReportService {
         boolean goodOnly = Boolean.TRUE.equals(req.getGoodQualityOnly());
         int dayStartHour = req.getDayStartHour() != null ? Math.max(0, Math.min(23, req.getDayStartHour())) : 7;
 
-        long totalDays = ChronoUnit.DAYS.between(req.getStartDate(), req.getEndDate()) + 1;
+        long totalDays = ChronoUnit.DAYS.between(req.getStartDate().toLocalDate(), req.getEndDate().toLocalDate()) + 1;
         if (granularity == ConsumptionGranularity.HOURLY && totalDays > 7) {
             throw new BadRequestException("Hourly granularity supports a maximum range of 7 days");
         }
@@ -80,25 +81,22 @@ public class ConsumptionReportServiceImpl implements ConsumptionReportService {
             throw new BadRequestException("Consumption report only supports DOUBLE, FLOAT, and INTEGER data type tags");
         }
 
-        LocalDate prevStart = req.getStartDate().minusDays(totalDays);
-        LocalDate prevEnd = req.getStartDate().minusDays(1);
+        LocalDateTime currStart = req.getStartDate();
+        LocalDateTime currEnd = req.getEndDate();
+        Duration windowSpan = Duration.between(currStart, currEnd).plusNanos(1);
+        LocalDateTime prevStart = currStart.minus(windowSpan);
+        LocalDateTime prevEnd = currStart.minusNanos(1);
 
         Map<Long, List<TagLog>> currByTag = tagLogRepository
-                .findByTagIdInAndLoggedAtBetweenOrderByLoggedAtAsc(
-                        ids,
-                        ConsumptionPeriodBucketer.rangeStart(req.getStartDate(), dayStartHour),
-                        ConsumptionPeriodBucketer.rangeEnd(req.getEndDate(), dayStartHour))
+                .findByTagIdInAndLoggedAtBetweenOrderByLoggedAtAsc(ids, currStart, currEnd)
                 .stream().collect(Collectors.groupingBy(l -> l.getTag().getId()));
         Map<Long, List<TagLog>> prevByTag = includePrev
-                ? tagLogRepository.findByTagIdInAndLoggedAtBetweenOrderByLoggedAtAsc(
-                        ids,
-                        ConsumptionPeriodBucketer.rangeStart(prevStart, dayStartHour),
-                        ConsumptionPeriodBucketer.rangeEnd(prevEnd, dayStartHour))
+                ? tagLogRepository.findByTagIdInAndLoggedAtBetweenOrderByLoggedAtAsc(ids, prevStart, prevEnd)
                         .stream().collect(Collectors.groupingBy(l -> l.getTag().getId()))
                 : Map.of();
 
-        List<PeriodBucketDef> currDefs = ConsumptionPeriodBucketer.build(req.getStartDate(), req.getEndDate(), granularity, dayStartHour);
-        List<PeriodBucketDef> prevDefs = includePrev ? ConsumptionPeriodBucketer.build(prevStart, prevEnd, granularity, dayStartHour) : List.of();
+        List<PeriodBucketDef> currDefs = ConsumptionPeriodBucketer.buildClamped(currStart, currEnd, granularity, dayStartHour);
+        List<PeriodBucketDef> prevDefs = includePrev ? ConsumptionPeriodBucketer.buildClamped(prevStart, prevEnd, granularity, dayStartHour) : List.of();
 
         List<TagConsumptionSeries> series = new ArrayList<>();
         int badTotal = 0;
@@ -202,7 +200,7 @@ public class ConsumptionReportServiceImpl implements ConsumptionReportService {
             }
             rows.add(ConsumptionPeriodRow.builder()
                     .key(defs.get(i).key()).label(defs.get(i).label())
-                    .startDate(defs.get(i).startDate()).endDate(defs.get(i).endDate())
+                    .startDate(defs.get(i).startDateTime()).endDate(defs.get(i).endDateTime())
                     .totalConsumption(ConsumptionCalculator.round(total))
                     .previousTotalConsumption(includePrev ? ConsumptionCalculator.round(prev) : null)
                     .changePercent(includePrev ? ConsumptionCalculator.changePercent(total, prev) : null)

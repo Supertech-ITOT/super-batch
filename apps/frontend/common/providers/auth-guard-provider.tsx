@@ -22,7 +22,7 @@ const MODULE_ROUTES: Record<number, string> = {
 };
 
 const MODULE_HOME: Record<number, string> = {
-  1: "/Manager/users",
+  1: "/Manager/users/",
   2: "/PlantModel",
   3: "/Recipe",
   4: "/Scheduler",

@@ -7,9 +7,9 @@ export default function ConsumptionTagCards({ report }: { report: ConsumptionRep
   if (!report.tags.length) return null;
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+    <div className="flex gap-3 overflow-x-auto pb-2">
       {report.tags.map((tag) => (
-        <div key={tag.tagId} className="rounded-2xl border bg-card p-3.5 space-y-2">
+        <div key={tag.tagId} className="shrink-0 w-72 sm:w-80 rounded-2xl border bg-card p-3.5 space-y-2">
           <div className="flex items-start justify-between gap-2">
             <div className="min-w-0">
               <p className="text-sm font-semibold truncate">{tag.name}</p>

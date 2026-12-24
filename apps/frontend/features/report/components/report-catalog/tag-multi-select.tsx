@@ -9,7 +9,7 @@ import { Badge } from "@/common/components/ui/badge";
 import { cn } from "@/common/lib/utils";
 import { TagDataType, type TagResponse } from "@/features/plant/tag/types/tag.types";
 
-const ALLOWED_TYPES = new Set<TagDataType>([TagDataType.DOUBLE, TagDataType.FLOAT, TagDataType.INTEGER]);
+const DEFAULT_ALLOWED_TYPES = new Set<TagDataType>([TagDataType.DOUBLE, TagDataType.FLOAT, TagDataType.INTEGER]);
 
 type Props = {
   tags: TagResponse[];
@@ -17,12 +17,25 @@ type Props = {
   selectedTagIds: number[];
   onToggle: (id: number) => void;
   onClear: () => void;
-  onSeedSample: () => void;
-  isSeeding: boolean;
+  onSeedSample?: () => void;
+  isSeeding?: boolean;
+  allowedTypes?: TagDataType[];
+  disallowedHint?: string;
 };
 
-export default function TagMultiSelect({ tags, isLoading, selectedTagIds, onToggle, onClear, onSeedSample, isSeeding }: Props) {
+export default function TagMultiSelect({
+  tags,
+  isLoading,
+  selectedTagIds,
+  onToggle,
+  onClear,
+  onSeedSample,
+  isSeeding = false,
+  allowedTypes,
+  disallowedHint = "Only DOUBLE/FLOAT/INTEGER allowed",
+}: Props) {
   const [search, setSearch] = useState("");
+  const allowedSet = useMemo(() => (allowedTypes ? new Set(allowedTypes) : DEFAULT_ALLOWED_TYPES), [allowedTypes]);
 
   const filteredTags = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -61,14 +74,14 @@ export default function TagMultiSelect({ tags, isLoading, selectedTagIds, onTogg
           ) : (
             filteredTags.map((tag) => {
               const checked = selectedTagIds.includes(tag.id);
-              const isAllowed = ALLOWED_TYPES.has(tag.dataType);
+              const isAllowed = allowedSet.has(tag.dataType);
               return (
                 <button
                   key={tag.id}
                   type="button"
                   disabled={!isAllowed}
                   onClick={() => isAllowed && onToggle(tag.id)}
-                  title={!isAllowed ? "Only DOUBLE, FLOAT, and INTEGER tags are allowed" : undefined}
+                  title={!isAllowed ? disallowedHint : undefined}
                   className={cn(
                     "w-full flex items-center gap-3 px-3 py-2.5 text-left transition-colors",
                     !isAllowed && "opacity-45 cursor-not-allowed",
@@ -93,7 +106,7 @@ export default function TagMultiSelect({ tags, isLoading, selectedTagIds, onTogg
                     <p className="text-[11px] text-muted-foreground truncate">
                       {tag.tagName}
                       {tag.controlModuleName ? ` • ${tag.controlModuleName}` : ""}
-                      {!isAllowed ? " • Only DOUBLE/FLOAT/INTEGER allowed" : ""}
+                      {!isAllowed ? ` • ${disallowedHint}` : ""}
                     </p>
                   </div>
                 </button>
@@ -103,25 +116,27 @@ export default function TagMultiSelect({ tags, isLoading, selectedTagIds, onTogg
         </div>
       </div>
 
-      <div className="rounded-xl border border-dashed bg-muted/30 p-3 flex items-center justify-between gap-3">
-        <div className="min-w-0">
-          <p className="text-xs font-medium flex items-center gap-1.5">
-            <Sparkles className="size-3.5 text-primary shrink-0" /> Need test data?
-          </p>
-          <p className="text-[11px] text-muted-foreground">Seeds 60 days of hourly TagLog readings.</p>
+      {onSeedSample && (
+        <div className="rounded-xl border border-dashed bg-muted/30 p-3 flex items-center justify-between gap-3">
+          <div className="min-w-0">
+            <p className="text-xs font-medium flex items-center gap-1.5">
+              <Sparkles className="size-3.5 text-primary shrink-0" /> Need test data?
+            </p>
+            <p className="text-[11px] text-muted-foreground">Seeds 60 days of hourly TagLog readings.</p>
+          </div>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            disabled={selectedTagIds.length === 0 || isSeeding}
+            onClick={onSeedSample}
+            className="shrink-0 h-8 text-xs gap-1.5"
+          >
+            {isSeeding ? <Loader2 className="size-3.5 animate-spin" /> : <DatabaseZap className="size-3.5" />}
+            Seed Sample
+          </Button>
         </div>
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          disabled={selectedTagIds.length === 0 || isSeeding}
-          onClick={onSeedSample}
-          className="shrink-0 h-8 text-xs gap-1.5"
-        >
-          {isSeeding ? <Loader2 className="size-3.5 animate-spin" /> : <DatabaseZap className="size-3.5" />}
-          Seed Sample
-        </Button>
-      </div>
+      )}
     </div>
   );
 }

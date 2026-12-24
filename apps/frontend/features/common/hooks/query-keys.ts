@@ -5,6 +5,7 @@ import { UserSearchRequest } from "@/features/manager/user/types/user.types";
 import { RecipeStatus } from "@/features/recipe/recipe/types/recipe.types";
 import { ReportFilterRequest } from "@/features/report/types/report.types";
 import { ConsumptionReportRequest } from "@/features/report/types/consumption-report.types";
+import { OnOffReportRequest } from "@/features/report/types/on-off-report.types";
 
 export const queryKeys = {
   plants: {
@@ -207,6 +208,7 @@ export const queryKeys = {
       qualityCheck: (id: number) => ["reports", "batches", id, "quality-check"] as const,
     },
     consumption: (request: ConsumptionReportRequest | null) => ["reports", "consumption", request] as const,
+    onOff: (request: OnOffReportRequest | null) => ["reports", "on-off", request] as const,
   },
 
   reportsExport: {

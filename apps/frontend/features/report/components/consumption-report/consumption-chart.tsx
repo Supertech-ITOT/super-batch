@@ -21,13 +21,13 @@ import { cn } from "@/common/lib/utils";
 import { ConsumptionReportResponse } from "../../types/consumption-report.types";
 
 const SERIES_COLORS = [
-  "#008029",
-  "#2563eb",
-  "#d97706",
-  "#7c3aed",
-  "#e11d48",
-  "#0891b2",
-  "#65a30d",
+  "var(--primary)",       // brand green
+  "#5b84b1",              // steel blue
+  "var(--primary-light)", // sage green
+  "#64748b",              // slate gray
+  "#c2955d",              // warm sand
+  "#6ba39d",              // muted teal
+  "#8e7fa3",              // dusty lavender
 ];
 
 type ChartMode = "bar" | "area" | "line";
@@ -182,7 +182,7 @@ export default function ConsumptionChart({ report }: Props) {
                 <Bar
                   dataKey="previousTotalConsumption"
                   name="Previous Period"
-                  fill="#94a3b8"
+                  fill="#cbd5e1"
                   radius={[4, 4, 0, 0]}
                   isAnimationActive={false}
                 />
@@ -213,7 +213,7 @@ export default function ConsumptionChart({ report }: Props) {
                   dataKey="previousTotalConsumption"
                   name="Previous Period"
                   stroke="#94a3b8"
-                  fill="#94a3b8"
+                  fill="#cbd5e1"
                   fillOpacity={0.08}
                   strokeDasharray="4 4"
                   strokeWidth={1.5}

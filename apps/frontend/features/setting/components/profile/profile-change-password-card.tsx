@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { KeyRound } from "lucide-react";
 import { Button } from "@/common/components/ui/button";
-import ChangePasswordUserDialog from "@/features/manager/user/components/change-password-user-dialog ";
+import ChangePasswordUserDialog from "@/features/manager/user/components/change-password-user-dialog";
 
 export default function ProfileChangePasswordCard() {
   const [open, setOpen] = useState(false);

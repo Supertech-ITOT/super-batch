@@ -16,7 +16,7 @@ const SUBTITLE = "Tag-based consumption analytics with periodic totals, trend co
 const fmtDate = (iso?: string | null) => {
   if (!iso) return "-";
   try {
-    return format(new Date(`${iso}T00:00:00`), "dd MMM yyyy");
+    return format(new Date(iso.includes("T") ? iso : `${iso}T00:00:00`), "dd MMM yyyy, hh:mm a");
   } catch {
     return iso;
   }

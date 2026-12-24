@@ -1,6 +1,5 @@
 package com.supertech.superbatch.report.helper;
 
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.ArrayList;
@@ -33,10 +32,9 @@ public class ConsumptionSampleSeeder {
         int safePerDay = Math.max(1, Math.min(24, readingsPerDay));
         int stepMinutes = Math.max(1, (24 * 60) / safePerDay);
 
-        LocalDate today = LocalDate.now();
-        LocalDate startDate = today.minusDays(safeDays - 1L);
-        LocalDateTime rangeStart = startDate.atStartOfDay();
-        LocalDateTime rangeEnd = today.atTime(LocalTime.of(23, 59, 59));
+        LocalDateTime now = LocalDateTime.now();
+        LocalDateTime rangeStart = now.toLocalDate().minusDays(safeDays - 1L).atStartOfDay();
+        LocalDateTime rangeEnd = now.toLocalDate().atTime(LocalTime.of(23, 59, 59));
 
         if (replaceExisting) {
             List<Long> ids = tags.stream().map(Tag::getId).toList();
@@ -53,11 +51,11 @@ public class ConsumptionSampleSeeder {
             double total = 1000.0 + (t * 450.0);
             double baseRate = 12.0 + (t * 5.5);
             for (int d = 0; d < safeDays; d++) {
-                LocalDate day = startDate.plusDays(d);
+                LocalDateTime day = rangeStart.plusDays(d);
                 double dayFactor = day.getDayOfWeek().getValue() >= 6 ? 0.72 : 1.0;
                 double trend = 1.0 + Math.sin(d / 6.0) * 0.18;
                 for (int r = 0; r < safePerDay; r++) {
-                    LocalDateTime ts = day.atStartOfDay().plusMinutes((long) r * stepMinutes);
+                    LocalDateTime ts = day.plusMinutes((long) r * stepMinutes);
                     double shift = (ts.getHour() >= 8 && ts.getHour() <= 18) ? 1.35 : 0.75;
                     double delta = Math.max(0.5, (baseRate / Math.max(1, safePerDay / 4.0))
                             * dayFactor * trend * shift * (0.75 + random.nextDouble() * 0.5));

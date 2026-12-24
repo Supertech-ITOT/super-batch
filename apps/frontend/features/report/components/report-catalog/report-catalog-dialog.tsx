@@ -9,6 +9,7 @@ import { cn } from "@/common/lib/utils";
 import { REPORT_CATALOG, REPORT_CATALOG_CATEGORIES, type ReportCatalogCategory } from "./report-catalog.config";
 import ReportCatalogCard from "./report-catalog-card";
 import ConsumptionReportConfig from "./consumption-report-config";
+import OnOffReportConfig from "./on-off-report-config";
 
 type Props = {
   open: boolean;
@@ -46,6 +47,8 @@ export default function ReportCatalogDialog({ open, onOpenChange }: Props) {
 
         {selectedReportId === "consumption" ? (
           <ConsumptionReportConfig onBack={() => setSelectedReportId(null)} onClose={() => handleOpenChange(false)} />
+        ) : selectedReportId === "on-off" ? (
+          <OnOffReportConfig onBack={() => setSelectedReportId(null)} onClose={() => handleOpenChange(false)} />
         ) : (
           <div className="flex flex-col h-full min-h-0">
             <div className="border-b px-5 py-4 pr-12 shrink-0 space-y-3">
