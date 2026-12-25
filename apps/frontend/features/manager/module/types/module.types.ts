@@ -127,8 +127,8 @@ export const OperationRoutes: RouteType[] = [
     hide: true,
   },
   {
-    label: "Production Report",
-    short: "Report",
+    label: "Reports",
+    short: "Reports",
     path: "/Report",
     icon: FileBarChart,
     module: ModuleType.REPORT,

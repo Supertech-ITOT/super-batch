@@ -16,6 +16,7 @@ import com.supertech.superbatch.manager.license.annotation.RequiresLicense;
 import com.supertech.superbatch.manager.license.entity.License;
 import com.supertech.superbatch.manager.license.enums.LicenseStatus;
 import com.supertech.superbatch.manager.license.repository.LicenseRepository;
+import com.supertech.superbatch.manager.license.validation.LicenseValidator;
 import com.supertech.superbatch.manager.module.enums.EntityType;
 import com.supertech.superbatch.manager.module.enums.ModuleType;
 import com.supertech.superbatch.manager.permission.annotation.RequiresPermission;
@@ -60,6 +61,7 @@ public class UnitServiceImpl implements UnitService {
         private final UserRepository userRepository;
         private final RecipeRepository recipeRepository;
         private final LicenseRepository licenseRepository;
+        private final LicenseValidator licenseValidator;
         private final ControlModuleRepository controlModuleRepository;
         private final TagRepository tagRepository;
 
@@ -71,9 +73,7 @@ public class UnitServiceImpl implements UnitService {
                                 .orElseThrow(() -> new ResourceNotFoundException("License not found."));
 
                 long unitCount = unitRepository.countByDeletedFalse();
-                if (unitCount >= license.getPlanMaxUnits()) {
-                        throw new BadRequestException("Unit limit is reached for the current plan.");
-                }
+                licenseValidator.validateUnitLimit(unitCount, license.getPlanMaxUnits());
                 Area area = areaRepository
                                 .findByIdAndDeletedFalse(request.areaId())
                                 .orElseThrow(() -> new ResourceNotFoundException("Area not found"));

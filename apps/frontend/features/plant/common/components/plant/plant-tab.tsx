@@ -16,17 +16,17 @@ const tabs: TabItem[] = [
     icon: Package,
   },
   {
-    label: "Process Configuration",
+    label: "Process",
     path: "/PlantModel/process/",
     icon: Workflow,
   },
   {
-    label: "Predefined Message",
+    label: "Messages",
     path: "/PlantModel/message/",
     icon: MessageSquareQuoteIcon,
   },
   {
-    label: "Check Parameter",
+    label: "Checks",
     path: "/PlantModel/check-parameter/",
     icon: LucideClipboardCheck,
   },

@@ -69,7 +69,7 @@ export default function DataTableInlineAdd<TData, TValue>({
                       value={String(value ?? "")}
                       onChange={(e) => updateCell(rowIndex, key, e.target.value)}
                       placeholder="Enter value"
-                      className="h-8"
+                      className="h-7 min-w-24 max-w-full px-2 text-xs sm:h-8 sm:px-3 sm:text-sm"
                     />
                   )}
 
@@ -84,7 +84,7 @@ export default function DataTableInlineAdd<TData, TValue>({
                       }}
                       placeholder="Select..."
                       searchPlaceholder="Search..."
-                      className="h-8"
+                      className="h-7 min-w-28 max-w-full text-xs sm:h-8 sm:text-sm"
                     />
                   )}
 

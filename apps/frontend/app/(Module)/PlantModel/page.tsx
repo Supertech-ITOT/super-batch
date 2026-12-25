@@ -6,9 +6,13 @@ import { Boxes } from "lucide-react";
 export default function PlantModelPage() {
   return (
     <div className="flex flex-1 min-h-0 h-full min-w-0 flex-col gap-1 p-1 sm:p-2">
-      <div className="flex items-center justify-between gap-2">
-        <PlantTab />
-        <PlantMenu />
+      <div className="flex min-w-0 items-center justify-between gap-2">
+        <div className="min-w-0 flex-1">
+          <PlantTab />
+        </div>
+        <div className="shrink-0">
+          <PlantMenu />
+        </div>
       </div>
       <div className="flex flex-1 min-h-0 gap-2 flex-col sm:flex-row">
         {/* Tree */}

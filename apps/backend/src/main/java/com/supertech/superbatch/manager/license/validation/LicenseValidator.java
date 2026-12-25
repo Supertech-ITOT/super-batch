@@ -62,4 +62,10 @@ public class LicenseValidator {
             throw new BadRequestException("License is not active.");
         }
     }
+
+    public void validateUnitLimit(long unitCount, Integer planMaxUnits) {
+        if (planMaxUnits != null && unitCount >= planMaxUnits) {
+            throw new BadRequestException("Unit limit is reached for the current plan.");
+        }
+    }
 }

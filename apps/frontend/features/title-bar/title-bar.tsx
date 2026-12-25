@@ -33,9 +33,9 @@ export default function TitleBar() {
         damping: 24,
         mass: 0.8,
       }}
-      className="relative h-8 w-full shrink-0"
+      className="relative z-100 h-8 w-full shrink-0"
     >
-      <div className="absolute inset-0 z-99999 flex h-8 w-full items-center justify-between border-b bg-card text-foreground select-none pointer-events-auto">
+      <div className="absolute inset-0 flex h-8 w-full items-center justify-between border-b bg-card text-foreground select-none pointer-events-auto">
         <div className="flex h-full min-w-0 flex-1 items-center gap-2 px-2" style={drag}>
           <button
             type="button"

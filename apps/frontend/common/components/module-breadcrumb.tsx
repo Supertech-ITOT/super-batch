@@ -19,8 +19,8 @@ const titleMap: Record<string, string> = {
   check: "Check",
   materials: "Materials",
   process: "Process",
-  message: "Predefiend Message",
-  "check-parameter": "Check Parameter",
+  message: "Messages",
+  "check-parameter": "Checks",
   plant: "Plant",
   area: "Area",
   unit: "Unit",
@@ -28,8 +28,10 @@ const titleMap: Record<string, string> = {
   profile: "Me",
   license: "License",
   application: "Application",
-  Report: "Production Report",
+  Report: "Reports",
   Detail: "Detail",
+  "opc-ua": "OPC UA",
+  "control-module": "Control Module",
 };
 
 export function ModuleBreadcrumb() {
