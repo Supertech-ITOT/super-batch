@@ -2,7 +2,7 @@
 
 import { flexRender } from "@tanstack/react-table";
 
-import { TableHead, TableHeader, TableRow } from "../ui/table";
+import { Table, TableHead, TableHeader, TableRow } from "../ui/table";
 
 import { useEffect, useRef } from "react";
 
@@ -123,8 +123,8 @@ export function DataTable<TData, TValue>({
         onDeleteSelected={() => actions.handleDeleteSelected(table.getSelectedRowModel().rows.map((row) => row.original))}
       />
 
-      {/* Table Container */}   
-       <div className={`rounded-xl border overflow-hidden min-h-0 min-w-0 bg-card shadow-xs ${fitContent ? "" : "flex-1 h-full"}`}>
+      {/* Table Container */}
+      <div className={`rounded-xl border overflow-hidden min-h-0 min-w-0 bg-card shadow-xs ${fitContent ? "" : "flex-1 h-full"}`}>
         <div className={`overflow-auto ${fitContent ? "" : "h-full"} ${tableClassName} **:data-[slot=table-container]:overflow-visible`}>
           <Table className="w-full">
             <colgroup>
@@ -210,7 +210,7 @@ export function DataTable<TData, TValue>({
               onNewRowsChange={actions.setNewRows}
               onCellChange={actions.handleCellChange}
             />
-          </table>
+          </Table>
         </div>
       </div>
 
