@@ -31,3 +31,8 @@ export interface OpcUaServerConfigRequest {
   password?: string | null;
   securityPolicy: OpcUaSecurityPolicy;
 }
+
+export interface OpcUaServerStatusResponse {
+  serverConfigId: number;
+  connected: boolean;
+}

@@ -10,6 +10,7 @@ import com.supertech.acquisition.opcua.dto.OpcUaConnectionConfig;
 import com.supertech.acquisition.opcua.dto.OpcUaConnectionTestRequest;
 import com.supertech.acquisition.opcua.dto.OpcUaConnectionTestResponse;
 import com.supertech.acquisition.opcua.dto.OpcUaReadResponse;
+import com.supertech.acquisition.opcua.dto.OpcUaServerStatusResponse;
 import com.supertech.acquisition.opcua.service.OpcUaBrowseService;
 import com.supertech.acquisition.opcua.service.OpcUaConnectionService;
 import com.supertech.acquisition.opcua.service.OpcUaReadService;
@@ -53,6 +54,13 @@ public class OpcUaController {
     public ResponseEntity<ApiResponse<List<OpcUaConnectionConfig>>> getAvailableClients() {
         List<OpcUaConnectionConfig> clients = connectionService.getAvailableClients();
         return ResponseEntity.ok(ApiResponse.success("Available OPC UA clients fetched successfully", clients));
+    }
+
+    @GetMapping("/status")
+    public ResponseEntity<ApiResponse<List<OpcUaServerStatusResponse>>> getServerStatuses(
+            @RequestParam List<Long> ids) {
+        List<OpcUaServerStatusResponse> statuses = connectionService.getServerStatuses(ids);
+        return ResponseEntity.ok(ApiResponse.success("OPC UA server statuses fetched successfully", statuses));
     }
 
 }

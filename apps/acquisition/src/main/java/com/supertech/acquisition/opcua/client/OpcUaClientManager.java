@@ -1,5 +1,7 @@
 package com.supertech.acquisition.opcua.client;
 
+import java.util.Set;
+
 import org.eclipse.milo.opcua.sdk.client.OpcUaClient;
 
 import com.supertech.acquisition.opcua.dto.OpcUaConnectionConfig;
@@ -17,6 +19,10 @@ public interface OpcUaClientManager {
     OpcUaClient getClient(Long serverConfigId);
 
     boolean isConnected(Long serverConfigId);
+
+    boolean isHealthy(Long serverConfigId);
+
+    Set<Long> getConnectedServerIds();
 
     void disconnectAll();
 

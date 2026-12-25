@@ -2,7 +2,7 @@
 
 import { OpcUaServerConfigResponse } from "@/features/plant/opcua/types/opcua.types";
 import { OpcUaServerConfigDialogState } from "./opcua-view";
-import { Server, Clock, CalendarDays, ShieldCheck, User, Globe, MoreVertical, IdCardLanyardIcon } from "lucide-react";
+import { Server, Clock, CalendarDays, ShieldCheck, User, Globe, MoreVertical, IdCardLanyardIcon, Loader2 } from "lucide-react";
 import { Separator } from "@/common/components/ui/separator";
 import { Button } from "@/common/components/ui/button";
 import { Badge } from "@/common/components/ui/badge";
@@ -18,10 +18,11 @@ import { format } from "date-fns";
 
 interface OpcUaServerConfigCardProps {
   server: OpcUaServerConfigResponse;
+  connected?: boolean;
   setDialog: React.Dispatch<React.SetStateAction<OpcUaServerConfigDialogState>>;
 }
 
-export default function OpcUaServerConfigCard({ server, setDialog }: OpcUaServerConfigCardProps) {
+export default function OpcUaServerConfigCard({ server, connected, setDialog }: OpcUaServerConfigCardProps) {
   const showUsername = server.authenticationType === "USERNAME_PASSWORD";
 
   const formatDate = (date: string) => {
@@ -41,8 +42,16 @@ export default function OpcUaServerConfigCard({ server, setDialog }: OpcUaServer
             <Server size={22} className="text-primary" />
             <h2 className="font-semibold text-xl truncate uppercase tracking-wider">{server.name}</h2>
           </div>
-          <div>
-            <Badge> Connected</Badge>
+          <div className="flex items-center gap-1">
+            {connected === true ? (
+              <Badge className="bg-primary text-white ">Connected</Badge>
+            ) : connected === false ? (
+              <Badge variant="destructive">Disconnected</Badge>
+            ) : (
+              <Badge variant="secondary" className="px-2">
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              </Badge>
+            )}
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button variant="ghost" className="h-8 w-8 p-0" onClick={(e) => e.stopPropagation()}>

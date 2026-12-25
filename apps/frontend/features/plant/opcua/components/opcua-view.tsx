@@ -1,13 +1,13 @@
 "use client";
 
-import { useGetOpcUaServerConfigs } from "../hooks/use-opcua";
+import { useGetOpcUaServerConfigs, useGetOpcUaServerStatuses } from "../hooks/use-opcua";
 import OpcUaServerConfigSkeleton from "./opcua-skeleton";
 import FeedbackState from "@/common/components/feedback-state";
 import { Plus, Server } from "lucide-react";
 import { Button } from "@/common/components/ui/button";
 import { Separator } from "@/common/components/ui/separator";
 import OpcUaServerConfigCard from "./opcua-card";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import CreateOpcUaServerConfigDialog from "./create-opcua-dialog";
 import UpdateOpcUaServerConfigDialog from "./update-opcua-dialog";
 import DeleteOpcUaServerConfigDialog from "./delete-opcua-dialog";
@@ -32,6 +32,8 @@ export default function OpcUAServerConfigView() {
     });
   };
   const { data: servers, isLoading: serversIsLoading, isError: serversIsError } = useGetOpcUaServerConfigs();
+  const serverIds = useMemo(() => servers?.map((server) => server.id) ?? [], [servers]);
+  const { data: statusMap } = useGetOpcUaServerStatuses(serverIds);
   const loading = serversIsLoading;
   const error = serversIsError;
 
@@ -81,7 +83,12 @@ export default function OpcUAServerConfigView() {
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-4 mx-auto">
           {servers.map((server) => (
-            <OpcUaServerConfigCard key={server.id} server={server} setDialog={setDialog} />
+            <OpcUaServerConfigCard
+              key={server.id}
+              server={server}
+              connected={statusMap?.[server.id]}
+              setDialog={setDialog}
+            />
           ))}
         </div>
       )}
