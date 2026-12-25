@@ -107,10 +107,3 @@ export interface OnOffReportResponse {
   rows: OnOffPeriodRow[];
   sessions: OnOffSession[];
 }
-
-export interface OnOffSampleSeedRequest {
-  tagIds: number[];
-  days?: number;
-  cyclesPerDay?: number;
-  replaceExisting?: boolean;
-}

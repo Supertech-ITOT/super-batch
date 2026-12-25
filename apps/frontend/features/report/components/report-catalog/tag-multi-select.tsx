@@ -1,8 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Check, DatabaseZap, Loader2, Search, Sparkles } from "lucide-react";
-import { Button } from "@/common/components/ui/button";
+import { Check, Loader2, Search } from "lucide-react";
 import { Input } from "@/common/components/ui/input";
 import { Label } from "@/common/components/ui/label";
 import { Badge } from "@/common/components/ui/badge";
@@ -17,8 +16,6 @@ type Props = {
   selectedTagIds: number[];
   onToggle: (id: number) => void;
   onClear: () => void;
-  onSeedSample?: () => void;
-  isSeeding?: boolean;
   allowedTypes?: TagDataType[];
   disallowedHint?: string;
 };
@@ -29,8 +26,6 @@ export default function TagMultiSelect({
   selectedTagIds,
   onToggle,
   onClear,
-  onSeedSample,
-  isSeeding = false,
   allowedTypes,
   disallowedHint = "Only DOUBLE/FLOAT/INTEGER allowed",
 }: Props) {
@@ -115,28 +110,6 @@ export default function TagMultiSelect({
           )}
         </div>
       </div>
-
-      {onSeedSample && (
-        <div className="rounded-xl border border-dashed bg-muted/30 p-3 flex items-center justify-between gap-3">
-          <div className="min-w-0">
-            <p className="text-xs font-medium flex items-center gap-1.5">
-              <Sparkles className="size-3.5 text-primary shrink-0" /> Need test data?
-            </p>
-            <p className="text-[11px] text-muted-foreground">Seeds 60 days of hourly TagLog readings.</p>
-          </div>
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            disabled={selectedTagIds.length === 0 || isSeeding}
-            onClick={onSeedSample}
-            className="shrink-0 h-8 text-xs gap-1.5"
-          >
-            {isSeeding ? <Loader2 className="size-3.5 animate-spin" /> : <DatabaseZap className="size-3.5" />}
-            Seed Sample
-          </Button>
-        </div>
-      )}
     </div>
   );
 }

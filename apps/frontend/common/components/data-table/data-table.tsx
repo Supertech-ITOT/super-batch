@@ -1,16 +1,11 @@
 "use client";
 
 import { flexRender } from "@tanstack/react-table";
-
 import { Table, TableHead, TableHeader, TableRow } from "../ui/table";
-
 import { useEffect, useRef } from "react";
-
 import { DataTableProps } from "./types";
-
 import { useDataTable } from "./hooks/use-data-table";
 import { useDataTableActions } from "./hooks/use-data-table-actions";
-
 import DataTablePagination from "./data-table-pagination";
 import DataTableBody from "./data-table-body";
 import DataTableToolbarActions from "./data-table-toolbar-actions";

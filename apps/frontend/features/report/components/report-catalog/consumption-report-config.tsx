@@ -8,8 +8,6 @@ import { toast } from "sonner";
 import { Button } from "@/common/components/ui/button";
 import { Badge } from "@/common/components/ui/badge";
 import { useGetTags } from "@/features/plant/tag/hooks/use-tag";
-import { showApiError } from "@/common/lib/show-api-error";
-import { useSeedSampleTagLogs } from "../../hooks/use-consumption-report";
 import { ConsumptionCalculationMode, ConsumptionGranularity } from "../../types/consumption-report.types";
 import TagMultiSelect from "./tag-multi-select";
 import ConsumptionOptionsForm, { type PresetKey } from "./consumption-options-form";
@@ -32,7 +30,6 @@ const normalizeToDateTime = (value: string, endOfDay: boolean) => {
 export default function ConsumptionReportConfig({ onBack, onClose }: Props) {
   const router = useRouter();
   const { data: tags = [], isLoading: tagsLoading } = useGetTags();
-  const seedMutation = useSeedSampleTagLogs();
   const today = useMemo(() => new Date(), []);
 
   const [selectedTagIds, setSelectedTagIds] = useState<number[]>([]);
@@ -64,18 +61,6 @@ export default function ConsumptionReportConfig({ onBack, onClose }: Props) {
     setEndDate(toEndOfDayInput(today));
     if (next === "7d" && granularity === ConsumptionGranularity.WEEKLY) setGranularity(ConsumptionGranularity.DAILY);
     if (next === "30d" && granularity === ConsumptionGranularity.HOURLY) setGranularity(ConsumptionGranularity.WEEKLY);
-  };
-
-  const handleSeedSample = async () => {
-    if (!selectedTagIds.length) return toast.info("Select at least one tag first.");
-    try {
-      const res = await seedMutation.mutateAsync({ tagIds: selectedTagIds, days: 60, calculationMode, readingsPerDay: 24, replaceExisting: true });
-      toast.success("Sample TagLog data ready", {
-        description: `Created ${res.data.logsCreated.toLocaleString()} readings across ${res.data.tagsSeeded} tag(s).`,
-      });
-    } catch (err) {
-      showApiError(err);
-    }
   };
 
   const handleGenerate = () => {
@@ -123,8 +108,6 @@ export default function ConsumptionReportConfig({ onBack, onClose }: Props) {
             selectedTagIds={selectedTagIds}
             onToggle={(id) => setSelectedTagIds((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]))}
             onClear={() => setSelectedTagIds([])}
-            onSeedSample={handleSeedSample}
-            isSeeding={seedMutation.isPending}
           />
           <ConsumptionOptionsForm
             preset={preset}

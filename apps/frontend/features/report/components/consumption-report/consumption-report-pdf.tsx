@@ -16,10 +16,17 @@ const SUBTITLE = "Tag-based consumption analytics with periodic totals, trend co
 const fmtDate = (iso?: string | null) => {
   if (!iso) return "-";
   try {
-    return format(new Date(iso.includes("T") ? iso : `${iso}T00:00:00`), "dd MMM yyyy, hh:mm a");
+    return format(new Date(iso.includes("T") ? iso : `${iso}T00:00:00`), "dd MMM yyyy");
   } catch {
     return iso;
   }
+};
+
+const fmtHour = (hour: number) => {
+  const h = ((hour % 24) + 24) % 24;
+  const suffix = h >= 12 ? "PM" : "AM";
+  const h12 = h % 12 === 0 ? 12 : h % 12;
+  return `${String(h12).padStart(2, "0")}:00 ${suffix}`;
 };
 
 type Props = {
@@ -32,10 +39,10 @@ export default function ConsumptionReportPdf({ report, metadata }: Props) {
   const hasPrev = report.summary.previousTotalConsumption !== null;
   const hasCost = report.costPerUnit !== null;
 
-  const hh = String(report.dayStartHour ?? 7).padStart(2, "0");
+  const dayStart = report.dayStartHour ?? 7;
   const headerDetails = [
     { label: "Date Range", value: `${fmtDate(report.startDate)} - ${fmtDate(report.endDate)} (${report.totalDays}d)` },
-    { label: "Day Window", value: `${hh}:00 - ${hh}:00` },
+    { label: "Day Window", value: `${fmtHour(dayStart)} - ${fmtHour(dayStart)}` },
     { label: "Breakdown", value: report.granularity === "WEEKLY" ? "7-Day (Weekly)" : report.granularity },
     { label: "Mode", value: report.calculationMode },
     { label: "Tags", value: report.tags.map((t) => t.name).join(", ") },
@@ -63,11 +70,11 @@ export default function ConsumptionReportPdf({ report, metadata }: Props) {
           />
         </View>
 
-        <PDFGrid columns={5} gap={2} style={{ marginTop: 14, marginBottom: 8 }}>
+        <PDFGrid columns={5} gap={10} style={{ marginTop: 14, marginBottom: 8 }}>
           {headerDetails.map((h) => (
-            <View key={h.label}>
-              <Text style={{ fontWeight: "bold", fontSize: 7 }}>{h.label}</Text>
-              <Text style={{ color: PDFTheme.muted, fontSize: 6.5 }}>{h.value}</Text>
+            <View key={h.label} style={{ paddingRight: 6 }}>
+              <Text style={{ fontWeight: "bold", fontSize: 7, marginBottom: 2 }}>{h.label}</Text>
+              <Text style={{ color: PDFTheme.muted, fontSize: 6.5, lineHeight: 1.3 }}>{h.value}</Text>
             </View>
           ))}
         </PDFGrid>

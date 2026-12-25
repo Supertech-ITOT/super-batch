@@ -28,15 +28,12 @@ import com.supertech.superbatch.report.dto.ConsumptionReportResponse.Consumption
 import com.supertech.superbatch.report.dto.ConsumptionReportResponse.ConsumptionPeriodRow;
 import com.supertech.superbatch.report.dto.ConsumptionReportResponse.ConsumptionSummary;
 import com.supertech.superbatch.report.dto.ConsumptionReportResponse.TagConsumptionSeries;
-import com.supertech.superbatch.report.dto.ConsumptionSampleSeedRequest;
-import com.supertech.superbatch.report.dto.ConsumptionSampleSeedResponse;
 import com.supertech.superbatch.report.enums.ConsumptionCalculationMode;
 import com.supertech.superbatch.report.enums.ConsumptionGranularity;
 import com.supertech.superbatch.report.helper.ConsumptionCalculator;
 import com.supertech.superbatch.report.helper.ConsumptionCalculator.ParseResult;
 import com.supertech.superbatch.report.helper.ConsumptionPeriodBucketer;
 import com.supertech.superbatch.report.helper.ConsumptionPeriodBucketer.PeriodBucketDef;
-import com.supertech.superbatch.report.helper.ConsumptionSampleSeeder;
 import com.supertech.superbatch.report.service.ConsumptionReportService;
 
 import lombok.RequiredArgsConstructor;
@@ -52,7 +49,6 @@ public class ConsumptionReportServiceImpl implements ConsumptionReportService {
 
     private final TagRepository tagRepository;
     private final TagLogRepository tagLogRepository;
-    private final ConsumptionSampleSeeder sampleSeeder;
 
     @Override
     @Transactional(readOnly = true)
@@ -127,18 +123,6 @@ public class ConsumptionReportServiceImpl implements ConsumptionReportService {
                 .costPerUnit(req.getCostPerUnit()).targetPerPeriod(req.getTargetPerPeriod()).goodQualityOnly(goodOnly).dayStartHour(dayStartHour)
                 .summary(summary).tags(series).rows(rows)
                 .build();
-    }
-
-    @Override
-    @Transactional
-    public ConsumptionSampleSeedResponse seedSampleTagLogs(ConsumptionSampleSeedRequest req) {
-        List<Tag> tags = fetchOrderedTags(req.getTagIds().stream().distinct().toList());
-        return sampleSeeder.seed(
-                tags,
-                req.getDays() != null ? req.getDays() : 60,
-                req.getReadingsPerDay() != null ? req.getReadingsPerDay() : 24,
-                req.getCalculationMode() != null ? req.getCalculationMode() : ConsumptionCalculationMode.TOTALIZER,
-                Boolean.TRUE.equals(req.getReplaceExisting()));
     }
 
     private List<Tag> fetchOrderedTags(List<Long> ids) {
