@@ -26,4 +26,6 @@ public interface TagRepository extends JpaRepository<Tag, Long> {
 
     List<Tag> findByIdInAndDeletedFalse(Collection<Long> ids);
 
+    boolean existsByOpcUaServerConfigIdAndDeletedFalse(Long opcUaServerConfigId);
+
 }
