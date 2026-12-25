@@ -3,12 +3,28 @@
 import { useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { format, subDays } from "date-fns";
-import { ArrowLeft, Clock, Download, FileSpreadsheet, Loader2, Play, Power, Printer, SlidersHorizontal, Timer } from "lucide-react";
+import {
+  ArrowLeft,
+  BarChart3,
+  Clock,
+  Download,
+  FileSpreadsheet,
+  List,
+  Loader2,
+  Play,
+  Power,
+  Printer,
+  SlidersHorizontal,
+  Table2,
+  Timer,
+} from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/common/components/ui/button";
 import { Badge } from "@/common/components/ui/badge";
 import { Switch } from "@/common/components/ui/switch";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/common/components/ui/tabs";
 import { DataTable } from "@/common/components/data-table/data-table";
+import { cn } from "@/common/lib/utils";
 import FeedbackState from "@/common/components/feedback-state";
 import { useGetMetadata } from "../../hooks/use-report-export";
 import { useOnOffReport } from "../../hooks/use-on-off-report";
@@ -19,6 +35,7 @@ import { exportOnOffCsv, formatDateTime, formatDuration } from "./on-off-format.
 import { downloadOnOffPdf, printOnOffPdf } from "./on-off-export.utils";
 import { getOnOffPeriodColumns, getOnOffSessionColumns } from "./on-off-columns";
 import OnOffChart from "./on-off-chart";
+import OnOffTagCards from "./on-off-tag-cards";
 
 export default function OnOffReportView() {
   const router = useRouter();
@@ -116,12 +133,21 @@ export default function OnOffReportView() {
     }
   };
 
+  const applyQuickRange = (days: number, granularity: ConsumptionGranularity) => {
+    const today = new Date();
+    updateParam({
+      startDate: format(subDays(today, days - 1), "yyyy-MM-dd'T'00:00:00"),
+      endDate: format(today, "yyyy-MM-dd'T'23:59:59"),
+      granularity,
+    });
+  };
+
   const { summary } = report;
 
   return (
-    <div className="flex flex-col gap-3 p-1 sm:p-2 w-full">
+    <div className="flex flex-col gap-3 p-1 sm:p-2 w-full h-full min-h-0 flex-1 overflow-hidden">
       {/* Header */}
-      <div className="rounded-2xl border bg-card p-4 flex flex-wrap items-center justify-between gap-3">
+      <div className="sticky top-0 z-20 shrink-0 rounded-2xl border bg-card p-4 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3 min-w-0">
           <Button variant="ghost" size="icon" onClick={() => router.push("/Report")} className="shrink-0">
             <ArrowLeft className="size-4" />
@@ -139,34 +165,6 @@ export default function OnOffReportView() {
           </div>
         </div>
         <div className="flex items-center gap-2 flex-wrap">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => {
-              const today = new Date();
-              updateParam({
-                startDate: format(subDays(today, 6), "yyyy-MM-dd'T'00:00:00"),
-                endDate: format(today, "yyyy-MM-dd'T'23:59:59"),
-                granularity: ConsumptionGranularity.DAILY,
-              });
-            }}
-          >
-            7D
-          </Button>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => {
-              const today = new Date();
-              updateParam({
-                startDate: format(subDays(today, 29), "yyyy-MM-dd'T'00:00:00"),
-                endDate: format(today, "yyyy-MM-dd'T'23:59:59"),
-                granularity: ConsumptionGranularity.WEEKLY,
-              });
-            }}
-          >
-            30D
-          </Button>
           <Button variant="outline" size="sm" onClick={() => setCatalogOpen(true)} className="h-9 gap-1.5">
             <SlidersHorizontal className="size-3.5" /> Configure
           </Button>
@@ -179,18 +177,59 @@ export default function OnOffReportView() {
               Include Sessions
             </label>
           </div>
-          <Button
-            variant="outline"
-            size="sm"
-            disabled={!metadata || printingPdf}
-            onClick={() => runPdf("print")}
-            className="h-9 gap-1.5"
-          >
+          <Button variant="outline" size="sm" disabled={!metadata || printingPdf} onClick={() => runPdf("print")} className="h-9 gap-1.5">
             {printingPdf ? <Loader2 className="size-3.5 animate-spin" /> : <Printer className="size-3.5" />} Print PDF
           </Button>
           <Button size="sm" disabled={!metadata || downloadingPdf} onClick={() => runPdf("download")} className="h-9 gap-1.5 text-white">
             {downloadingPdf ? <Loader2 className="size-3.5 animate-spin" /> : <Download className="size-3.5" />} Export PDF
           </Button>
+        </div>
+      </div>
+
+      {/* Quick View Bar */}
+      <div className="flex flex-wrap items-center justify-between gap-2 px-1">
+        <div className="flex flex-wrap items-center gap-1.5">
+          <span className="text-xs font-medium text-muted-foreground mr-1">Quick View:</span>
+          <Button
+            variant={report.totalDays === 7 && report.granularity === ConsumptionGranularity.DAILY ? "default" : "outline"}
+            size="sm"
+            className="h-7 text-xs"
+            onClick={() => applyQuickRange(7, ConsumptionGranularity.DAILY)}
+          >
+            7 Days (Daily)
+          </Button>
+          <Button
+            variant={report.totalDays === 30 && report.granularity === ConsumptionGranularity.WEEKLY ? "default" : "outline"}
+            size="sm"
+            className="h-7 text-xs"
+            onClick={() => applyQuickRange(30, ConsumptionGranularity.WEEKLY)}
+          >
+            30 Days (7-7 Weekly)
+          </Button>
+          <Button
+            variant={report.totalDays === 30 && report.granularity === ConsumptionGranularity.DAILY ? "default" : "outline"}
+            size="sm"
+            className="h-7 text-xs"
+            onClick={() => applyQuickRange(30, ConsumptionGranularity.DAILY)}
+          >
+            30 Days (Daily)
+          </Button>
+        </div>
+
+        <div className="flex items-center gap-1.5">
+          {([ConsumptionGranularity.DAILY, ConsumptionGranularity.WEEKLY, ConsumptionGranularity.MONTHLY] as const).map((g) => (
+            <button
+              key={g}
+              type="button"
+              onClick={() => updateParam({ granularity: g })}
+              className={cn(
+                "rounded-md border px-2.5 py-1 text-xs font-medium transition-colors",
+                report.granularity === g ? "border-primary bg-primary/10 text-primary" : "bg-card text-muted-foreground hover:bg-muted",
+              )}
+            >
+              {g === "WEEKLY" ? "7-7 Weekly" : g.charAt(0) + g.slice(1).toLowerCase()}
+            </button>
+          ))}
         </div>
       </div>
 
@@ -229,80 +268,77 @@ export default function OnOffReportView() {
         </div>
       </div>
 
-      {/* Runtime Trend Chart */}
-      <OnOffChart report={report} />
+      {/* Dashboard Tabs: Chart / Table / Sessions */}
+      <Tabs defaultValue="chart" className="w-full flex-1 min-h-0 flex flex-col gap-3">
+        <TabsList className="shrink-0 w-fit">
+          <TabsTrigger value="chart" className="gap-1.5">
+            <BarChart3 className="size-3.5" /> Chart
+          </TabsTrigger>
+          <TabsTrigger value="table" className="gap-1.5">
+            <Table2 className="size-3.5" /> Table
+          </TabsTrigger>
+          <TabsTrigger value="sessions" className="gap-1.5">
+            <List className="size-3.5" /> Sessions
+            <Badge variant="secondary" className="ml-1 px-1.5 py-0 text-[10px] h-4">
+              {report.sessions.length}
+            </Badge>
+          </TabsTrigger>
+        </TabsList>
 
-      {/* Per-Tag Summary Cards */}
-      <div className="flex gap-3 overflow-x-auto pb-2">
-        {report.tags.map((tag) => (
-          <div key={tag.tagId} className="shrink-0 w-72 sm:w-80 rounded-xl border bg-card p-4 space-y-3">
-            <div className="flex items-start justify-between gap-2">
-              <div className="min-w-0">
-                <h3 className="font-semibold text-sm truncate">{tag.name}</h3>
-                <p className="text-xs text-muted-foreground truncate">
-                  {tag.tagName}
-                  {tag.controlModuleName ? ` • ${tag.controlModuleName}` : ""}
-                </p>
+        <TabsContent value="chart" className="space-y-3 mt-0 flex-1 min-h-0 overflow-y-auto">
+          <OnOffChart report={report} />
+          <OnOffTagCards report={report} />
+        </TabsContent>
+
+        <TabsContent value="table" className="mt-0 flex-1 min-h-0 flex flex-col">
+          <div className="rounded-2xl border bg-card overflow-hidden flex-1 min-h-0 flex flex-col">
+            <div className="px-4 py-3 border-b flex items-center justify-between shrink-0">
+              <div>
+                <h3 className="text-sm font-semibold">Period Breakdown</h3>
+                <p className="text-xs text-muted-foreground">Runtime duration, hours, start cycles, and log counts per period.</p>
               </div>
-              <Badge className={tag.currentlyOn ? "bg-emerald-600 text-white" : "bg-muted text-muted-foreground"}>
-                {tag.currentlyOn ? "ON" : "OFF"}
+              <Badge variant="secondary" className="text-xs">
+                {report.rows.length} rows
               </Badge>
             </div>
-            <div className="h-2 rounded-full bg-muted overflow-hidden">
-              <div className="h-full bg-emerald-500 rounded-full" style={{ width: `${Math.min(100, tag.utilizationPercent)}%` }} />
-            </div>
-            <div className="grid grid-cols-3 gap-2 text-xs">
-              <div>
-                <p className="text-muted-foreground">Runtime</p>
-                <p className="font-semibold">{formatDuration(tag.totalRunSeconds)}</p>
-              </div>
-              <div>
-                <p className="text-muted-foreground">Starts</p>
-                <p className="font-semibold">{tag.startCount}</p>
-              </div>
-              <div>
-                <p className="text-muted-foreground">Utilization</p>
-                <p className="font-semibold">{tag.utilizationPercent.toFixed(1)}%</p>
-              </div>
-            </div>
+            <DataTable
+              columns={periodColumns}
+              data={report.rows}
+              compact
+              pageSize={12}
+              showEmptyRows={false}
+              className="flex-1 min-h-0"
+              tableClassName="min-h-0"
+              rowClassName="h-9"
+            />
           </div>
-        ))}
-      </div>
+        </TabsContent>
 
-      {/* Period Breakdown */}
-      <div className="rounded-2xl border bg-card overflow-hidden">
-        <div className="px-4 py-3 border-b flex items-center justify-between">
-          <div>
-            <h3 className="text-sm font-semibold">Period Breakdown</h3>
-            <p className="text-xs text-muted-foreground">Runtime duration, hours, start cycles, and log counts per period.</p>
+        <TabsContent value="sessions" className="mt-0 flex-1 min-h-0 flex flex-col">
+          <div className="rounded-2xl border bg-card overflow-hidden flex-1 min-h-0 flex flex-col">
+            <div className="px-4 py-3 border-b flex items-center justify-between shrink-0">
+              <div>
+                <h3 className="text-sm font-semibold">ON-OFF Sessions</h3>
+                <p className="text-xs text-muted-foreground">Each 1 (start) → 0 (stop) run cycle.</p>
+              </div>
+              <Badge variant="secondary" className="text-xs">
+                {report.sessions.length} sessions
+              </Badge>
+            </div>
+            <DataTable
+              columns={sessionColumns}
+              data={report.sessions}
+              compact
+              pageSize={15}
+              showEmptyRows={false}
+              className="flex-1 min-h-0"
+              tableClassName="min-h-0"
+              rowClassName="h-9"
+              emptyMessage="No ON sessions recorded in the selected date range."
+            />
           </div>
-          <Badge variant="secondary" className="text-xs">
-            {report.rows.length} rows
-          </Badge>
-        </div>
-        <DataTable columns={periodColumns} data={report.rows} compact pageSize={16} rowClassName="h-10" />
-      </div>
-
-      {/* Detailed ON/OFF Session Log */}
-      <div className="rounded-2xl border bg-card overflow-hidden">
-        <div className="px-4 py-3 border-b flex items-center justify-between">
-          <div>
-            <h3 className="text-sm font-semibold">ON-OFF Sessions</h3>
-            <p className="text-xs text-muted-foreground">Each 1 (start) → 0 (stop) run cycle.</p>
-          </div>
-          <Badge variant="secondary" className="text-xs">
-            {report.sessions.length} sessions
-          </Badge>
-        </div>
-        <DataTable
-          columns={sessionColumns}
-          data={report.sessions}
-          compact
-          pageSize={10}
-          rowClassName="h-10"
-          emptyMessage="No ON sessions recorded in the selected date range."
-        />
-      </div>
+        </TabsContent>
+      </Tabs>
 
       <ReportCatalogDialog open={catalogOpen} onOpenChange={setCatalogOpen} />
     </div>

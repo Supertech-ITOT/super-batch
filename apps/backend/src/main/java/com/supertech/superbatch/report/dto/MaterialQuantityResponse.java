@@ -2,7 +2,6 @@ package com.supertech.superbatch.report.dto;
 
 import java.time.LocalDateTime;
 import java.util.List;
-
 import lombok.Builder;
 
 @Builder

@@ -7,17 +7,13 @@ import { ArrowLeft, Power } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/common/components/ui/button";
 import { Badge } from "@/common/components/ui/badge";
-import { Input } from "@/common/components/ui/input";
-import { Label } from "@/common/components/ui/label";
-import { cn } from "@/common/lib/utils";
 import { useGetTags } from "@/features/plant/tag/hooks/use-tag";
 import { TagDataType } from "@/features/plant/tag/types/tag.types";
 import { showApiError } from "@/common/lib/show-api-error";
 import { useSeedOnOffSampleTagLogs } from "../../hooks/use-on-off-report";
 import { ConsumptionGranularity } from "../../types/consumption-report.types";
 import TagMultiSelect from "./tag-multi-select";
-
-type PresetKey = "7d" | "14d" | "30d" | "custom";
+import OnOffOptionsForm, { type PresetKey } from "./on-off-options-form";
 
 type Props = {
   onBack: () => void;
@@ -34,12 +30,6 @@ const normalizeToDateTime = (value: string, endOfDay: boolean) => {
   return `${value}T${endOfDay ? "23:59:59" : "00:00:00"}`;
 };
 const ON_OFF_ALLOWED_TYPES = [TagDataType.BOOLEAN];
-const GRANULARITIES: { value: ConsumptionGranularity; label: string }[] = [
-  { value: ConsumptionGranularity.HOURLY, label: "Hourly" },
-  { value: ConsumptionGranularity.DAILY, label: "Daily" },
-  { value: ConsumptionGranularity.WEEKLY, label: "Weekly (7-7)" },
-  { value: ConsumptionGranularity.MONTHLY, label: "Monthly" },
-];
 
 export default function OnOffReportConfig({ onBack, onClose }: Props) {
   const router = useRouter();
@@ -122,7 +112,7 @@ export default function OnOffReportConfig({ onBack, onClose }: Props) {
             </Badge>
           </div>
           <p className="text-xs text-muted-foreground truncate">
-            Select BOOLEAN tags (true/1 = ON, false/0 = OFF) to calculate runtime duration and start cycles.
+            Pick BOOLEAN tags, date range, and breakdown interval (7-7 weekly, daily, or monthly).
           </p>
         </div>
       </div>
@@ -140,111 +130,29 @@ export default function OnOffReportConfig({ onBack, onClose }: Props) {
             onSeedSample={handleSeedSample}
             isSeeding={seedMutation.isPending}
           />
-
-          <div className="lg:col-span-7 space-y-5">
-            <div className="space-y-2.5">
-              <Label className="text-sm font-semibold">Date Range</Label>
-              <div className="flex flex-wrap gap-2">
-                {(["7d", "14d", "30d", "custom"] as PresetKey[]).map((key) => (
-                  <button
-                    key={key}
-                    type="button"
-                    onClick={() => applyPreset(key)}
-                    className={cn(
-                      "rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors",
-                      preset === key ? "border-primary bg-primary text-primary-foreground" : "bg-background text-muted-foreground hover:bg-muted",
-                    )}
-                  >
-                    {key === "7d" ? "Last 7 Days" : key === "14d" ? "Last 14 Days" : key === "30d" ? "Last 30 Days" : "Custom"}
-                  </button>
-                ))}
-              </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-                <div className="space-y-1.5">
-                  <Label className="text-xs text-muted-foreground">Start Date &amp; Time</Label>
-                  <Input
-                    type="datetime-local"
-                    value={startDate}
-                    onChange={(e) => {
-                      setPreset("custom");
-                      setStartDate(e.target.value);
-                    }}
-                  />
-                </div>
-                <div className="space-y-1.5">
-                  <Label className="text-xs text-muted-foreground">End Date &amp; Time</Label>
-                  <Input
-                    type="datetime-local"
-                    value={endDate}
-                    onChange={(e) => {
-                      setPreset("custom");
-                      setEndDate(e.target.value);
-                    }}
-                  />
-                </div>
-              </div>
-              {rangeDays > 0 && <p className="text-[11px] text-muted-foreground">Selected range: {rangeDays} day(s)</p>}
-            </div>
-
-            <div className="space-y-2.5">
-              <Label className="text-sm font-semibold">Breakdown Interval</Label>
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                {GRANULARITIES.map((item) => {
-                  const disabled = item.value === ConsumptionGranularity.HOURLY && rangeDays > 7;
-                  return (
-                    <button
-                      key={item.value}
-                      type="button"
-                      disabled={disabled}
-                      onClick={() => setGranularity(item.value)}
-                      className={cn(
-                        "rounded-lg border px-2.5 py-2 text-xs font-medium transition-colors",
-                        disabled && "opacity-45 cursor-not-allowed",
-                        granularity === item.value
-                          ? "border-primary bg-primary/10 text-primary"
-                          : "bg-background text-muted-foreground hover:bg-muted",
-                      )}
-                    >
-                      {item.label}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 rounded-xl border bg-muted/20 p-4">
-              <div className="space-y-1.5">
-                <Label className="text-xs text-muted-foreground">Day Start Hour (0-23)</Label>
-                <Input
-                  type="number"
-                  min={0}
-                  max={23}
-                  value={dayStartHour}
-                  onChange={(e) => setDayStartHour(Math.max(0, Math.min(23, Number(e.target.value) || 0)))}
-                />
-              </div>
-              <div className="flex flex-col justify-center gap-2.5 text-xs">
-                <label className="flex items-center gap-2 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={includePreviousPeriod}
-                    onChange={(e) => setIncludePreviousPeriod(e.target.checked)}
-                    className="rounded border-input"
-                  />
-                  Compare with previous period
-                </label>
-                <label className="flex items-center gap-2 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={goodQualityOnly}
-                    onChange={(e) => setGoodQualityOnly(e.target.checked)}
-                    className="rounded border-input"
-                  />
-                  Include GOOD quality logs only
-                </label>
-              </div>
-            </div>
-          </div>
+          <OnOffOptionsForm
+            preset={preset}
+            onPreset={applyPreset}
+            startDate={startDate}
+            endDate={endDate}
+            rangeDays={rangeDays}
+            onStartDate={(v) => {
+              setPreset("custom");
+              setStartDate(v);
+            }}
+            onEndDate={(v) => {
+              setPreset("custom");
+              setEndDate(v);
+            }}
+            granularity={granularity}
+            onGranularity={setGranularity}
+            dayStartHour={dayStartHour}
+            onDayStartHour={setDayStartHour}
+            includePreviousPeriod={includePreviousPeriod}
+            onIncludePreviousPeriod={setIncludePreviousPeriod}
+            goodQualityOnly={goodQualityOnly}
+            onGoodQualityOnly={setGoodQualityOnly}
+          />
         </div>
       </div>
 

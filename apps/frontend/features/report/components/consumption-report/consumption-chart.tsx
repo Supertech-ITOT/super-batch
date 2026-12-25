@@ -19,15 +19,16 @@ import {
 import { BarChart3, LineChart as LineChartIcon, TrendingUp } from "lucide-react";
 import { cn } from "@/common/lib/utils";
 import { ConsumptionReportResponse } from "../../types/consumption-report.types";
+import ReportChartTooltip from "../common/report-chart-tooltip";
 
 const SERIES_COLORS = [
-  "var(--primary)",       // brand green
-  "#5b84b1",              // steel blue
-  "var(--primary-light)", // sage green
-  "#64748b",              // slate gray
-  "#c2955d",              // warm sand
-  "#6ba39d",              // muted teal
-  "#8e7fa3",              // dusty lavender
+  "var(--primary)", // brand green
+  "#0ea5e9",        // sky blue
+  "#f59e0b",        // amber
+  "#6366f1",        // indigo
+  "#14b8a6",        // teal
+  "#ec4899",        // rose
+  "#8b5cf6",        // violet
 ];
 
 type ChartMode = "bar" | "area" | "line";
@@ -76,28 +77,26 @@ export default function ConsumptionChart({ report }: Props) {
         width={60}
       />
       <Tooltip
-        contentStyle={{
-          borderRadius: 12,
-          border: "1px solid var(--border)",
-          backgroundColor: "var(--card)",
-          color: "var(--foreground)",
-          fontSize: 12,
-        }}
-        formatter={(value) => {
-          const num = typeof value === "number" ? value.toFixed(2) : String(value ?? "-");
-          return [unit ? `${num} ${unit}` : num];
-        }}
+        cursor={{ fill: "currentColor", fillOpacity: 0.05 }}
+        content={
+          <ReportChartTooltip
+            formatValue={(val) => {
+              const num = val.toFixed(2);
+              return unit ? `${num} ${unit}` : num;
+            }}
+          />
+        }
       />
       <Legend wrapperStyle={{ fontSize: 12, paddingTop: 8 }} />
       {report.targetPerPeriod !== null && (
         <ReferenceLine
           y={report.targetPerPeriod}
-          stroke="#e11d48"
+          stroke="var(--destructive)"
           strokeDasharray="5 5"
           label={{
             value: `Target ${report.targetPerPeriod}${unit ? ` ${unit}` : ""}`,
             position: "insideTopRight",
-            fill: "#e11d48",
+            fill: "var(--destructive)",
             fontSize: 11,
           }}
         />

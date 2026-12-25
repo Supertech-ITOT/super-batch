@@ -122,7 +122,7 @@ public class OnOffReportServiceImpl implements OnOffReportService {
             series.add(buildSeries(tag, currResult, prevResult, currParsed.badQualityCount(), includePrev));
         }
 
-        allSessions.sort(Comparator.comparing(OnOffSession::getStartTime).reversed());
+        allSessions.sort(Comparator.comparing(OnOffSession::getStartTime).thenComparing(OnOffSession::getName));
 
         long grandRunSeconds = series.stream().mapToLong(TagOnOffSeries::getTotalRunSeconds).sum();
         series.forEach(s -> s.setSharePercent(grandRunSeconds > 0 ? OnOffCalculator.round((s.getTotalRunSeconds() * 100.0) / grandRunSeconds) : 0.0));

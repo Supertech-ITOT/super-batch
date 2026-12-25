@@ -2,7 +2,7 @@
 
 import { flexRender } from "@tanstack/react-table";
 
-import { Table, TableHead, TableHeader, TableRow } from "../ui/table";
+import { TableHead, TableHeader, TableRow } from "../ui/table";
 
 import { useEffect, useRef } from "react";
 
@@ -128,7 +128,7 @@ export function DataTable<TData, TValue>({
       {/* Table Container */}
       <div className={`rounded-xl border overflow-hidden min-h-0 bg-card shadow-xs ${fitContent ? "" : "flex-1 h-full"}`}>
         <div className={`overflow-auto scrollbar-none ${fitContent ? "" : "h-full"} ${tableClassName}`}>
-          <Table>
+          <table data-slot="table" className="w-full caption-bottom text-sm">
             <colgroup>
               {table.getAllLeafColumns().map((column) => {
                 const isFixed = explicitSizeColumnIds.has(column.id);
@@ -149,7 +149,7 @@ export function DataTable<TData, TValue>({
               })}
             </colgroup>
             {/* Table Header */}
-            <TableHeader className="sticky top-0 bg-primary">
+            <TableHeader className="sticky top-0 z-10 bg-primary">
               {table.getHeaderGroups().map((group) => (
                 <TableRow key={group.id} className="hover:bg-primary">
                   {group.headers.map((header) => {
@@ -166,7 +166,7 @@ export function DataTable<TData, TValue>({
                               }
                             : undefined
                         }
-                        className={`border-r last:border-r-0 text-center text-white ${
+                        className={`bg-primary border-r last:border-r-0 text-center text-white ${
                           compact ? "px-1.5 text-[10px] sm:px-2 sm:text-xs" : "px-2 text-xs sm:px-4 sm:text-sm"
                         }`}
                       >
@@ -212,7 +212,7 @@ export function DataTable<TData, TValue>({
               onNewRowsChange={actions.setNewRows}
               onCellChange={actions.handleCellChange}
             />
-          </Table>
+          </table>
         </div>
       </div>
 

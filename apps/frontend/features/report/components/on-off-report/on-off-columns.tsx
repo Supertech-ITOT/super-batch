@@ -6,13 +6,22 @@ import { OnOffPeriodRow, OnOffReportResponse, OnOffSession } from "../../types/o
 import { formatDateTime, formatDuration } from "./on-off-format.utils";
 
 export function getOnOffPeriodColumns(report: OnOffReportResponse): ColumnDef<OnOffPeriodRow>[] {
-  const baseColumns: ColumnDef<OnOffPeriodRow>[] = [
-    {
-      accessorKey: "label",
-      header: "Period",
-      cell: ({ row }) => <span className="font-medium whitespace-nowrap">{row.original.label}</span>,
-      meta: { align: "left" },
-    },
+  const periodColumn: ColumnDef<OnOffPeriodRow> = {
+    accessorKey: "label",
+    header: "Period",
+    cell: ({ row }) => <span className="font-medium whitespace-nowrap">{row.original.label}</span>,
+    meta: { align: "left" },
+  };
+
+  const tagColumns: ColumnDef<OnOffPeriodRow>[] = report.tags.map((tag) => ({
+    id: `tag-${tag.tagId}`,
+    header: `${tag.name} (hrs)`,
+    accessorFn: (row) => row.tagRunHours[tag.tagName] ?? 0,
+    cell: ({ getValue }) => Number(getValue() ?? 0).toFixed(2),
+    meta: { align: "right" },
+  }));
+
+  const summaryColumns: ColumnDef<OnOffPeriodRow>[] = [
     {
       accessorKey: "totalRunSeconds",
       header: "Total Runtime",
@@ -31,15 +40,7 @@ export function getOnOffPeriodColumns(report: OnOffReportResponse): ColumnDef<On
     },
   ];
 
-  const tagColumns: ColumnDef<OnOffPeriodRow>[] = report.tags.map((tag) => ({
-    id: `tag-${tag.tagId}`,
-    header: `${tag.name} (hrs)`,
-    accessorFn: (row) => row.tagRunHours[tag.tagName] ?? 0,
-    cell: ({ getValue }) => Number(getValue() ?? 0).toFixed(2),
-    meta: { align: "right" },
-  }));
-
-  return [...baseColumns, ...tagColumns];
+  return [periodColumn, ...tagColumns, ...summaryColumns];
 }
 
 export function getOnOffSessionColumns(): ColumnDef<OnOffSession>[] {
@@ -64,7 +65,12 @@ export function getOnOffSessionColumns(): ColumnDef<OnOffSession>[] {
     {
       accessorKey: "endTime",
       header: "End Time (OFF / 0)",
-      cell: ({ row }) => <span className="whitespace-nowrap text-xs">{formatDateTime(row.original.endTime)}</span>,
+      cell: ({ row }) =>
+        row.original.running ? (
+          <span className="whitespace-nowrap text-xs italic text-muted-foreground">Still running</span>
+        ) : (
+          <span className="whitespace-nowrap text-xs">{formatDateTime(row.original.endTime)}</span>
+        ),
       meta: { align: "left" },
     },
     {

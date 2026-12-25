@@ -19,15 +19,16 @@ import { BarChart3, LineChart as LineChartIcon, TrendingUp } from "lucide-react"
 import { cn } from "@/common/lib/utils";
 import { OnOffReportResponse } from "../../types/on-off-report.types";
 import { formatDuration } from "./on-off-format.utils";
+import ReportChartTooltip from "../common/report-chart-tooltip";
 
 const SERIES_COLORS = [
-  "var(--primary)",       // brand green
-  "#5b84b1",              // steel blue
-  "var(--primary-light)", // sage green
-  "#64748b",              // slate gray
-  "#c2955d",              // warm sand
-  "#6ba39d",              // muted teal
-  "#8e7fa3",              // dusty lavender
+  "var(--primary)", // brand green
+  "#0ea5e9",        // sky blue
+  "#f59e0b",        // amber
+  "#6366f1",        // indigo
+  "#14b8a6",        // teal
+  "#ec4899",        // rose
+  "#8b5cf6",        // violet
 ];
 
 type ChartMode = "bar" | "area" | "line";
@@ -75,17 +76,8 @@ export default function OnOffChart({ report }: Props) {
         tickFormatter={(v) => `${v}h`}
       />
       <Tooltip
-        contentStyle={{
-          borderRadius: 12,
-          border: "1px solid var(--border)",
-          backgroundColor: "var(--card)",
-          color: "var(--foreground)",
-          fontSize: 12,
-        }}
-        formatter={(value) => {
-          if (typeof value !== "number") return [String(value ?? "-")];
-          return [formatDuration(Math.round(value * 3600))];
-        }}
+        cursor={{ fill: "currentColor", fillOpacity: 0.05 }}
+        content={<ReportChartTooltip formatValue={(val) => formatDuration(Math.round(val * 3600))} />}
       />
       <Legend wrapperStyle={{ fontSize: 12, paddingTop: 8 }} />
     </>

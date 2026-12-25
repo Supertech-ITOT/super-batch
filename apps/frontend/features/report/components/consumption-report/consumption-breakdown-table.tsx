@@ -22,8 +22,8 @@ export default function ConsumptionBreakdownTable({ report }: { report: Consumpt
   }, [report]);
 
   return (
-    <div className="rounded-2xl border bg-card overflow-hidden">
-      <div className="border-b px-4 py-3 flex items-center justify-between">
+    <div className="rounded-2xl border bg-card overflow-hidden flex-1 min-h-0 flex flex-col">
+      <div className="border-b px-4 py-3 flex items-center justify-between shrink-0">
         <div>
           <h3 className="text-sm font-semibold">Period Breakdown</h3>
           <p className="text-xs text-muted-foreground">
@@ -36,8 +36,11 @@ export default function ConsumptionBreakdownTable({ report }: { report: Consumpt
         columns={columns}
         data={data}
         compact
-        pageSize={16}
-        rowClassName="h-10"
+        pageSize={12}
+        showEmptyRows={false}
+        className="flex-1 min-h-0"
+        tableClassName="min-h-0"
+        rowClassName="h-9"
       />
     </div>
   );

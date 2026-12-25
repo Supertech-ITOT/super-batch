@@ -3,9 +3,10 @@
 import { useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { format, subDays } from "date-fns";
-import { Loader2, SlidersHorizontal } from "lucide-react";
+import { BarChart3, Loader2, SlidersHorizontal, Table2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/common/components/ui/button";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/common/components/ui/tabs";
 import FeedbackState from "@/common/components/feedback-state";
 import { useGetMetadata } from "../../hooks/use-report-export";
 import { useConsumptionReport } from "../../hooks/use-consumption-report";
@@ -120,7 +121,7 @@ export default function ConsumptionReportView() {
   };
 
   return (
-    <div className="flex flex-col gap-3 p-1 sm:p-2 w-full">
+    <div className="flex flex-col gap-3 p-1 sm:p-2 w-full h-full min-h-0 flex-1 overflow-hidden">
       <ConsumptionHeader
         report={report}
         canExportPdf={Boolean(metadata)}
@@ -142,9 +143,23 @@ export default function ConsumptionReportView() {
         onGranularity={(granularity) => updateParam({ granularity })}
       />
       <ConsumptionKpiCards report={report} />
-      <ConsumptionChart report={report} />
-      <ConsumptionTagCards report={report} />
-      <ConsumptionBreakdownTable report={report} />
+      <Tabs defaultValue="chart" className="w-full flex-1 min-h-0 flex flex-col gap-3">
+        <TabsList className="shrink-0 w-fit">
+          <TabsTrigger value="chart" className="gap-1.5">
+            <BarChart3 className="size-3.5" /> Chart
+          </TabsTrigger>
+          <TabsTrigger value="table" className="gap-1.5">
+            <Table2 className="size-3.5" /> Table
+          </TabsTrigger>
+        </TabsList>
+        <TabsContent value="chart" className="space-y-3 mt-0 flex-1 min-h-0 overflow-y-auto">
+          <ConsumptionChart report={report} />
+          <ConsumptionTagCards report={report} />
+        </TabsContent>
+        <TabsContent value="table" className="mt-0 flex-1 min-h-0 flex flex-col">
+          <ConsumptionBreakdownTable report={report} />
+        </TabsContent>
+      </Tabs>
       <ReportCatalogDialog open={catalogOpen} onOpenChange={setCatalogOpen} />
     </div>
   );

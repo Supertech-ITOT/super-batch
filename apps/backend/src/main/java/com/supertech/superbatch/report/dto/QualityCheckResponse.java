@@ -2,10 +2,8 @@ package com.supertech.superbatch.report.dto;
 
 import java.time.LocalDateTime;
 import java.util.List;
-
 import com.supertech.superbatch.sample_check.batch_check_result.enums.ResultStatus;
 import com.supertech.superbatch.sample_check.check_parameter.enums.CheckParameterType;
-
 import lombok.Builder;
 
 @Builder

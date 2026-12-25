@@ -31,7 +31,7 @@ export default function ConsumptionHeader(p: Props) {
     }
   };
   return (
-    <div className="space-y-3">
+    <div className="sticky top-0 z-20 shrink-0 space-y-3 bg-background">
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 rounded-2xl border bg-card p-3.5">
         <div className="flex items-start gap-3 min-w-0">
           <Button variant="outline" size="icon" onClick={p.onBack} className="size-9 shrink-0">

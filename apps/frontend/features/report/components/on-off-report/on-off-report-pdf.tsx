@@ -125,7 +125,11 @@ export default function OnOffReportPdf({
       header: "End (OFF / 0)",
       width: "24%",
       meta: { align: "left" },
-      cell: ({ row }) => <Text style={{ fontSize: 7 }}>{formatDateTime(row.original.endTime)}</Text>,
+      cell: ({ row }) => (
+        <Text style={{ fontSize: 7, color: row.original.running ? PDFTheme.muted : PDFTheme.foreground }}>
+          {row.original.running ? "Still running" : formatDateTime(row.original.endTime)}
+        </Text>
+      ),
     },
     {
       header: "Duration",
