@@ -8,6 +8,7 @@ import com.supertech.acquisition.opcua.client.OpcUaClientManager;
 import com.supertech.acquisition.opcua.dto.OpcUaConnectionConfig;
 import com.supertech.acquisition.opcua.dto.OpcUaConnectionTestRequest;
 import com.supertech.acquisition.opcua.dto.OpcUaConnectionTestResponse;
+import com.supertech.acquisition.opcua.dto.OpcUaServerStatusResponse;
 import com.supertech.acquisition.opcua.entity.OpcUaServerConfig;
 import com.supertech.acquisition.opcua.mapper.OpcUaServerConfigMapper;
 import com.supertech.acquisition.opcua.repository.OpcUaServerConfigRepository;
@@ -66,6 +67,20 @@ public class OpcUaConnectionServiceImpl implements OpcUaConnectionService {
         return configs.stream()
                 .map(configMapper::toResponse)
                 .filter(config -> clientManager.isConnected(config.serverConfigId()))
+                .toList();
+    }
+
+    @Override
+    public List<OpcUaServerStatusResponse> getServerStatuses(List<Long> ids) {
+        if (ids == null || ids.isEmpty()) {
+            return List.of();
+        }
+        return ids.stream()
+                .distinct()
+                .map(id -> OpcUaServerStatusResponse.builder()
+                        .serverConfigId(id)
+                        .connected(clientManager.isConnected(id))
+                        .build())
                 .toList();
     }
 

@@ -8,6 +8,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.supertech.superbatch.audit.dto.BatchAuditRequest;
 import com.supertech.superbatch.audit.enums.BatchAuditAction;
 import com.supertech.superbatch.audit.service.BatchAuditService;
+import com.supertech.superbatch.common.exception.BadRequestException;
 import com.supertech.superbatch.common.exception.ResourceNotFoundException;
 import com.supertech.superbatch.manager.license.annotation.RequiresLicense;
 import com.supertech.superbatch.manager.module.enums.EntityType;
@@ -23,6 +24,7 @@ import com.supertech.superbatch.plant.opcua.mapper.OpcUaServerConfigMapper;
 import com.supertech.superbatch.plant.opcua.repository.OpcUaServerConfigRepository;
 import com.supertech.superbatch.plant.opcua.service.OpcUaServerConfigService;
 import com.supertech.superbatch.plant.opcua.validation.OpcUaServerConfigValidator;
+import com.supertech.superbatch.plant.tag.repository.TagRepository;
 import lombok.RequiredArgsConstructor;
 
 @Service
@@ -31,6 +33,7 @@ import lombok.RequiredArgsConstructor;
 @RequiresLicense()
 public class OpcUaServerConfigServiceImpl implements OpcUaServerConfigService {
     private final OpcUaServerConfigRepository opcUaServerConfigRepository;
+    private final TagRepository tagRepository;
     private final UserRepository userRepository;
     private final OpcUaServerConfigValidator opcUaServerValidator;
     private final OpcUaServerConfigMapper opcUaServerConfigMapper;
@@ -84,7 +87,10 @@ public class OpcUaServerConfigServiceImpl implements OpcUaServerConfigService {
     @RequiresPermission(ModuleType.PLANT_MODEL)
     public void delete(Long id, Long currentUserId) {
         OpcUaServerConfig opcUaServerConfig = getActiveConfig(id);
-        audit(BatchAuditAction.UPDATED, opcUaServerConfigMapper.copy(opcUaServerConfig), null);
+        if (tagRepository.existsByOpcUaServerConfigIdAndDeletedFalse(id)) {
+            throw new BadRequestException("Cannot delete OPC UA server because it is assigned to active tags.");
+        }
+        audit(BatchAuditAction.DELETED, opcUaServerConfigMapper.copy(opcUaServerConfig), null);
         User user = userRepository.findById(currentUserId)
                 .orElseThrow(() -> new ResourceNotFoundException("User not found"));
         opcUaServerConfig.setDeleted(true);

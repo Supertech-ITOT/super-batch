@@ -5,6 +5,7 @@ import {
   deleteOpcUaServerConfig,
   getOpcUaServerConfigById,
   getOpcUaServerConfigs,
+  getOpcUaServerStatuses,
   updateOpcUaServerConfig,
 } from "../services/opcua.service";
 import { invalidateQueries, queryDeps } from "@/features/common/hooks/query-deps";
@@ -58,5 +59,22 @@ export const useDeleteOpcUaServerConfig = () => {
     onSuccess: async () => {
       await invalidateQueries(queryClient, queryDeps.opcuaServerConfigs);
     },
+  });
+};
+
+export const useGetOpcUaServerStatuses = (ids: number[]) => {
+  return useQuery({
+    queryKey: queryKeys.opcuaServerConfigs.status(ids),
+    queryFn: async () => {
+      const res = await getOpcUaServerStatuses(ids);
+      return res.data;
+    },
+    enabled: ids.length > 0,
+    refetchInterval: 5000,
+    select: (data) =>
+      data.reduce<Record<number, boolean>>((acc, item) => {
+        acc[item.serverConfigId] = item.connected;
+        return acc;
+      }, {}),
   });
 };

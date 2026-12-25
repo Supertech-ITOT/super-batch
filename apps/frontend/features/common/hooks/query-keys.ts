@@ -236,6 +236,7 @@ export const queryKeys = {
     all: ["opcuaServerConfigs"] as const,
     list: () => [...queryKeys.opcuaServerConfigs.all, "list"] as const,
     detail: (id: number) => [...queryKeys.opcuaServerConfigs.all, "detail", id] as const,
+    status: (ids: number[]) => [...queryKeys.opcuaServerConfigs.all, "status", [...ids].sort((a, b) => a - b)] as const,
   },
 
   reportsConfiguration: {
