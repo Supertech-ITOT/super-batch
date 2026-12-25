@@ -38,7 +38,6 @@ export default function EquipmentTableView({ equipmentId, controlModuleId }: Pro
       <SelectTrigger className="w-54 shadow-none focus:ring-0">
         <SelectValue placeholder="Select Type" />
       </SelectTrigger>
-
       <SelectContent>
         <SelectItem value="controlmodule">Control Module</SelectItem>
         <SelectItem value="tag">Tag</SelectItem>
@@ -47,7 +46,7 @@ export default function EquipmentTableView({ equipmentId, controlModuleId }: Pro
   );
 
   return (
-    <div className="flex h-full w-full flex-col gap-3">
+    <div className="min-h-0 h-full w-full min-w-0">
       {selectedType === "controlmodule" ? (
         <DataTable<ControlModuleResponse, unknown>
           columns={controlModuleTable.columns}
@@ -57,7 +56,6 @@ export default function EquipmentTableView({ equipmentId, controlModuleId }: Pro
           enableDelete
           onDeleteSelected={controlModuleTable.handleDelete}
           isDeleting={controlModuleTable.isDeleting}
-          compact
           enableSelection
           onSelectionChange={controlModuleTable.setSelectedControlModules}
           enableInlineEdit
@@ -65,10 +63,11 @@ export default function EquipmentTableView({ equipmentId, controlModuleId }: Pro
           isUpdating={controlModuleTable.isUpdating}
           createEmptyRow={controlModuleTable.createEmptyRow}
           onSaveNewRows={controlModuleTable.handleSave}
-          rowClassName="h-10"
+          rowClassName="h-14"
           createValidationSchema={controlModuleSchema}
           updateValidationSchema={controlModuleSchema}
           toolbar={(table) => selectionType}
+          pageSize={15}
         />
       ) : (
         <DataTable<TagResponse, unknown>
@@ -86,11 +85,11 @@ export default function EquipmentTableView({ equipmentId, controlModuleId }: Pro
           onUpdateRows={tagTable.handleUpdate}
           isUpdating={tagTable.isUpdating}
           createEmptyRow={tagTable.createEmptyRow}
-          compact
           rowClassName="h-10"
           createValidationSchema={tagSchema}
           updateValidationSchema={tagSchema}
           toolbar={(table) => selectionType}
+          pageSize={15}
         />
       )}
     </div>

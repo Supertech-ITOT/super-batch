@@ -40,6 +40,14 @@ api.interceptors.response.use(
 
     if (
       typeof window !== "undefined" &&
+      !error.response &&
+      error.code !== "ERR_CANCELED"
+    ) {
+      window.dispatchEvent(new CustomEvent("superbatch:server-unavailable"));
+    }
+
+    if (
+      typeof window !== "undefined" &&
       status === 401 &&
       ["TOKEN_EXPIRED", "INVALID_TOKEN", "AUTHENTICATION_REQUIRED"].includes(message) &&
       !isRedirectingForAuth

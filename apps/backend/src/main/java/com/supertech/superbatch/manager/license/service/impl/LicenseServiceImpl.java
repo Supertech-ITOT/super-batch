@@ -72,6 +72,7 @@ public class LicenseServiceImpl implements LicenseService {
             }
             LicenseFilePayload payload = readLicenseFile(licenseFile);
             licenseValidator.validateLicensePayload(payload);
+            validateDuplicateLicense(payload);
             licenseFileStorageService.save(payload.licenseNumber(), licenseFile);
             long unitCount = unitRepository.countByDeletedFalse();
             License license = licenseMapper.toEntity(payload, unitCount);
@@ -96,6 +97,7 @@ public class LicenseServiceImpl implements LicenseService {
             if (oldLicense != null && oldLicense.getLicenseKey().equals(payload.licenseKey())) {
                 throw new BadRequestException("This license is already active.");
             }
+            validateDuplicateLicense(payload);
 
             if (oldLicense != null) {
                 oldLicense.setStatus(LicenseStatus.EXPIRED);
@@ -122,6 +124,8 @@ public class LicenseServiceImpl implements LicenseService {
             Path path = licenseFileStorageService.get(license.getLicenseNumber());
             LicenseFilePayload payload = readLicenseFile(Files.readAllBytes(path));
             licenseValidator.validateLicensePayload(payload);
+            long unitCount = unitRepository.countByDeletedFalse();
+            licenseValidator.validateUnitLimit(unitCount, license.getPlanMaxUnits());
             license.setLastValidatedAt(LocalDateTime.now());
             licenseRepository.save(license);
 
@@ -164,6 +168,7 @@ public class LicenseServiceImpl implements LicenseService {
             if (oldLicense != null && oldLicense.getLicenseKey().equals(payload.licenseKey())) {
                 throw new BadRequestException("This license is already active.");
             }
+            validateDuplicateLicense(payload);
             if (oldLicense != null) {
                 oldLicense.setStatus(LicenseStatus.EXPIRED);
             }
@@ -176,6 +181,13 @@ public class LicenseServiceImpl implements LicenseService {
             throw e;
         } catch (Exception e) {
             throw new BadRequestException("License activation failed. " + e.getMessage());
+        }
+    }
+
+    private void validateDuplicateLicense(LicenseFilePayload payload) {
+        if (licenseRepository.existsByLicenseNumber(payload.licenseNumber())
+                || licenseRepository.existsByLicenseKey(payload.licenseKey())) {
+            throw new BadRequestException("This license has already been activated or used previously.");
         }
     }
 

@@ -2,12 +2,12 @@ import { ColumnDef } from "@tanstack/react-table";
 import { toDisplayText } from "@/common/lib/format-enum";
 import { ControlModuleResponse, ControlModuleType } from "@/features/plant/control-module/types/control-module.types";
 import { EquipmentResponse } from "@/features/plant/equipment/types/equipment.types";
-import { toast } from "sonner";
 
 export const ControlModuleColumns = (equipments: EquipmentResponse[]): ColumnDef<ControlModuleResponse>[] => [
   {
     accessorKey: "name",
     header: "Name",
+
     meta: {
       align: "left",
       inlineEditor: "text",
@@ -16,9 +16,17 @@ export const ControlModuleColumns = (equipments: EquipmentResponse[]): ColumnDef
   {
     accessorKey: "description",
     header: "Description",
-    cell: ({ row }) => row.original.description || "-",
+    size: 500,
+    cell: ({ row }) => {
+      const desc = row.original.description;
+      return (
+        <span className="wrap-break-word whitespace-normal line-clamp-2 leading-5" title={desc}>
+          {desc}
+        </span>
+      );
+    },
     meta: {
-      align: "center",
+      align: "left",
       inlineEditor: "text",
     },
   },

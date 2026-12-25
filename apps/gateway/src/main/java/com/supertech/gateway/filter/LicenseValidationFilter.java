@@ -34,7 +34,9 @@ public class LicenseValidationFilter extends OncePerRequestFilter {
 
     @Override
     protected boolean shouldNotFilter(HttpServletRequest request) {
-        return PublicRouteMatcher.isPublicRoute(request);
+        String path = request.getServletPath();
+        return PublicRouteMatcher.isPublicRoute(request)
+                || ("GET".equalsIgnoreCase(request.getMethod()) && "/api/users/me".equals(path));
     }
 
     @Override

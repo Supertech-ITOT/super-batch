@@ -95,9 +95,7 @@ export function DataTable<TData, TValue>({
 
   // TanStack Table merges default size (150) into columnDef, so inspect the original `columns` prop.
   const explicitSizeColumnIds = new Set<string>(
-    columns
-      .filter((col) => col.size !== undefined)
-      .map((col) => col.id ?? ("accessorKey" in col ? String(col.accessorKey) : "")),
+    columns.filter((col) => col.size !== undefined).map((col) => col.id ?? ("accessorKey" in col ? String(col.accessorKey) : "")),
   );
   if (enableSelection || enableDelete) {
     explicitSizeColumnIds.add("select");
@@ -125,10 +123,10 @@ export function DataTable<TData, TValue>({
         onDeleteSelected={() => actions.handleDeleteSelected(table.getSelectedRowModel().rows.map((row) => row.original))}
       />
 
-      {/* Table Container */}
-      <div className={`rounded-xl border overflow-hidden min-h-0 bg-card shadow-xs ${fitContent ? "" : "flex-1 h-full"}`}>
-        <div className={`overflow-auto scrollbar-none ${fitContent ? "" : "h-full"} ${tableClassName}`}>
-          <table data-slot="table" className="w-full caption-bottom text-sm">
+      {/* Table Container */}   
+       <div className={`rounded-xl border overflow-hidden min-h-0 min-w-0 bg-card shadow-xs ${fitContent ? "" : "flex-1 h-full"}`}>
+        <div className={`overflow-auto ${fitContent ? "" : "h-full"} ${tableClassName} **:data-[slot=table-container]:overflow-visible`}>
+          <Table className="w-full">
             <colgroup>
               {table.getAllLeafColumns().map((column) => {
                 const isFixed = explicitSizeColumnIds.has(column.id);
@@ -149,7 +147,7 @@ export function DataTable<TData, TValue>({
               })}
             </colgroup>
             {/* Table Header */}
-            <TableHeader className="sticky top-0 z-10 bg-primary">
+            <TableHeader className="sticky top-0 bg-primary">
               {table.getHeaderGroups().map((group) => (
                 <TableRow key={group.id} className="hover:bg-primary">
                   {group.headers.map((header) => {

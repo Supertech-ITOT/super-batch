@@ -12,7 +12,9 @@ public interface LicenseRepository extends JpaRepository<License, Long> {
 
     boolean existsByStatus(LicenseStatus status);
 
-  
+    boolean existsByLicenseNumber(String licenseNumber);
+
+    boolean existsByLicenseKey(String licenseKey);
 
     Optional<License> findFirstByOrderByCreatedAtDescIdDesc();
 }
