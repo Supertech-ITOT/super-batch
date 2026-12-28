@@ -70,7 +70,7 @@ export const useGetOpcUaServerStatuses = (ids: number[]) => {
       return res.data;
     },
     enabled: ids.length > 0,
-    refetchInterval: 5000,
+    refetchInterval: 500,
     select: (data) =>
       data.reduce<Record<number, boolean>>((acc, item) => {
         acc[item.serverConfigId] = item.connected;

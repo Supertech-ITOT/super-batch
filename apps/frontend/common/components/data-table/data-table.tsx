@@ -165,10 +165,18 @@ export function DataTable<TData, TValue>({
                             : undefined
                         }
                         className={`bg-primary border-r last:border-r-0 text-center text-white ${
-                          compact ? "px-1.5 text-[10px] sm:px-2 sm:text-xs" : "px-2 text-xs sm:px-4 sm:text-sm"
+                          header.column.id === "select"
+                            ? "px-0 has-[[role=checkbox]]:pr-0"
+                            : compact
+                              ? "px-1.5 text-[10px] sm:px-2 sm:text-xs"
+                              : "px-2 text-xs sm:px-4 sm:text-sm"
                         }`}
                       >
-                        {header.isPlaceholder ? null : (
+                        {header.isPlaceholder ? null : header.column.id === "select" ? (
+                          <div className="flex w-full items-center justify-center">
+                            {flexRender(header.column.columnDef.header, header.getContext())}
+                          </div>
+                        ) : (
                           <div
                             className="inline-flex items-center justify-center gap-1 w-full"
                             onClick={header.column.getCanSort() ? header.column.getToggleSortingHandler() : undefined}
