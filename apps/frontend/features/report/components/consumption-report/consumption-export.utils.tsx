@@ -1,7 +1,7 @@
-import { pdf } from "@react-pdf/renderer";
-import { toast } from "sonner";
 import { ReportMetadataResponse } from "../../types/report.types";
 import { ConsumptionReportResponse } from "../../types/consumption-report.types";
+import { downloadPdfDocument, printPdfDocument, triggerBlobDownload } from "../common/report-pdf.utils";
+import { toast } from "sonner";
 import ConsumptionReportPdf from "./consumption-report-pdf";
 
 export const fmtNum = (val: number | null | undefined, digits = 2) =>
@@ -9,38 +9,16 @@ export const fmtNum = (val: number | null | undefined, digits = 2) =>
     ? "-"
     : val.toLocaleString(undefined, { minimumFractionDigits: digits, maximumFractionDigits: digits });
 
-const triggerDownload = (blob: Blob, fileName: string) => {
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = fileName;
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
-  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-};
-
-const safeFileStamp = (value: string) => value.replace(/[T:]/g, "-").slice(0, 16);
-
 export async function downloadConsumptionPdf(report: ConsumptionReportResponse, metadata: ReportMetadataResponse) {
-  const blob = await pdf(<ConsumptionReportPdf report={report} metadata={metadata} />).toBlob();
-  triggerDownload(blob, `consumption-report-${safeFileStamp(report.startDate)}-to-${safeFileStamp(report.endDate)}.pdf`);
-  toast.success("Consumption report PDF downloaded");
+  await downloadPdfDocument(
+    <ConsumptionReportPdf report={report} metadata={metadata} />,
+    `consumption-report-${report.startDate}-to-${report.endDate}.pdf`,
+    "Consumption report PDF downloaded",
+  );
 }
 
 export async function printConsumptionPdf(report: ConsumptionReportResponse, metadata: ReportMetadataResponse) {
-  const blob = await pdf(<ConsumptionReportPdf report={report} metadata={metadata} />).toBlob();
-  const url = URL.createObjectURL(blob);
-  const win = window.open(url, "_blank");
-  if (win) {
-    win.addEventListener("load", () => {
-      win.focus();
-      win.print();
-    });
-  } else {
-    window.print();
-  }
-  window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
+  await printPdfDocument(<ConsumptionReportPdf report={report} metadata={metadata} />);
 }
 
 export function exportConsumptionCsv(report: ConsumptionReportResponse) {
@@ -69,9 +47,9 @@ export function exportConsumptionCsv(report: ConsumptionReportResponse) {
       ...(report.costPerUnit !== null ? [row.cost?.toFixed(2) ?? ""] : []),
       String(row.dataPoints),
       String(row.badQualityCount),
-    ].join(",")
+    ].join(","),
   );
   const blob = new Blob([[headers.join(","), ...rows].join("\n")], { type: "text/csv;charset=utf-8;" });
-  triggerDownload(blob, `consumption-report-${safeFileStamp(report.startDate)}-to-${safeFileStamp(report.endDate)}.csv`);
+  triggerBlobDownload(blob, `consumption-report-${report.startDate}-to-${report.endDate}.csv`);
   toast.success("CSV exported successfully");
 }

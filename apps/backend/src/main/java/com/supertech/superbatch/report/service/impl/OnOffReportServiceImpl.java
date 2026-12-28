@@ -22,10 +22,8 @@ import com.supertech.superbatch.plant.tag.enums.TagDataType;
 import com.supertech.superbatch.plant.tag.repository.TagRepository;
 import com.supertech.superbatch.plant.taglog.entity.TagLog;
 import com.supertech.superbatch.plant.taglog.repository.TagLogRepository;
-import com.supertech.superbatch.report.dto.ConsumptionSampleSeedResponse;
 import com.supertech.superbatch.report.dto.OnOffReportRequest;
 import com.supertech.superbatch.report.dto.OnOffReportResponse;
-import com.supertech.superbatch.report.dto.OnOffSampleSeedRequest;
 import com.supertech.superbatch.report.dto.OnOffReportResponse.OnOffBucket;
 import com.supertech.superbatch.report.dto.OnOffReportResponse.OnOffPeriodRow;
 import com.supertech.superbatch.report.dto.OnOffReportResponse.OnOffSession;
@@ -37,7 +35,6 @@ import com.supertech.superbatch.report.helper.ConsumptionPeriodBucketer.PeriodBu
 import com.supertech.superbatch.report.helper.OnOffCalculator;
 import com.supertech.superbatch.report.helper.OnOffCalculator.ComputeResult;
 import com.supertech.superbatch.report.helper.OnOffCalculator.ParseResult;
-import com.supertech.superbatch.report.helper.OnOffSampleSeeder;
 import com.supertech.superbatch.report.service.OnOffReportService;
 
 import lombok.RequiredArgsConstructor;
@@ -51,7 +48,6 @@ public class OnOffReportServiceImpl implements OnOffReportService {
 
     private final TagRepository tagRepository;
     private final TagLogRepository tagLogRepository;
-    private final OnOffSampleSeeder sampleSeeder;
 
     @Override
     @Transactional(readOnly = true)
@@ -144,20 +140,6 @@ public class OnOffReportServiceImpl implements OnOffReportService {
                 .rows(rows)
                 .sessions(allSessions)
                 .build();
-    }
-
-    @Override
-    @Transactional
-    public ConsumptionSampleSeedResponse seedSampleTagLogs(OnOffSampleSeedRequest req) {
-        List<Tag> tags = fetchOrderedTags(req.getTagIds().stream().distinct().toList());
-        if (tags.stream().anyMatch(t -> !ALLOWED_TYPES.contains(t.getDataType()))) {
-            throw new BadRequestException("ON-OFF report only supports BOOLEAN data type tags");
-        }
-        return sampleSeeder.seed(
-                tags,
-                req.getDays() != null ? req.getDays() : 30,
-                req.getCyclesPerDay() != null ? req.getCyclesPerDay() : 3,
-                Boolean.TRUE.equals(req.getReplaceExisting()));
     }
 
     private Boolean resolveInitialState(Long tagId, LocalDateTime before) {

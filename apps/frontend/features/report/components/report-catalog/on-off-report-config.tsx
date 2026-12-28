@@ -9,8 +9,6 @@ import { Button } from "@/common/components/ui/button";
 import { Badge } from "@/common/components/ui/badge";
 import { useGetTags } from "@/features/plant/tag/hooks/use-tag";
 import { TagDataType } from "@/features/plant/tag/types/tag.types";
-import { showApiError } from "@/common/lib/show-api-error";
-import { useSeedOnOffSampleTagLogs } from "../../hooks/use-on-off-report";
 import { ConsumptionGranularity } from "../../types/consumption-report.types";
 import TagMultiSelect from "./tag-multi-select";
 import OnOffOptionsForm, { type PresetKey } from "./on-off-options-form";
@@ -34,7 +32,6 @@ const ON_OFF_ALLOWED_TYPES = [TagDataType.BOOLEAN];
 export default function OnOffReportConfig({ onBack, onClose }: Props) {
   const router = useRouter();
   const { data: tags = [], isLoading: tagsLoading } = useGetTags();
-  const seedMutation = useSeedOnOffSampleTagLogs();
   const today = useMemo(() => new Date(), []);
 
   const [selectedTagIds, setSelectedTagIds] = useState<number[]>([]);
@@ -62,23 +59,6 @@ export default function OnOffReportConfig({ onBack, onClose }: Props) {
     setEndDate(toEndOfDayInput(today));
     if (next === "30d" && granularity === ConsumptionGranularity.HOURLY) {
       setGranularity(ConsumptionGranularity.WEEKLY);
-    }
-  };
-
-  const handleSeedSample = async () => {
-    if (!selectedTagIds.length) return toast.info("Select at least one BOOLEAN tag first.");
-    try {
-      const res = await seedMutation.mutateAsync({
-        tagIds: selectedTagIds,
-        days: 30,
-        cyclesPerDay: 3,
-        replaceExisting: true,
-      });
-      toast.success("Sample ON-OFF TagLog data ready", {
-        description: `Created ${res.data.logsCreated.toLocaleString()} readings across ${res.data.tagsSeeded} tag(s).`,
-      });
-    } catch (err) {
-      showApiError(err);
     }
   };
 
@@ -127,8 +107,6 @@ export default function OnOffReportConfig({ onBack, onClose }: Props) {
             onClear={() => setSelectedTagIds([])}
             allowedTypes={ON_OFF_ALLOWED_TYPES}
             disallowedHint="Only BOOLEAN allowed"
-            onSeedSample={handleSeedSample}
-            isSeeding={seedMutation.isPending}
           />
           <OnOffOptionsForm
             preset={preset}

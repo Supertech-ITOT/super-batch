@@ -9,8 +9,6 @@ import org.springframework.web.bind.annotation.RestController;
 import com.supertech.superbatch.common.dto.ApiResponse;
 import com.supertech.superbatch.report.dto.ConsumptionReportRequest;
 import com.supertech.superbatch.report.dto.ConsumptionReportResponse;
-import com.supertech.superbatch.report.dto.ConsumptionSampleSeedRequest;
-import com.supertech.superbatch.report.dto.ConsumptionSampleSeedResponse;
 import com.supertech.superbatch.report.service.ConsumptionReportService;
 
 import jakarta.validation.Valid;
@@ -28,12 +26,5 @@ public class ConsumptionReportController {
             @Valid @RequestBody ConsumptionReportRequest request) {
         ConsumptionReportResponse res = consumptionReportService.generateConsumptionReport(request);
         return ResponseEntity.ok(ApiResponse.success("Consumption report generated successfully", res));
-    }
-
-    @PostMapping("/seed-sample")
-    public ResponseEntity<ApiResponse<ConsumptionSampleSeedResponse>> seedSampleTagLogs(
-            @Valid @RequestBody ConsumptionSampleSeedRequest request) {
-        ConsumptionSampleSeedResponse res = consumptionReportService.seedSampleTagLogs(request);
-        return ResponseEntity.ok(ApiResponse.success("Sample tag logs created successfully", res));
     }
 }

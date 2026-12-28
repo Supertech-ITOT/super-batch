@@ -114,18 +114,3 @@ export interface ConsumptionReportResponse {
   tags: TagConsumptionSeries[];
   rows: ConsumptionPeriodRow[];
 }
-
-export interface ConsumptionSampleSeedRequest {
-  tagIds: number[];
-  days?: number;
-  calculationMode?: ConsumptionCalculationMode;
-  readingsPerDay?: number;
-  replaceExisting?: boolean;
-}
-
-export interface ConsumptionSampleSeedResponse {
-  tagsSeeded: number;
-  logsCreated: number;
-  rangeStart: string;
-  rangeEnd: string;
-}

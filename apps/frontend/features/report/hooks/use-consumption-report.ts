@@ -1,6 +1,6 @@
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { queryKeys } from "@/features/common/hooks/query-keys";
-import { generateConsumptionReport, seedSampleTagLogs } from "../service/consumption-report.service";
+import { generateConsumptionReport } from "../service/consumption-report.service";
 import { ConsumptionReportRequest } from "../types/consumption-report.types";
 
 export const useConsumptionReport = (request: ConsumptionReportRequest | null) => {
@@ -12,11 +12,5 @@ export const useConsumptionReport = (request: ConsumptionReportRequest | null) =
     },
     enabled: Boolean(request && request.tagIds.length > 0 && request.startDate && request.endDate),
     staleTime: 0,
-  });
-};
-
-export const useSeedSampleTagLogs = () => {
-  return useMutation({
-    mutationFn: seedSampleTagLogs,
   });
 };

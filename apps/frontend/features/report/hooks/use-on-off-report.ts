@@ -1,6 +1,6 @@
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { queryKeys } from "@/features/common/hooks/query-keys";
-import { generateOnOffReport, seedOnOffSampleTagLogs } from "../service/on-off-report.service";
+import { generateOnOffReport } from "../service/on-off-report.service";
 import { OnOffReportRequest } from "../types/on-off-report.types";
 
 export const useOnOffReport = (request: OnOffReportRequest | null) => {
@@ -12,11 +12,5 @@ export const useOnOffReport = (request: OnOffReportRequest | null) => {
     },
     enabled: Boolean(request && request.tagIds.length > 0 && request.startDate && request.endDate),
     staleTime: 0,
-  });
-};
-
-export const useSeedOnOffSampleTagLogs = () => {
-  return useMutation({
-    mutationFn: seedOnOffSampleTagLogs,
   });
 };
