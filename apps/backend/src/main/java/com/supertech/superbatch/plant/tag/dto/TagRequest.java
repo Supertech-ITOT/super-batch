@@ -12,8 +12,6 @@ public record TagRequest(
 
                 @NotBlank(message = "Tag identifier is required") @Size(max = 255, message = "Tag identifier cannot exceed 255 characters") String tagName,
 
-                @NotBlank(message = "Description is required") @Size(max = 500, message = "Description cannot exceed 500 characters") String description,
-
                 @NotNull(message = "Tag data type is required") TagDataType dataType,
 
                 @NotNull(message = "Control module is required") Long controlModuleId,

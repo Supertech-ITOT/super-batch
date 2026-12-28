@@ -52,10 +52,9 @@ export function TagHandler({ controlModuleId, useBrowseNodes }: Props) {
   );
   const handleSave = async (rows: TagResponse[]) => {
     try {
-      const payload: TagRequest[] = rows.map(({ name, tagName, description, dataType, controlModuleId, opcUaServerConfigId, nodeId }) => ({
+      const payload: TagRequest[] = rows.map(({ name, tagName, dataType, controlModuleId, opcUaServerConfigId, nodeId }) => ({
         name,
         tagName,
-        description,
         dataType,
         controlModuleId,
         opcUaServerConfigId,
@@ -73,10 +72,9 @@ export function TagHandler({ controlModuleId, useBrowseNodes }: Props) {
   const handleUpdate = async (rows: TagResponse[]) => {
     try {
       const ids = rows.map(({ id }) => id);
-      const payload: TagRequest[] = rows.map(({ name, tagName, description, dataType, controlModuleId, opcUaServerConfigId, nodeId }) => ({
+      const payload: TagRequest[] = rows.map(({ name, tagName, dataType, controlModuleId, opcUaServerConfigId, nodeId }) => ({
         name,
         tagName,
-        description,
         dataType,
         controlModuleId,
         opcUaServerConfigId,
@@ -110,7 +108,6 @@ export function TagHandler({ controlModuleId, useBrowseNodes }: Props) {
     id: 0,
     name: "",
     tagName: "",
-    description: "",
     dataType: TagDataType.STRING,
     controlModuleId: controlModuleId ?? 0,
     controlModuleName: "",

@@ -9,7 +9,6 @@ public record TagAudit(
                 Long id,
                 String name,
                 String tagName,
-                String description,
                 TagDataType dataType,
                 Long controlModuleId,
                 String controlModuleName,

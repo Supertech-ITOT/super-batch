@@ -23,23 +23,6 @@ export const tagColumns = ({ controlModuleOptions, opcUaServerOptions, useBrowse
     meta: { align: "center", inlineEditor: "text" },
   },
   {
-    accessorKey: "description",
-    header: "Description",
-    size: 500,
-    cell: ({ row }) => {
-      const desc = row.original.description;
-      return (
-        <span className="wrap-break-word whitespace-normal line-clamp-2 leading-5" title={desc}>
-          {desc}
-        </span>
-      );
-    },
-    meta: {
-      align: "left",
-      inlineEditor: "text",
-    },
-  },
-  {
     accessorKey: "dataType",
     header: "Data Type",
     cell: ({ row }) => toDisplayText(row.original.dataType),

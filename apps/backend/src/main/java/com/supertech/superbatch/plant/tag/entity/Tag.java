@@ -36,9 +36,6 @@ public class Tag {
     @Column(name = "node_id", length = 500)
     private String nodeId;
 
-    @Column(length = 500)
-    private String description;
-
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private TagDataType dataType;

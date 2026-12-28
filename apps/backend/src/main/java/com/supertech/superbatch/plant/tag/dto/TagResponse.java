@@ -9,7 +9,6 @@ public record TagResponse(
                 Long id,
                 String name,
                 String tagName,
-                String description,
                 TagDataType dataType,
                 Long controlModuleId,
                 String controlModuleName,

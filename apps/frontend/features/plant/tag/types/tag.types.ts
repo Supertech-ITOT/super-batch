@@ -11,7 +11,6 @@ export interface TagResponse {
   id: number;
   name: string;
   tagName: string;
-  description: string;
   dataType: TagDataType;
   controlModuleId: number;
   controlModuleName: string;
@@ -23,7 +22,6 @@ export interface TagResponse {
 export interface TagRequest {
   name: string;
   tagName: string;
-  description: string;
   dataType: TagDataType;
   controlModuleId: number;
   opcUaServerConfigId: number;

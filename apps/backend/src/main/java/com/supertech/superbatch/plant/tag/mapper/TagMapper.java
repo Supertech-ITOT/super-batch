@@ -16,7 +16,6 @@ public class TagMapper {
         return Tag.builder()
                 .name(request.name())
                 .tagName(request.tagName())
-                .description(request.description())
                 .dataType(request.dataType())
                 .controlModule(controlModule)
                 .opcUaServerConfig(opcUaServerConfig)
@@ -28,7 +27,6 @@ public class TagMapper {
             OpcUaServerConfig opcUaServerConfig) {
         tag.setName(request.name());
         tag.setTagName(request.tagName());
-        tag.setDescription(request.description());
         tag.setDataType(request.dataType());
         tag.setControlModule(controlModule);
         tag.setOpcUaServerConfig(opcUaServerConfig);
@@ -40,7 +38,6 @@ public class TagMapper {
                 .id(tag.getId())
                 .name(tag.getName())
                 .tagName(tag.getTagName())
-                .description(tag.getDescription())
                 .dataType(tag.getDataType())
                 .controlModuleId(tag.getControlModule().getId())
                 .controlModuleName(tag.getControlModule().getName())
@@ -55,7 +52,6 @@ public class TagMapper {
                 .id(tag.getId())
                 .name(tag.getName())
                 .tagName(tag.getTagName())
-                .description(tag.getDescription())
                 .dataType(tag.getDataType())
                 .controlModuleId(tag.getControlModule().getId())
                 .controlModuleName(tag.getControlModule().getName())
