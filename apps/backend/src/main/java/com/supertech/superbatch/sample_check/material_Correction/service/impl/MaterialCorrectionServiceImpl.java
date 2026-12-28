@@ -40,7 +40,7 @@ public class MaterialCorrectionServiceImpl implements MaterialCorrectionService 
 
         @Override
         @Transactional
-        @RequiresPermission(ModuleType.SAMPLE_CHECK)
+        @RequiresPermission(ModuleType.BATCH)
         public void create(MaterialCorrectionRequest request, Long id) {
                 Batch batch = batchRepository.findByIdWithRelation(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Batch not found."));

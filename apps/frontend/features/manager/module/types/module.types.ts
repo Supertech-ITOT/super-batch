@@ -19,11 +19,13 @@ import {
   Package,
   ClipboardCheck,
   ListChecks,
-  LucideClipboardCheck,
   Layers3,
   MessageCircleCode,
   LayoutDashboard,
   FileBarChart,
+  Tag,
+  SlidersHorizontal,
+  Server,
 } from "lucide-react";
 
 export enum ModuleType {
@@ -33,7 +35,6 @@ export enum ModuleType {
   RECIPE = "RECIPE",
   SCHEDULER = "SCHEDULER",
   AUDIT = "AUDIT",
-  SAMPLE_CHECK = "SAMPLE_CHECK",
   BATCH = "BATCH",
   REPORT = "REPORT",
 }
@@ -109,15 +110,6 @@ export const OperationRoutes: RouteType[] = [
     hide: false,
   },
   {
-    label: "Sample Check",
-    short: "Sample check",
-    path: "/PlantModel/check-parameter",
-    icon: LucideClipboardCheck,
-    module: ModuleType.SAMPLE_CHECK,
-    description: "Configure and manage sample checks, parameters, and quality verification requirements.",
-    hide: true,
-  },
-  {
     label: "Batch",
     short: "Batch",
     path: "/Batch",
@@ -127,7 +119,7 @@ export const OperationRoutes: RouteType[] = [
     hide: true,
   },
   {
-    label: "Reports",
+    label: "Batch Reports",
     short: "Reports",
     path: "/Report",
     icon: FileBarChart,
@@ -171,6 +163,10 @@ export const EntityItems = [
   { type: "CHECK_PARAMETER", label: "Check Parameter", icon: ListChecks },
   { type: "SAMPLE_CHECK", label: "Sample Check", icon: ClipboardCheck },
   { type: "MESSAGE", label: "Message", icon: MessageCircleCode },
+
+  { type: "OPCUA_SERVER_CONFIG", label: "OPCUA", icon: Server },
+  { type: "CONTROL_MODULE", label: "Control Module", icon: SlidersHorizontal },
+  { type: "TAG", label: "Tag", icon: Tag },
 ];
 
 export const EntityItemMap = Object.fromEntries(EntityItems.map((item) => [item.type, item]));

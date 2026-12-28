@@ -44,7 +44,7 @@ public class CheckParameterServiceImpl implements CheckParameterService {
 
     @Override
     @Transactional
-    @RequiresPermission(ModuleType.SAMPLE_CHECK)
+    @RequiresPermission(ModuleType.BATCH)
     public void create(CheckParameterRequest request) {
         if (checkParameterRepository.existsByNameIgnoreCaseAndDeletedFalse(request.name())) {
             throw new BadRequestException("Check parameter name already exists: " + request.name());
@@ -59,7 +59,7 @@ public class CheckParameterServiceImpl implements CheckParameterService {
 
     @Override
     @Transactional
-    @RequiresPermission(ModuleType.SAMPLE_CHECK)
+    @RequiresPermission(ModuleType.BATCH)
     public void update(Long id, CheckParameterRequest request) {
         CheckParameter checkParameter = checkParameterRepository.findByIdAndDeletedFalse(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Check parameter not found: " + id));
@@ -81,7 +81,7 @@ public class CheckParameterServiceImpl implements CheckParameterService {
 
     @Override
     @Transactional
-    @RequiresPermission(ModuleType.SAMPLE_CHECK)
+    @RequiresPermission(ModuleType.BATCH)
     public void delete(Long id, Long currentUserId) {
         CheckParameter checkParameter = checkParameterRepository.findByIdAndDeletedFalse(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Check parameter not found: " + id));
@@ -146,7 +146,7 @@ public class CheckParameterServiceImpl implements CheckParameterService {
         batchAuditService.save(
                 BatchAuditRequest.builder()
                         .entity(EntityType.CHECK_PARAMETER)
-                        .module(ModuleType.SAMPLE_CHECK)
+                        .module(ModuleType.BATCH)
                         .action(action)
                         .oldData(oldData)
                         .newData(newData)

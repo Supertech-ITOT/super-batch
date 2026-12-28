@@ -49,7 +49,7 @@ public class BatchCheckServiceImpl implements BatchCheckService {
 
         @Override
         @Transactional
-        @RequiresPermission(ModuleType.SAMPLE_CHECK)
+        @RequiresPermission(ModuleType.BATCH)
         public void create(BatchCheckRequest request, Long batchId) {
                 Batch batch = batchRepository.findByIdWithRelation(batchId)
                                 .orElseThrow(() -> new ResourceNotFoundException("Batch not found."));

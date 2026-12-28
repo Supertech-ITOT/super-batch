@@ -12,7 +12,7 @@ export const columns: ColumnDef<BatchAuditResponse>[] = [
   {
     id: "action",
     header: "Action",
-    size: 140,
+    size: 200,
     meta: {
       align: "center",
     },
@@ -28,7 +28,7 @@ export const columns: ColumnDef<BatchAuditResponse>[] = [
   {
     id: "entity",
     header: "Entity",
-    size: 150,
+    size: 200,
     meta: {
       align: "left",
     },
@@ -46,7 +46,7 @@ export const columns: ColumnDef<BatchAuditResponse>[] = [
   {
     id: "module",
     header: "Module",
-    size: 145,
+    size: 200,
     meta: {
       align: "left",
     },

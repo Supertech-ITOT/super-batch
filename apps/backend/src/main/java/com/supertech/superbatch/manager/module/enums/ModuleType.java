@@ -7,7 +7,6 @@ public enum ModuleType {
     RECIPE(3L),
     SCHEDULER(4L),
     AUDIT(5L),
-    SAMPLE_CHECK(6L),
     BATCH(7L),
     DASHBOARD(8L),
     REPORT(9L);
