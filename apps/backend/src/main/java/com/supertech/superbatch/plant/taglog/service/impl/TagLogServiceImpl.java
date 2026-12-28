@@ -31,7 +31,7 @@ public class TagLogServiceImpl implements TagLogService {
                 Pageable pageable = PageRequest.of(
                                 request.page(),
                                 request.size(),
-                                Sort.by(Sort.Order.desc("loggedAt"), Sort.Order.desc("id")));
+                                Sort.by(Sort.Order.desc("timestamp"), Sort.Order.desc("id")));
                 Specification<TagLog> specification = TagLogSpecification.hasTagName(request.tagName())
                                 .and(TagLogSpecification.hasControlModuleId(request.controlModuleId()))
                                 .and(TagLogSpecification.hasEquipmentId(request.equipmentId()))

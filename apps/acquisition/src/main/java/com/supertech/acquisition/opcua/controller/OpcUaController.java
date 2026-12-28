@@ -2,9 +2,12 @@ package com.supertech.acquisition.opcua.controller;
 
 import java.util.List;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import com.supertech.acquisition.common.dto.ApiResponse;
+import com.supertech.acquisition.common.exception.AccessDeniedException;
+import com.supertech.acquisition.opcua.cache.OpcUaHistorianCache;
 import com.supertech.acquisition.opcua.dto.OpcUaBrowseResponse;
 import com.supertech.acquisition.opcua.dto.OpcUaConnectionConfig;
 import com.supertech.acquisition.opcua.dto.OpcUaConnectionTestRequest;
@@ -27,6 +30,10 @@ public class OpcUaController {
     private final OpcUaConnectionService connectionService;
     private final OpcUaBrowseService browseService;
     private final OpcUaReadService readService;
+    private final OpcUaHistorianCache historianCache;
+
+    @Value("${gateway.services.internal-secret}")
+    private String internalSecret;
 
     @PostMapping("/test-connection")
     public ResponseEntity<ApiResponse<OpcUaConnectionTestResponse>> testConnection(
@@ -61,6 +68,16 @@ public class OpcUaController {
             @RequestParam List<Long> ids) {
         List<OpcUaServerStatusResponse> statuses = connectionService.getServerStatuses(ids);
         return ResponseEntity.ok(ApiResponse.success("OPC UA server statuses fetched successfully", statuses));
+    }
+
+    @PostMapping("/cache/refresh")
+    public ResponseEntity<ApiResponse<Void>> refreshCache(
+            @RequestHeader(value = "X-Internal-Service-Secret", required = false) String providedSecret) {
+        if (providedSecret == null || !internalSecret.equals(providedSecret)) {
+            throw new AccessDeniedException("Invalid internal service secret");
+        }
+        historianCache.refresh();
+        return ResponseEntity.ok(ApiResponse.success("OPC UA historian cache refreshed successfully", null));
     }
 
 }

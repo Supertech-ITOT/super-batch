@@ -18,7 +18,7 @@ public final class OnOffCalculator {
     private OnOffCalculator() {
     }
 
-    public record ParsedStateLog(LocalDateTime loggedAt, boolean on, boolean badQuality) {
+    public record ParsedStateLog(LocalDateTime timestamp, boolean on, boolean badQuality) {
     }
 
     public record ParseResult(List<ParsedStateLog> logs, int badQualityCount, int skippedCount) {
@@ -65,7 +65,7 @@ public final class OnOffCalculator {
                 skipped++;
                 continue;
             }
-            parsed.add(new ParsedStateLog(log.getLoggedAt(), state, isBad));
+            parsed.add(new ParsedStateLog(log.getTimestamp(), state, isBad));
         }
         return new ParseResult(parsed, bad, skipped);
     }
@@ -90,21 +90,21 @@ public final class OnOffCalculator {
         long longestSessionSeconds = 0;
 
         for (ParsedStateLog log : logs) {
-            if (log.loggedAt().isBefore(windowStart) || log.loggedAt().isAfter(effectiveEnd)) {
+            if (log.timestamp().isBefore(windowStart) || log.timestamp().isAfter(effectiveEnd)) {
                 continue;
             }
             if (!isOn && log.on()) {
                 isOn = true;
-                activeStart = log.loggedAt();
+                activeStart = log.timestamp();
                 totalStarts++;
             } else if (isOn && !log.on()) {
-                long duration = Math.max(0, Duration.between(activeStart, log.loggedAt()).getSeconds());
+                long duration = Math.max(0, Duration.between(activeStart, log.timestamp()).getSeconds());
                 sessions.add(OnOffSession.builder()
                         .tagId(tag.getId())
                         .name(tag.getName())
                         .tagName(tag.getTagName())
                         .startTime(activeStart)
-                        .endTime(log.loggedAt())
+                        .endTime(log.timestamp())
                         .durationSeconds(duration)
                         .durationHours(roundHours(duration))
                         .running(false)
@@ -159,13 +159,13 @@ public final class OnOffCalculator {
 
         int idx = 0;
         for (ParsedStateLog log : logs) {
-            while (idx < defs.size() && log.loggedAt().isAfter(defs.get(idx).endDateTime())) {
+            while (idx < defs.size() && log.timestamp().isAfter(defs.get(idx).endDateTime())) {
                 idx++;
             }
             if (idx >= defs.size()) {
                 break;
             }
-            if (!log.loggedAt().isBefore(defs.get(idx).startDateTime())) {
+            if (!log.timestamp().isBefore(defs.get(idx).startDateTime())) {
                 bucketPoints[idx]++;
                 if (log.badQuality()) {
                     bucketBad[idx]++;

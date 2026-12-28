@@ -11,5 +11,5 @@ public record TagLogResponse(
         String tagName,
         String value,
         String quality,
-        LocalDateTime loggedAt) {
+        LocalDateTime timestamp) {
 }

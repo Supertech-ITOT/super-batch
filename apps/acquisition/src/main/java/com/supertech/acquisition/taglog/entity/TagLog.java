@@ -26,6 +26,6 @@ public class TagLog {
     @Column(name = "quality", length = 50)
     private String quality;
 
-    @Column(name = "logged_at", nullable = false)
-    private LocalDateTime loggedAt;
+    @Column(name = "timestamp", nullable = false)
+    private LocalDateTime timestamp;
 }

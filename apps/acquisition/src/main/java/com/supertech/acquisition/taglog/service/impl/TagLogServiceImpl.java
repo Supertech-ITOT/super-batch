@@ -1,5 +1,7 @@
 package com.supertech.acquisition.taglog.service.impl;
 
+import java.util.List;
+
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -23,5 +25,17 @@ public class TagLogServiceImpl implements TagLogService {
     public void save(TagLogRequest request) {
         TagLog tagLog = tagLogMapper.toEntity(request);
         tagLogRepository.save(tagLog);
+    }
+
+    @Override
+    @Transactional
+    public void saveAll(List<TagLogRequest> requests) {
+        if (requests == null || requests.isEmpty()) {
+            return;
+        }
+        List<TagLog> entities = requests.stream()
+                .map(tagLogMapper::toEntity)
+                .toList();
+        tagLogRepository.saveAll(entities);
     }
 }

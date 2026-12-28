@@ -14,7 +14,7 @@ public class TagLogMapper {
                 .tagName(tagLog.getTag().getTagName())
                 .value(tagLog.getValue())
                 .quality(tagLog.getQuality())
-                .loggedAt(tagLog.getLoggedAt())
+                .timestamp(tagLog.getTimestamp())
                 .build();
     }
 }

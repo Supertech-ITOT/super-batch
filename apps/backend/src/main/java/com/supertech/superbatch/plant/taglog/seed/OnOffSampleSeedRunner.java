@@ -52,7 +52,7 @@ public class OnOffSampleSeedRunner implements ApplicationRunner {
         int created = 0;
 
         for (Tag tag : tags) {
-            if (tagLogRepository.findFirstByTagIdOrderByLoggedAtDesc(tag.getId()).isPresent()) {
+            if (tagLogRepository.findFirstByTagIdOrderByTimestampDesc(tag.getId()).isPresent()) {
                 continue;
             }
             List<TagLog> batch = new ArrayList<>();
@@ -70,14 +70,14 @@ public class OnOffSampleSeedRunner implements ApplicationRunner {
                             .tag(tag)
                             .value("1")
                             .quality(random.nextDouble() < 0.02 ? "BAD" : "GOOD")
-                            .loggedAt(startTs)
+                            .timestamp(startTs)
                             .build());
                     if (!stopTs.isAfter(now)) {
                         batch.add(TagLog.builder()
                                 .tag(tag)
                                 .value("0")
                                 .quality(random.nextDouble() < 0.02 ? "BAD" : "GOOD")
-                                .loggedAt(stopTs)
+                                .timestamp(stopTs)
                                 .build());
                     }
                 }

@@ -1,5 +1,7 @@
 package com.supertech.acquisition.opcua.service.impl;
 
+import java.util.List;
+
 import org.eclipse.milo.opcua.sdk.client.OpcUaClient;
 import org.eclipse.milo.opcua.sdk.client.nodes.UaNode;
 import org.eclipse.milo.opcua.stack.core.types.builtin.DataValue;
@@ -58,6 +60,22 @@ public class OpcUaReadServiceImpl implements OpcUaReadService {
 
         } catch (Exception e) {
             throw new RuntimeException("Failed to read OPC UA node", e);
+        }
+    }
+
+    @Override
+    public List<DataValue> readValues(Long serverConfigId, List<NodeId> nodeIds) {
+        if (nodeIds == null || nodeIds.isEmpty()) {
+            return List.of();
+        }
+        OpcUaClient client = clientManager.getClient(serverConfigId);
+        if (client == null) {
+            return List.of();
+        }
+        try {
+            return client.readValues(0.0, TimestampsToReturn.Both, nodeIds);
+        } catch (Exception e) {
+            throw new RuntimeException("Failed to batch read OPC UA nodes", e);
         }
     }
 

@@ -82,10 +82,10 @@ public class OnOffReportServiceImpl implements OnOffReportService {
         LocalDateTime prevEnd = currStart.minusNanos(1);
 
         Map<Long, List<TagLog>> currByTag = tagLogRepository
-                .findByTagIdInAndLoggedAtBetweenOrderByLoggedAtAsc(ids, currStart, currEnd)
+                .findByTagIdInAndTimestampBetweenOrderByTimestampAsc(ids, currStart, currEnd)
                 .stream().collect(Collectors.groupingBy(l -> l.getTag().getId()));
         Map<Long, List<TagLog>> prevByTag = includePrev
-                ? tagLogRepository.findByTagIdInAndLoggedAtBetweenOrderByLoggedAtAsc(ids, prevStart, prevEnd)
+                ? tagLogRepository.findByTagIdInAndTimestampBetweenOrderByTimestampAsc(ids, prevStart, prevEnd)
                         .stream().collect(Collectors.groupingBy(l -> l.getTag().getId()))
                 : Map.of();
 
@@ -143,7 +143,7 @@ public class OnOffReportServiceImpl implements OnOffReportService {
     }
 
     private Boolean resolveInitialState(Long tagId, LocalDateTime before) {
-        return tagLogRepository.findFirstByTagIdAndLoggedAtLessThanOrderByLoggedAtDesc(tagId, before)
+        return tagLogRepository.findFirstByTagIdAndTimestampLessThanOrderByTimestampDesc(tagId, before)
                 .map(log -> OnOffCalculator.parseState(log.getValue()))
                 .orElse(Boolean.FALSE);
     }

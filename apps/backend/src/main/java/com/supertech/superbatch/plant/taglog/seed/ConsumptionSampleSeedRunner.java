@@ -59,7 +59,7 @@ public class ConsumptionSampleSeedRunner implements ApplicationRunner {
 
         for (int t = 0; t < tags.size(); t++) {
             Tag tag = tags.get(t);
-            if (tagLogRepository.findFirstByTagIdOrderByLoggedAtDesc(tag.getId()).isPresent()) {
+            if (tagLogRepository.findFirstByTagIdOrderByTimestampDesc(tag.getId()).isPresent()) {
                 continue;
             }
             boolean isInt = tag.getDataType() == TagDataType.INTEGER;
@@ -87,7 +87,7 @@ public class ConsumptionSampleSeedRunner implements ApplicationRunner {
                             .tag(tag)
                             .value(val)
                             .quality(random.nextDouble() < 0.02 ? "BAD" : "GOOD")
-                            .loggedAt(ts)
+                            .timestamp(ts)
                             .build());
                 }
             }

@@ -18,7 +18,7 @@ public final class ConsumptionCalculator {
     private ConsumptionCalculator() {
     }
 
-    public record ParsedLog(LocalDateTime loggedAt, double value, boolean badQuality) {
+    public record ParsedLog(LocalDateTime timestamp, double value, boolean badQuality) {
     }
 
     public record ParseResult(List<ParsedLog> logs, int badQualityCount, int skippedCount) {
@@ -41,7 +41,7 @@ public final class ConsumptionCalculator {
             try {
                 double val = Double.parseDouble(log.getValue().trim());
                 if (Double.isFinite(val)) {
-                    parsed.add(new ParsedLog(log.getLoggedAt(), val, isBad));
+                    parsed.add(new ParsedLog(log.getTimestamp(), val, isBad));
                 } else {
                     skipped++;
                 }
@@ -118,13 +118,13 @@ public final class ConsumptionCalculator {
         Map<Integer, List<ParsedLog>> map = new HashMap<>();
         int idx = 0;
         for (ParsedLog log : logs) {
-            while (idx < defs.size() && log.loggedAt().isAfter(defs.get(idx).endDateTime())) {
+            while (idx < defs.size() && log.timestamp().isAfter(defs.get(idx).endDateTime())) {
                 idx++;
             }
             if (idx >= defs.size()) {
                 break;
             }
-            if (!log.loggedAt().isBefore(defs.get(idx).startDateTime())) {
+            if (!log.timestamp().isBefore(defs.get(idx).startDateTime())) {
                 map.computeIfAbsent(idx, k -> new ArrayList<>()).add(log);
             }
         }

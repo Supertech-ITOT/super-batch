@@ -13,7 +13,7 @@ public class TagLogMapper {
                 .tagId(request.tagId())
                 .value(request.value())
                 .quality(request.quality())
-                .loggedAt(request.loggedAt())
+                .timestamp(request.timestamp())
                 .build();
     }
 }

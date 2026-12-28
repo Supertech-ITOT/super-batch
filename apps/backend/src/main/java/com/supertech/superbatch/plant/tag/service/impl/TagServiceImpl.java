@@ -24,6 +24,7 @@ import com.supertech.superbatch.manager.user.repository.UserRepository;
 import com.supertech.superbatch.plant.controlmodule.entity.ControlModule;
 import com.supertech.superbatch.plant.controlmodule.repository.ControlModuleRepository;
 import com.supertech.superbatch.plant.opcua.entity.OpcUaServerConfig;
+import com.supertech.superbatch.plant.opcua.notifier.AcquisitionCacheNotifier;
 import com.supertech.superbatch.plant.opcua.repository.OpcUaServerConfigRepository;
 import com.supertech.superbatch.plant.tag.dto.BulkUpdateTagRequest;
 import com.supertech.superbatch.plant.tag.dto.TagAudit;
@@ -49,6 +50,7 @@ public class TagServiceImpl implements TagService {
     private final TagValidator tagValidator;
     private final BatchAuditService batchAuditService;
     private final OpcUaServerConfigRepository opcUaServerConfigRepository;
+    private final AcquisitionCacheNotifier acquisitionCacheNotifier;
 
     @Override
     @Transactional
@@ -62,6 +64,7 @@ public class TagServiceImpl implements TagService {
         Tag tag = tagMapper.toEntity(request, controlModule, opcUaServerConfig);
         tagRepository.save(tag);
         audit(BatchAuditAction.CREATED, null, tagMapper.copy(tag));
+        acquisitionCacheNotifier.notifyRefresh();
     }
 
     @Override
@@ -80,6 +83,7 @@ public class TagServiceImpl implements TagService {
                 .toList();
         tagRepository.saveAll(tags);
         tags.forEach(tag -> audit(BatchAuditAction.CREATED, null, tagMapper.copy(tag)));
+        acquisitionCacheNotifier.notifyRefresh();
     }
 
     @Override
@@ -117,6 +121,7 @@ public class TagServiceImpl implements TagService {
         tagMapper.updateEntity(tag, request, controlModule, opcUaServerConfig);
         tagRepository.save(tag);
         audit(BatchAuditAction.UPDATED, oldData, tagMapper.copy(tag));
+        acquisitionCacheNotifier.notifyRefresh();
     }
 
     @Override
@@ -127,6 +132,7 @@ public class TagServiceImpl implements TagService {
         Tag tag = getTag(id);
         audit(BatchAuditAction.DELETED, tagMapper.copy(tag), null);
         softDelete(tag, deletedBy, LocalDateTime.now());
+        acquisitionCacheNotifier.notifyRefresh();
     }
 
     @Override
@@ -141,6 +147,7 @@ public class TagServiceImpl implements TagService {
         }
         tags.forEach(tag -> audit(BatchAuditAction.DELETED, tagMapper.copy(tag), null));
         tags.forEach(tag -> softDelete(tag, deletedBy, deletedAt));
+        acquisitionCacheNotifier.notifyRefresh();
     }
 
     private void softDelete(Tag tag, User deletedBy, LocalDateTime deletedAt) {
@@ -291,6 +298,7 @@ public class TagServiceImpl implements TagService {
 
         // Save all updated tags.
         tagRepository.saveAll(tags);
+        acquisitionCacheNotifier.notifyRefresh();
     }
 
 }

@@ -10,21 +10,21 @@ import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import com.supertech.superbatch.plant.taglog.entity.TagLog;
 
 public interface TagLogRepository extends JpaRepository<TagLog, Long>, JpaSpecificationExecutor<TagLog> {
-    List<TagLog> findByTagIdOrderByLoggedAtDesc(Long tagId);
+    List<TagLog> findByTagIdOrderByTimestampDesc(Long tagId);
 
-    List<TagLog> findByTagIdAndLoggedAtBetweenOrderByLoggedAtDesc(
+    List<TagLog> findByTagIdAndTimestampBetweenOrderByTimestampDesc(
             Long tagId,
             LocalDateTime startDate,
             LocalDateTime endDate);
 
-    List<TagLog> findByTagIdInAndLoggedAtBetweenOrderByLoggedAtAsc(
+    List<TagLog> findByTagIdInAndTimestampBetweenOrderByTimestampAsc(
             List<Long> tagIds,
             LocalDateTime startDate,
             LocalDateTime endDate);
 
-    Optional<TagLog> findFirstByTagIdOrderByLoggedAtDesc(Long tagId);
+    Optional<TagLog> findFirstByTagIdOrderByTimestampDesc(Long tagId);
 
-    Optional<TagLog> findFirstByTagIdAndLoggedAtLessThanOrderByLoggedAtDesc(
+    Optional<TagLog> findFirstByTagIdAndTimestampLessThanOrderByTimestampDesc(
             Long tagId,
             LocalDateTime before);
 }

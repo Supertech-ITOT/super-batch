@@ -21,6 +21,7 @@ import com.supertech.superbatch.plant.opcua.dto.OpcUaServerConfigRequest;
 import com.supertech.superbatch.plant.opcua.dto.OpcUaServerConfigResponse;
 import com.supertech.superbatch.plant.opcua.entity.OpcUaServerConfig;
 import com.supertech.superbatch.plant.opcua.mapper.OpcUaServerConfigMapper;
+import com.supertech.superbatch.plant.opcua.notifier.AcquisitionCacheNotifier;
 import com.supertech.superbatch.plant.opcua.repository.OpcUaServerConfigRepository;
 import com.supertech.superbatch.plant.opcua.service.OpcUaServerConfigService;
 import com.supertech.superbatch.plant.opcua.validation.OpcUaServerConfigValidator;
@@ -38,6 +39,7 @@ public class OpcUaServerConfigServiceImpl implements OpcUaServerConfigService {
     private final OpcUaServerConfigValidator opcUaServerValidator;
     private final OpcUaServerConfigMapper opcUaServerConfigMapper;
     private final BatchAuditService batchAuditService;
+    private final AcquisitionCacheNotifier acquisitionCacheNotifier;
 
     @Override
     @Transactional
@@ -49,6 +51,7 @@ public class OpcUaServerConfigServiceImpl implements OpcUaServerConfigService {
         OpcUaServerConfig opcUaServerConfig = opcUaServerConfigMapper.toEntity(request);
         opcUaServerConfigRepository.save(opcUaServerConfig);
         audit(BatchAuditAction.CREATED, null, opcUaServerConfigMapper.copy(opcUaServerConfig));
+        acquisitionCacheNotifier.notifyRefresh();
     }
 
     @Override
@@ -66,6 +69,7 @@ public class OpcUaServerConfigServiceImpl implements OpcUaServerConfigService {
         opcUaServerConfigMapper.updateEntity(opcUaServerConfig, request);
         opcUaServerConfigRepository.save(opcUaServerConfig);
         audit(BatchAuditAction.UPDATED, oldData, opcUaServerConfigMapper.copy(opcUaServerConfig));
+        acquisitionCacheNotifier.notifyRefresh();
 
     }
 
@@ -96,6 +100,7 @@ public class OpcUaServerConfigServiceImpl implements OpcUaServerConfigService {
         opcUaServerConfig.setDeleted(true);
         opcUaServerConfig.setDeletedAt(LocalDateTime.now());
         opcUaServerConfig.setDeletedBy(user);
+        acquisitionCacheNotifier.notifyRefresh();
     }
 
     private OpcUaServerConfig getActiveConfig(Long id) {

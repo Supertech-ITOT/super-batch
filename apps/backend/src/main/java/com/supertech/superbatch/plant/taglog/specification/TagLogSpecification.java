@@ -38,12 +38,12 @@ public class TagLogSpecification {
     public static Specification<TagLog> loggedAfter(LocalDateTime startDate) {
         return (root, query, cb) -> startDate == null
                 ? cb.conjunction()
-                : cb.greaterThanOrEqualTo(root.get("loggedAt"), startDate);
+                : cb.greaterThanOrEqualTo(root.get("timestamp"), startDate);
     }
 
     public static Specification<TagLog> loggedBefore(LocalDateTime endDate) {
         return (root, query, cb) -> endDate == null
                 ? cb.conjunction()
-                : cb.lessThanOrEqualTo(root.get("loggedAt"), endDate);
+                : cb.lessThanOrEqualTo(root.get("timestamp"), endDate);
     }
 }

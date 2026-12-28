@@ -13,7 +13,7 @@ public record TagLogRequest(
 
         @Size(max = 50) String quality,
 
-        @NotNull LocalDateTime loggedAt
+        @NotNull LocalDateTime timestamp
 
 ) {
 }
