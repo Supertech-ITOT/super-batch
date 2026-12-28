@@ -82,7 +82,7 @@ export const columns: ColumnDef<ControlRecipeResponse>[] = [
         <div className="flex flex-wrap gap-1">
           <Badge variant="outline" className={`h-6 gap-1 px-2 text-[11px] ${getColorByText(row.original.recipe.unit.name)}`}>
             <Boxes />
-            {row.original.unit.name}
+            {row.original.unit.code}
           </Badge>
 
           <Badge variant="outline" className={`h-6 gap-1 px-2 text-[11px] ${getColorByText(row.original.recipe.product)}`}>

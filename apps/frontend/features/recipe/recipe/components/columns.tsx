@@ -35,13 +35,13 @@ export const columns: ColumnDef<RecipeResponse>[] = [
           </div>
 
           <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs text-muted-foreground">
-            <Badge variant="outline" className={`h-6 gap-1 px-2 text-[11px] ${getColorByText(recipe.materialRecipeResponse?.code)}`}>
-              <Package />
-              {recipe.materialRecipeResponse?.code ?? "-"}
-            </Badge>
             <Badge variant="outline" className={`h-6 gap-1 px-2 text-[11px] ${getColorByText(recipe.unitRecipeResponse?.code)}`}>
               <Boxes />
               {recipe.unitRecipeResponse?.code ?? "-"}
+            </Badge>
+            <Badge variant="outline" className={`h-6 gap-1 px-2 text-[11px] ${getColorByText(recipe.materialRecipeResponse?.code)}`}>
+              <Package />
+              {recipe.materialRecipeResponse?.name ?? "-"}
             </Badge>
             <Badge variant="outline" className={`h-6 gap-1 px-2 text-[11px] ${getColorByText(recipe.unitRecipeResponse?.recipeQuantityType)}`}>
               <Ruler />

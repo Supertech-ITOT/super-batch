@@ -142,7 +142,7 @@ export function DataTable<TData, TValue>({
               })}
             </colgroup>
             {/* Table Header */}
-            <TableHeader className="sticky top-0 bg-primary">
+            <TableHeader className="sticky top-0 z-10 bg-primary">
               {table.getHeaderGroups().map((group) => (
                 <TableRow key={group.id} className="hover:bg-primary">
                   {group.headers.map((header) => {
