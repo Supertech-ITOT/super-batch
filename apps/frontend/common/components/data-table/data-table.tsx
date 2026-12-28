@@ -2,13 +2,14 @@
 
 import { flexRender } from "@tanstack/react-table";
 import { Table, TableHead, TableHeader, TableRow } from "../ui/table";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { DataTableProps } from "./types";
 import { useDataTable } from "./hooks/use-data-table";
 import { useDataTableActions } from "./hooks/use-data-table-actions";
 import DataTablePagination from "./data-table-pagination";
 import DataTableBody from "./data-table-body";
 import DataTableToolbarActions from "./data-table-toolbar-actions";
+import DataTableConfigDialog from "./data-table-config-dialog";
 
 export function DataTable<TData, TValue>({
   columns,
@@ -47,7 +48,9 @@ export function DataTable<TData, TValue>({
   isUpdating = false,
   createValidationSchema,
   updateValidationSchema,
+  checkboxDialog,
 }: DataTableProps<TData, TValue>) {
+  const [dialogTarget, setDialogTarget] = useState<{ mode: "edit" | "add"; rowIndex: number; row: TData } | null>(null);
   // CRUD operations
   const actions = useDataTableActions({
     data,
@@ -212,6 +215,13 @@ export function DataTable<TData, TValue>({
               isRowSelected={isRowSelected}
               onNewRowsChange={actions.setNewRows}
               onCellChange={actions.handleCellChange}
+              checkboxDialogColumnId={checkboxDialog?.columnId}
+              onEditCheckboxDialogRequest={
+                checkboxDialog ? (row, rowIndex) => setDialogTarget({ mode: "edit", rowIndex, row }) : undefined
+              }
+              onAddCheckboxDialogRequest={
+                checkboxDialog ? (row, rowIndex) => setDialogTarget({ mode: "add", rowIndex, row }) : undefined
+              }
             />
           </Table>
         </div>
@@ -219,6 +229,26 @@ export function DataTable<TData, TValue>({
 
       {/* Pagination */}
       {showPagination && <DataTablePagination table={table} serverPagination={serverPagination} compact={compact} />}
+
+      {/* Reusable Checkbox Configuration Dialog */}
+      {checkboxDialog && (
+        <DataTableConfigDialog
+          open={dialogTarget !== null}
+          config={checkboxDialog}
+          initialValues={(dialogTarget?.row ?? {}) as Record<string, unknown>}
+          onConfirm={(values) => {
+            if (!dialogTarget) return;
+            const updates = { ...values, [checkboxDialog.columnId]: true } as Partial<TData>;
+            if (dialogTarget.mode === "edit") {
+              actions.handleRowChange(dialogTarget.rowIndex, updates);
+            } else {
+              actions.handleNewRowChange(dialogTarget.rowIndex, updates);
+            }
+            setDialogTarget(null);
+          }}
+          onCancel={() => setDialogTarget(null)}
+        />
+      )}
     </div>
   );
 }

@@ -9,6 +9,8 @@ import FeedbackState from "@/common/components/feedback-state";
 import { useEquipmentHierarchy } from "../../hooks/use-equipment-hierarchy";
 import { addParentIds, EquipmentHierarchyResponse } from "../../types/equipment-hierarchy-types";
 import { EQUIPMENT_TREE_CONFIG } from "./equipment-tree-config";
+import { EQUIPMENT_TREE_ACTIONS } from "./equipment-tree-action";
+import EquipmentTreeDialogs, { EquipmentTreeDialogState } from "./equipment-tree-dialogs";
 
 type EquipmentTreeViewProps = {
   onEquipmentSelect: (equipment: EquipmentHierarchyResponse) => void;
@@ -22,8 +24,18 @@ export default function EquipmentTreeView({ onEquipmentSelect, onControlModuleSe
 
   const [selectedNodeKey, setSelectedNodeKey] = useState<string | null>(null);
   const [search, setSearch] = useState("");
+  const [dialog, setDialog] = useState<EquipmentTreeDialogState>({
+    action: null,
+    node: null,
+  });
 
   const filteredData = useFilterTree<EquipmentHierarchyResponse>(hierarchy, search);
+
+  const handleAction = (action: string, node: EquipmentHierarchyResponse) => {
+    if (action === "addControlModule" || action === "addTag" || action === "delete") {
+      setDialog({ action, node });
+    }
+  };
 
   if (isLoading) return <Skeleton className="h-full" />;
 
@@ -42,7 +54,10 @@ export default function EquipmentTreeView({ onEquipmentSelect, onControlModuleSe
           <TreeView<EquipmentHierarchyResponse>
             data={filteredData}
             config={EQUIPMENT_TREE_CONFIG}
+            actions={EQUIPMENT_TREE_ACTIONS}
             selectedNodeKey={selectedNodeKey}
+            onSelect={(node) => setSelectedNodeKey(`${node.type}-${node.id}`)}
+            onAction={handleAction}
             onNodeClick={(node) => {
               setSelectedNodeKey(`${node.type}-${node.id}`);
 
@@ -57,6 +72,8 @@ export default function EquipmentTreeView({ onEquipmentSelect, onControlModuleSe
           />
         )}
       </div>
+
+      <EquipmentTreeDialogs dialog={dialog} onClose={() => setDialog({ action: null, node: null })} />
     </div>
   );
 }

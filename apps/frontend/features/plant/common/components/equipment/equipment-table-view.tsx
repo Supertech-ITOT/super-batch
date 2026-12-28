@@ -64,7 +64,7 @@ export default function EquipmentTableView({ equipmentId, controlModuleId }: Pro
           isUpdating={controlModuleTable.isUpdating}
           createEmptyRow={controlModuleTable.createEmptyRow}
           onSaveNewRows={controlModuleTable.handleSave}
-          rowClassName="h-14"
+          rowClassName="h-10"
           createValidationSchema={controlModuleSchema}
           updateValidationSchema={controlModuleSchema}
           toolbar={(table) => (
@@ -94,6 +94,7 @@ export default function EquipmentTableView({ equipmentId, controlModuleId }: Pro
           rowClassName="h-10"
           createValidationSchema={tagSchema}
           updateValidationSchema={tagSchema}
+          checkboxDialog={tagTable.checkboxDialog}
           toolbar={(table) => (
             <div className="flex items-center gap-2 justify-between">
               <DataTableSearch table={table} placeholder="Search tags..." />

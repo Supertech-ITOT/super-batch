@@ -40,6 +40,11 @@ export const opcUaServerConfigSchema = z
     securityPolicy: z.enum(OpcUaSecurityPolicy, {
       error: "Security policy is required",
     }),
+
+    scanRate: z
+      .number({ error: "Scan rate is required" })
+      .int("Scan rate must be a whole number")
+      .positive("Scan rate must be greater than 0"),
   })
   .superRefine((data, ctx) => {
     if (data.authenticationType === OpcUaAuthenticationType.USERNAME_PASSWORD) {
@@ -70,4 +75,5 @@ export const opcUaServerConfigDefaultValues: OpcUaServerConfigSchema = {
   username: "",
   password: "",
   securityPolicy: OpcUaSecurityPolicy.NONE,
+  scanRate: 1000,
 };

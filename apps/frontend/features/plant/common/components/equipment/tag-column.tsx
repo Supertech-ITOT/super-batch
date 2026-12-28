@@ -66,4 +66,21 @@ export const tagColumns = ({ controlModuleOptions, opcUaServerOptions, useBrowse
       getServerConfigId: (row) => row.opcUaServerConfigId,
     },
   },
+  {
+    accessorKey: "engineeringUnit",
+    header: "Eng. Unit",
+    cell: ({ row }) => row.original.engineeringUnit || "-",
+    meta: {
+      align: "center",
+      inlineEditor: "text",
+    },
+  },
+  {
+    accessorKey: "isHistorized",
+    header: "Historized",
+    meta: {
+      align: "center",
+      inlineEditor: "checkbox",
+    },
+  },
 ];

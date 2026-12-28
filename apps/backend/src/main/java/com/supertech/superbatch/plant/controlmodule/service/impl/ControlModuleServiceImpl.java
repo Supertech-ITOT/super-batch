@@ -53,7 +53,7 @@ public class ControlModuleServiceImpl implements ControlModuleService {
     @RequiresPermission(ModuleType.PLANT_MODEL)
     public void create(ControlModuleRequest request) {
         Equipment equipment = getEquipment(request.equipmentId());
-        controlModuleValidator.validateDuplicateName(equipment.getId(), request.name(), null);
+        controlModuleValidator.validateDuplicateName(request.name(), null);
         ControlModule controlModule = controlModuleMapper.toEntity(request, equipment);
         controlModuleRepository.save(controlModule);
         audit(BatchAuditAction.CREATED, null, controlModuleMapper.copy(controlModule));
@@ -66,7 +66,7 @@ public class ControlModuleServiceImpl implements ControlModuleService {
         List<ControlModule> controlModules = requests.stream()
                 .map(request -> {
                     Equipment equipment = getEquipment(request.equipmentId());
-                    controlModuleValidator.validateDuplicateName(equipment.getId(), request.name(), null);
+                    controlModuleValidator.validateDuplicateName(request.name(), null);
                     return controlModuleMapper.toEntity(request, equipment);
                 })
                 .toList();
@@ -102,7 +102,7 @@ public class ControlModuleServiceImpl implements ControlModuleService {
     public void update(Long id, ControlModuleRequest request) {
         ControlModule controlModule = getControlModule(id);
         Equipment equipment = getEquipment(request.equipmentId());
-        controlModuleValidator.validateDuplicateName(equipment.getId(), request.name(), id);
+        controlModuleValidator.validateDuplicateName(request.name(), id);
         ControlModuleAudit oldData = controlModuleMapper.copy(controlModule);
         controlModuleMapper.updateEntity(controlModule, request, equipment);
         controlModuleRepository.save(controlModule);
@@ -245,7 +245,6 @@ public class ControlModuleServiceImpl implements ControlModuleService {
                     controlModuleRequest.equipmentId());
 
             controlModuleValidator.validateDuplicateName(
-                    equipment.getId(),
                     controlModuleRequest.name(),
                     id);
 

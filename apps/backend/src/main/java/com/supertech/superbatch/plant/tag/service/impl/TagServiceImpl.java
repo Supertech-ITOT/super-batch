@@ -57,6 +57,8 @@ public class TagServiceImpl implements TagService {
         ControlModule controlModule = getControlModule(request.controlModuleId());
         OpcUaServerConfig opcUaServerConfig = getOpcUaServerConfig(request.opcUaServerConfigId());
         tagValidator.validateDuplicateTagName(controlModule.getId(), request.tagName(), null);
+        tagValidator.validateDuplicateNodeId(opcUaServerConfig.getId(), request.nodeId(), null);
+        tagValidator.validateHistorization(request);
         Tag tag = tagMapper.toEntity(request, controlModule, opcUaServerConfig);
         tagRepository.save(tag);
         audit(BatchAuditAction.CREATED, null, tagMapper.copy(tag));
@@ -71,6 +73,8 @@ public class TagServiceImpl implements TagService {
                     ControlModule controlModule = getControlModule(request.controlModuleId());
                     OpcUaServerConfig opcUaServerConfig = getOpcUaServerConfig(request.opcUaServerConfigId());
                     tagValidator.validateDuplicateTagName(controlModule.getId(), request.tagName(), null);
+                    tagValidator.validateDuplicateNodeId(opcUaServerConfig.getId(), request.nodeId(), null);
+                    tagValidator.validateHistorization(request);
                     return tagMapper.toEntity(request, controlModule, opcUaServerConfig);
                 })
                 .toList();
@@ -107,6 +111,8 @@ public class TagServiceImpl implements TagService {
         ControlModule controlModule = getControlModule(request.controlModuleId());
         OpcUaServerConfig opcUaServerConfig = getOpcUaServerConfig(request.opcUaServerConfigId());
         tagValidator.validateDuplicateTagName(controlModule.getId(), request.tagName(), id);
+        tagValidator.validateDuplicateNodeId(opcUaServerConfig.getId(), request.nodeId(), id);
+        tagValidator.validateHistorization(request);
         TagAudit oldData = tagMapper.copy(tag);
         tagMapper.updateEntity(tag, request, controlModule, opcUaServerConfig);
         tagRepository.save(tag);
@@ -238,8 +244,11 @@ public class TagServiceImpl implements TagService {
                         Function.identity()));
 
         if (opcUaServerConfigMap.size() != opcUaServerConfigIds.size()) {
+            Set<Long> missingIds = opcUaServerConfigIds.stream()
+                    .filter(configId -> !opcUaServerConfigMap.containsKey(configId))
+                    .collect(Collectors.toSet());
             throw new ResourceNotFoundException(
-                    "One or more OPC UA Server configurations not found.");
+                    "One or more OPC UA Server configurations not found: " + missingIds);
         }
 
         // Update tags and create audit records.
@@ -261,6 +270,11 @@ public class TagServiceImpl implements TagService {
                     controlModule.getId(),
                     tagRequest.tagName(),
                     id);
+            tagValidator.validateDuplicateNodeId(
+                    opcUaServerConfig.getId(),
+                    tagRequest.nodeId(),
+                    id);
+            tagValidator.validateHistorization(tagRequest);
 
             TagAudit oldData = tagMapper.copy(tag);
 

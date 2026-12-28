@@ -15,6 +15,7 @@ public record OpcUaServerConfigAudit(
         OpcUaAuthenticationType authenticationType,
         String username,
         OpcUaSecurityPolicy securityPolicy,
+        Integer scanRate,
         LocalDateTime createdAt,
         LocalDateTime updatedAt) {
 }

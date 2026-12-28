@@ -4,11 +4,12 @@ import { Controller, FieldErrors, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useEffect } from "react";
 import { toast } from "sonner";
-import { Globe, IdCardLanyardIcon, KeyRound, Server, ShieldCheck, User } from "lucide-react";
+import { Clock, Globe, IdCardLanyardIcon, KeyRound, Server, ShieldCheck, User } from "lucide-react";
 import { showApiError } from "@/common/lib/show-api-error";
 import { showFormError } from "@/common/lib/show-form-error";
 import FormDialog from "@/common/components/form/form-dialog";
 import { TextInput } from "@/common/components/form/text-input";
+import { NumberInput } from "@/common/components/form/number-input";
 import SearchableSelect from "@/common/components/form/searchable-select";
 import { OpcUaServerConfigResponse, OpcUaAuthenticationType, OpcUaSecurityPolicy } from "../types/opcua.types";
 import {
@@ -53,6 +54,7 @@ export default function UpdateOpcUaServerConfigDialog({ open, onClose, id }: Pro
       username: server.username ?? "",
       password: "",
       securityPolicy: server.securityPolicy,
+      scanRate: server.scanRate ?? 1000,
     });
   }, [open, server, reset]);
 
@@ -199,6 +201,19 @@ export default function UpdateOpcUaServerConfigDialog({ open, onClose, id }: Pro
               disabled={loading}
             />
           )}
+        />
+
+        {/* Scan Rate */}
+        <NumberInput
+          label="Scan Rate"
+          icon={Clock}
+          placeholder="1000"
+          min={1}
+          step={1}
+          suffix="ms"
+          disabled={loading}
+          value={watch("scanRate")}
+          {...register("scanRate", { valueAsNumber: true })}
         />
       </div>
     </FormDialog>

@@ -140,6 +140,17 @@ export default function OpcUaServerConfigCard({ server, connected, setDialog }: 
             {server.securityPolicy.replace("_", " ")}
           </span>
         </div>
+        {/* Scan Rate */}
+        <div className="flex items-center justify-between gap-3">
+          <span className="text-sm font-medium flex items-center gap-2">
+            <Clock size={15} />
+            Scan Rate:
+          </span>
+
+          <span className="text-xs font-mono font-semi-bold bg-muted-foreground/10 px-2 py-1 rounded-md whitespace-nowrap">
+            {server.scanRate ?? 1000} ms
+          </span>
+        </div>
       </div>
       <div className="px-4">
         <Separator className="w-3/4 mx-auto" />

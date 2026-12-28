@@ -17,7 +17,9 @@ public record OpcUaServerConfigRequest(
 
         @Size(max = 500, message = "Password cannot exceed 500 characters") String password,
 
-        @NotNull(message = "Security policy is required") OpcUaSecurityPolicy securityPolicy) {
+        @NotNull(message = "Security policy is required") OpcUaSecurityPolicy securityPolicy,
+
+        @Positive(message = "Scan rate must be greater than 0") Integer scanRate) {
 
     public OpcUaServerConfigRequest {
         if (name != null)
@@ -28,5 +30,7 @@ public record OpcUaServerConfigRequest(
             username = username.trim();
         if (password != null)
             password = password.trim();
+        if (scanRate == null)
+            scanRate = 1000;
     }
 }

@@ -19,6 +19,7 @@ export interface OpcUaServerConfigResponse {
   authenticationType: OpcUaAuthenticationType;
   username: string | null;
   securityPolicy: OpcUaSecurityPolicy;
+  scanRate: number;
   createdAt: string;
   updatedAt: string;
 }
@@ -30,6 +31,7 @@ export interface OpcUaServerConfigRequest {
   username?: string | null;
   password?: string | null;
   securityPolicy: OpcUaSecurityPolicy;
+  scanRate: number;
 }
 
 export interface OpcUaServerStatusResponse {

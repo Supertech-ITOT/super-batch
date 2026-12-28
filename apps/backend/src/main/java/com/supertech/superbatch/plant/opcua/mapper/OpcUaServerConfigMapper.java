@@ -23,6 +23,7 @@ public class OpcUaServerConfigMapper {
                 .authenticationType(config.getAuthenticationType())
                 .username(config.getUsername())
                 .securityPolicy(config.getSecurityPolicy())
+                .scanRate(config.getScanRate())
                 .createdAt(config.getCreatedAt())
                 .updatedAt(config.getUpdatedAt())
                 .build();
@@ -40,6 +41,7 @@ public class OpcUaServerConfigMapper {
                 .username(request.username())
                 .password(encryptedPassword)
                 .securityPolicy(request.securityPolicy())
+                .scanRate(request.scanRate() != null ? request.scanRate() : 1000)
                 .build();
     }
 
@@ -52,6 +54,7 @@ public class OpcUaServerConfigMapper {
             config.setPassword(aesEncryptionUtil.encrypt(request.password()));
         }
         config.setSecurityPolicy(request.securityPolicy());
+        config.setScanRate(request.scanRate() != null ? request.scanRate() : 1000);
     }
 
     public OpcUaServerConfigAudit copy(OpcUaServerConfig config) {
@@ -62,6 +65,7 @@ public class OpcUaServerConfigMapper {
                 .authenticationType(config.getAuthenticationType())
                 .username(config.getUsername())
                 .securityPolicy(config.getSecurityPolicy())
+                .scanRate(config.getScanRate())
                 .createdAt(config.getCreatedAt())
                 .updatedAt(config.getUpdatedAt())
                 .build();

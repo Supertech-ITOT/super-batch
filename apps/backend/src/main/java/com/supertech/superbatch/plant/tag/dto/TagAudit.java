@@ -1,5 +1,7 @@
 package com.supertech.superbatch.plant.tag.dto;
 
+import com.supertech.superbatch.plant.tag.enums.DeadbandType;
+import com.supertech.superbatch.plant.tag.enums.LoggingMode;
 import com.supertech.superbatch.plant.tag.enums.TagDataType;
 
 import lombok.Builder;
@@ -14,6 +16,14 @@ public record TagAudit(
                 String controlModuleName,
                 Long opcUaServerConfigId,
                 String opcUaServerConfigName,
-                String nodeId) {
+                String nodeId,
+                String engineeringUnit,
+                boolean isHistorized,
+                LoggingMode loggingMode,
+                Integer loggingInterval,
+                Double deadbandValue,
+                DeadbandType deadbandType,
+                String trueStateText,
+                String falseStateText) {
 
 }

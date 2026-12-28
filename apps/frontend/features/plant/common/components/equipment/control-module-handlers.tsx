@@ -33,9 +33,8 @@ export function ControlModuleHandler({ equipmentId }: Props) {
   const columns = useMemo(() => ControlModuleColumns(equipments ?? []), [equipments]);
   const handleSave = async (rows: ControlModuleResponse[]) => {
     try {
-      const payload = rows.map(({ name, description, controlModuleType, equipmentId }) => ({
+      const payload = rows.map(({ name, controlModuleType, equipmentId }) => ({
         name,
-        description,
         controlModuleType,
         equipmentId,
       }));
@@ -51,9 +50,8 @@ export function ControlModuleHandler({ equipmentId }: Props) {
   const handleUpdate = async (rows: ControlModuleResponse[]) => {
     try {
       const ids = rows.map(({ id }) => id);
-      const payload = rows.map(({ name, description, controlModuleType, equipmentId }) => ({
+      const payload = rows.map(({ name, controlModuleType, equipmentId }) => ({
         name,
-        description,
         controlModuleType,
         equipmentId,
       }));
@@ -82,7 +80,6 @@ export function ControlModuleHandler({ equipmentId }: Props) {
   const createEmptyRow = (): ControlModuleResponse => ({
     id: 0,
     name: "",
-    description: "",
     controlModuleType: ControlModuleType.OTHER,
     equipmentId: equipmentId ?? 0,
     equipmentName: "",

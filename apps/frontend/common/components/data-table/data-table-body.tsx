@@ -33,6 +33,9 @@ interface DataTableBodyProps<TData, TValue> {
 
   onNewRowsChange: (rows: TData[]) => void;
   onCellChange: (rowIndex: number, key: string, value: unknown) => void;
+  checkboxDialogColumnId?: string;
+  onEditCheckboxDialogRequest?: (row: TData, rowIndex: number) => void;
+  onAddCheckboxDialogRequest?: (row: TData, rowIndex: number) => void;
 }
 
 export default function DataTableBody<TData, TValue>({
@@ -59,6 +62,9 @@ export default function DataTableBody<TData, TValue>({
 
   onNewRowsChange,
   onCellChange,
+  checkboxDialogColumnId,
+  onEditCheckboxDialogRequest,
+  onAddCheckboxDialogRequest,
 }: DataTableBodyProps<TData, TValue>) {
   const emptyRows = showEmptyRows ? Math.max(0, pageSize - rows.length) : 0;
 
@@ -78,6 +84,8 @@ export default function DataTableBody<TData, TValue>({
                 compact={compact}
                 explicitSizeColumnIds={explicitSizeColumnIds}
                 onCellChange={(_, key, value) => onCellChange(row.index, key, value)}
+                checkboxDialogColumnId={checkboxDialogColumnId}
+                onCheckboxDialogRequest={onEditCheckboxDialogRequest}
               />
             ) : (
               <DataTableRow
@@ -99,6 +107,8 @@ export default function DataTableBody<TData, TValue>({
               rows={newRows}
               onChange={onNewRowsChange}
               enableSelection={Boolean(enableSelection || enableDelete)}
+              checkboxDialogColumnId={checkboxDialogColumnId}
+              onCheckboxDialogRequest={onAddCheckboxDialogRequest}
             />
           )}
 

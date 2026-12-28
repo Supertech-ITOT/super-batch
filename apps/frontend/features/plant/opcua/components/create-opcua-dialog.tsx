@@ -12,8 +12,9 @@ import { toast } from "sonner";
 import { showApiError } from "@/common/lib/show-api-error";
 import { showFormError } from "@/common/lib/show-form-error";
 import FormDialog from "@/common/components/form/form-dialog";
-import { Globe, IdCardLanyardIcon, KeyRound, Server, ShieldCheck, User } from "lucide-react";
+import { Clock, Globe, IdCardLanyardIcon, KeyRound, Server, ShieldCheck, User } from "lucide-react";
 import { TextInput } from "@/common/components/form/text-input";
+import { NumberInput } from "@/common/components/form/number-input";
 import SearchableSelect from "@/common/components/form/searchable-select";
 import { Button } from "@/common/components/ui/button";
 import { useTestOpcUaConnection } from "@/features/acquisition/hooks/use-opcua-test-connection";
@@ -196,6 +197,19 @@ export default function CreateOpcUaServerConfigDialog({ open, onClose }: Props) 
               disabled={loading}
             />
           )}
+        />
+
+        {/* Scan Rate */}
+        <NumberInput
+          label="Scan Rate"
+          icon={Clock}
+          placeholder="1000"
+          min={1}
+          step={1}
+          suffix="ms"
+          disabled={loading}
+          value={watch("scanRate")}
+          {...register("scanRate", { valueAsNumber: true })}
         />
       </div>
     </FormDialog>

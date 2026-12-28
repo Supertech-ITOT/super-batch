@@ -41,6 +41,10 @@ public class OpcUaServerConfig {
     @Column(nullable = false, length = 50)
     private OpcUaSecurityPolicy securityPolicy;
 
+    @Column(name = "scan_rate", nullable = false)
+    @Builder.Default
+    private Integer scanRate = 1000;
+
     @Column(nullable = false)
     @Builder.Default
     private boolean deleted = false;

@@ -28,4 +28,10 @@ public interface TagRepository extends JpaRepository<Tag, Long> {
 
     boolean existsByOpcUaServerConfigIdAndDeletedFalse(Long opcUaServerConfigId);
 
+    boolean existsByOpcUaServerConfigIdAndNodeIdAndDeletedFalse(
+            Long opcUaServerConfigId, String nodeId);
+
+    boolean existsByOpcUaServerConfigIdAndNodeIdAndDeletedFalseAndIdNot(
+            Long opcUaServerConfigId, String nodeId, Long id);
+
 }

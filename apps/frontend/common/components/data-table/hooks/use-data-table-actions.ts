@@ -89,6 +89,30 @@ export function useDataTableActions<TData>({
         });
     };
 
+    // UPDATE MULTIPLE FIELDS ON EXISTING ROW
+    const handleRowChange = (rowIndex: number, updates: Partial<TData>) => {
+        setModifiedRows((previous) => {
+            const currentRow = previous[rowIndex] ?? data[rowIndex];
+
+            if (!currentRow) return previous;
+
+            return {
+                ...previous,
+                [rowIndex]: {
+                    ...currentRow,
+                    ...updates,
+                },
+            };
+        });
+    };
+
+    // UPDATE MULTIPLE FIELDS ON NEW INLINE ROW
+    const handleNewRowChange = (rowIndex: number, updates: Partial<TData>) => {
+        setNewRows((previous) =>
+            previous.map((row, index) => (index === rowIndex ? { ...row, ...updates } : row))
+        );
+    };
+
     // UPDATE VALIDATION
     const handleUpdateRows = async () => {
         const rowsToUpdate = Object.values(modifiedRows);
@@ -145,6 +169,8 @@ export function useDataTableActions<TData>({
         handleAddRow,
         handleSaveRows,
         handleCellChange,
+        handleRowChange,
+        handleNewRowChange,
         handleUpdateRows,
         handleDeleteSelected,
     };

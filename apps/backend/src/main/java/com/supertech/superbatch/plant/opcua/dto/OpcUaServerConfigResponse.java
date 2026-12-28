@@ -15,6 +15,7 @@ public record OpcUaServerConfigResponse(
         OpcUaAuthenticationType authenticationType,
         String username,
         OpcUaSecurityPolicy securityPolicy,
+        Integer scanRate,
         LocalDateTime createdAt,
         LocalDateTime updatedAt) {
 }

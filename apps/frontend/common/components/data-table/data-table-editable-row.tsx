@@ -2,7 +2,10 @@
 
 import { useState } from "react";
 import { flexRender, Row } from "@tanstack/react-table";
+import { Settings2 } from "lucide-react";
 import { TableCell, TableRow } from "@/common/components/ui/table";
+import { Checkbox } from "@/common/components/ui/checkbox";
+import { Button } from "@/common/components/ui/button";
 import { Input } from "@/common/components/ui/input";
 import SearchableSelect from "../form/searchable-select";
 import OpcUaNodePicker from "../opcua-node-picker/opcua-node-picker";
@@ -18,6 +21,8 @@ interface DataTableEditableRowProps<TData> {
   compact?: boolean;
   explicitSizeColumnIds: Set<string>;
   onCellChange: (row: TData, key: string, value: unknown) => void;
+  checkboxDialogColumnId?: string;
+  onCheckboxDialogRequest?: (row: TData, rowIndex: number) => void;
 }
 
 export default function DataTableEditableRow<TData>({
@@ -29,6 +34,8 @@ export default function DataTableEditableRow<TData>({
   compact = false,
   explicitSizeColumnIds,
   onCellChange,
+  checkboxDialogColumnId,
+  onCheckboxDialogRequest,
 }: DataTableEditableRowProps<TData>) {
   const [editingCell, setEditingCell] = useState<string | null>(null);
 
@@ -45,7 +52,8 @@ export default function DataTableEditableRow<TData>({
         const editor = meta?.inlineEditor;
 
         const isEditing = editingCell === cell.id;
-        const isEditable = !!editor && cell.column.id !== "select";
+        const isCheckbox = editor === "checkbox";
+        const isEditable = !!editor && cell.column.id !== "select" && !isCheckbox;
 
         const value = cell.getValue();
 
@@ -83,6 +91,36 @@ export default function DataTableEditableRow<TData>({
           >
             {cell.column.id === "select" ? (
               <div className="flex justify-center items-center">{flexRender(cell.column.columnDef.cell, cell.getContext())}</div>
+            ) : isCheckbox ? (
+              <div
+                className="flex items-center justify-center gap-1.5"
+                onClick={(event) => event.stopPropagation()}
+              >
+                <Checkbox
+                  className="size-4 shrink-0"
+                  checked={Boolean(value)}
+                  onCheckedChange={(checked) => {
+                    const next = Boolean(checked);
+                    if (next && checkboxDialogColumnId === cell.column.id && onCheckboxDialogRequest) {
+                      onCheckboxDialogRequest(row.original, row.index);
+                      return;
+                    }
+                    handleChange(next);
+                  }}
+                />
+                {Boolean(value) && checkboxDialogColumnId === cell.column.id && onCheckboxDialogRequest && (
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    className="h-6 w-6 text-muted-foreground hover:text-primary"
+                    title="Configure"
+                    onClick={() => onCheckboxDialogRequest(row.original, row.index)}
+                  >
+                    <Settings2 className="size-3.5" />
+                  </Button>
+                )}
+              </div>
             ) : isEditing && editor === "text" ? (
               <Input
                 autoFocus

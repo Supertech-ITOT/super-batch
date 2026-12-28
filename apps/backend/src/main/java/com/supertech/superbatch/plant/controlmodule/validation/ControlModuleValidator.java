@@ -12,16 +12,13 @@ import lombok.RequiredArgsConstructor;
 public class ControlModuleValidator {
     private final ControlModuleRepository controlModuleRepository;
 
-    public void validateDuplicateName(Long equipmentId, String name, Long id) {
+    public void validateDuplicateName(String name, Long id) {
         boolean exists = id == null
-                ? controlModuleRepository
-                        .existsByEquipmentIdAndNameIgnoreCaseAndDeletedFalse(equipmentId, name)
-                : controlModuleRepository
-                        .existsByEquipmentIdAndNameIgnoreCaseAndDeletedFalseAndIdNot(
-                                equipmentId, name, id);
+                ? controlModuleRepository.existsByNameIgnoreCaseAndDeletedFalse(name)
+                : controlModuleRepository.existsByNameIgnoreCaseAndDeletedFalseAndIdNot(name, id);
 
         if (exists) {
-            throw new BadRequestException("Control module name already exists for this equipment");
+            throw new BadRequestException("Control module name already exists: " + name);
         }
     }
 }

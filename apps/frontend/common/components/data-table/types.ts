@@ -1,6 +1,7 @@
 import { ColumnDef, Table } from "@tanstack/react-table";
 import { LucideIcon } from "lucide-react";
 import z from "zod";
+import type { DataTableCheckboxDialogConfig } from "./data-table-config-dialog";
 
 export interface DataTableProps<TData, TValue> {
   columns: ColumnDef<TData, TValue>[];
@@ -45,6 +46,7 @@ export interface DataTableProps<TData, TValue> {
   fitContent?: boolean;
   createValidationSchema?: z.ZodType;
   updateValidationSchema?: z.ZodType;
+  checkboxDialog?: DataTableCheckboxDialogConfig;
 }
 
 export const alignClass = { left: "text-left", center: "text-center", right: "text-right" };

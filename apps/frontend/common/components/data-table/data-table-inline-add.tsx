@@ -2,9 +2,10 @@
 
 import { Input } from "@/common/components/ui/input";
 import { Button } from "@/common/components/ui/button";
+import { Checkbox } from "@/common/components/ui/checkbox";
 import { TableCell, TableRow } from "@/common/components/ui/table";
 import { ColumnDef } from "@tanstack/react-table";
-import { Trash2 } from "lucide-react";
+import { Settings2, Trash2 } from "lucide-react";
 import SearchableSelect from "../form/searchable-select";
 import OpcUaNodePicker from "../opcua-node-picker/opcua-node-picker";
 
@@ -13,6 +14,8 @@ interface DataTableInlineAddProps<TData, TValue> {
   rows: TData[];
   onChange: (rows: TData[]) => void;
   enableSelection?: boolean;
+  checkboxDialogColumnId?: string;
+  onCheckboxDialogRequest?: (row: TData, rowIndex: number) => void;
 }
 
 export default function DataTableInlineAdd<TData, TValue>({
@@ -20,6 +23,8 @@ export default function DataTableInlineAdd<TData, TValue>({
   rows,
   onChange,
   enableSelection = false,
+  checkboxDialogColumnId,
+  onCheckboxDialogRequest,
 }: DataTableInlineAddProps<TData, TValue>) {
   const updateCell = (rowIndex: number, key: string, value: unknown) => {
     onChange(rows.map((row, index) => (index === rowIndex ? ({ ...row, [key]: value } as TData) : row)));
@@ -95,6 +100,35 @@ export default function DataTableInlineAdd<TData, TValue>({
                       onChange={(newValue) => updateCell(rowIndex, key, newValue)}
                       useBrowseNodes={meta.useBrowseNodes}
                     />
+                  )}
+
+                  {meta?.inlineEditor === "checkbox" && (
+                    <div className="flex items-center justify-center gap-1.5">
+                      <Checkbox
+                        className="size-4 shrink-0"
+                        checked={Boolean(value)}
+                        onCheckedChange={(checked) => {
+                          const next = Boolean(checked);
+                          if (next && checkboxDialogColumnId === key && onCheckboxDialogRequest) {
+                            onCheckboxDialogRequest(row, rowIndex);
+                            return;
+                          }
+                          updateCell(rowIndex, key, next);
+                        }}
+                      />
+                      {Boolean(value) && checkboxDialogColumnId === key && onCheckboxDialogRequest && (
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="icon"
+                          className="h-6 w-6 text-muted-foreground hover:text-primary"
+                          title="Configure"
+                          onClick={() => onCheckboxDialogRequest(row, rowIndex)}
+                        >
+                          <Settings2 className="size-3.5" />
+                        </Button>
+                      )}
+                    </div>
                   )}
 
                   {!enableSelection && isLastCell && renderRemoveButton(rowIndex)}

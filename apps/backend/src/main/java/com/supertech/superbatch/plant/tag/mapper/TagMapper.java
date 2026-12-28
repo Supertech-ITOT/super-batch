@@ -13,6 +13,7 @@ import com.supertech.superbatch.plant.tag.entity.Tag;
 public class TagMapper {
 
     public Tag toEntity(TagRequest request, ControlModule controlModule, OpcUaServerConfig opcUaServerConfig) {
+        boolean historized = Boolean.TRUE.equals(request.isHistorized());
         return Tag.builder()
                 .name(request.name())
                 .tagName(request.tagName())
@@ -20,17 +21,34 @@ public class TagMapper {
                 .controlModule(controlModule)
                 .opcUaServerConfig(opcUaServerConfig)
                 .nodeId(request.nodeId())
+                .engineeringUnit(request.engineeringUnit())
+                .isHistorized(historized)
+                .loggingMode(historized ? request.loggingMode() : null)
+                .loggingInterval(historized ? request.loggingInterval() : null)
+                .deadbandValue(historized ? request.deadbandValue() : null)
+                .deadbandType(historized ? request.deadbandType() : null)
+                .trueStateText(historized ? request.trueStateText() : null)
+                .falseStateText(historized ? request.falseStateText() : null)
                 .build();
     }
 
     public void updateEntity(Tag tag, TagRequest request, ControlModule controlModule,
             OpcUaServerConfig opcUaServerConfig) {
+        boolean historized = Boolean.TRUE.equals(request.isHistorized());
         tag.setName(request.name());
         tag.setTagName(request.tagName());
         tag.setDataType(request.dataType());
         tag.setControlModule(controlModule);
         tag.setOpcUaServerConfig(opcUaServerConfig);
         tag.setNodeId(request.nodeId());
+        tag.setEngineeringUnit(request.engineeringUnit());
+        tag.setHistorized(historized);
+        tag.setLoggingMode(historized ? request.loggingMode() : null);
+        tag.setLoggingInterval(historized ? request.loggingInterval() : null);
+        tag.setDeadbandValue(historized ? request.deadbandValue() : null);
+        tag.setDeadbandType(historized ? request.deadbandType() : null);
+        tag.setTrueStateText(historized ? request.trueStateText() : null);;;
+        tag.setFalseStateText(historized ? request.falseStateText() : null);
     }
 
     public TagResponse toResponse(Tag tag) {
@@ -44,6 +62,14 @@ public class TagMapper {
                 .opcUaServerConfigId(tag.getOpcUaServerConfig().getId())
                 .opcUaServerConfigName(tag.getOpcUaServerConfig().getName())
                 .nodeId(tag.getNodeId())
+                .engineeringUnit(tag.getEngineeringUnit())
+                .isHistorized(tag.isHistorized())
+                .loggingMode(tag.getLoggingMode())
+                .loggingInterval(tag.getLoggingInterval())
+                .deadbandValue(tag.getDeadbandValue())
+                .deadbandType(tag.getDeadbandType())
+                .trueStateText(tag.getTrueStateText())
+                .falseStateText(tag.getFalseStateText())
                 .build();
     }
 
@@ -58,6 +84,14 @@ public class TagMapper {
                 .opcUaServerConfigId(tag.getOpcUaServerConfig().getId())
                 .opcUaServerConfigName(tag.getOpcUaServerConfig().getName())
                 .nodeId(tag.getNodeId())
+                .engineeringUnit(tag.getEngineeringUnit())
+                .isHistorized(tag.isHistorized())
+                .loggingMode(tag.getLoggingMode())
+                .loggingInterval(tag.getLoggingInterval())
+                .deadbandValue(tag.getDeadbandValue())
+                .deadbandType(tag.getDeadbandType())
+                .trueStateText(tag.getTrueStateText())
+                .falseStateText(tag.getFalseStateText())
                 .build();
     }
 }

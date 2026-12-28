@@ -14,7 +14,6 @@ public class ControlModuleMapper {
     public ControlModule toEntity(ControlModuleRequest request, Equipment equipment) {
         return ControlModule.builder()
                 .name(request.name())
-                .description(request.description())
                 .controlModuleType(request.controlModuleType())
                 .equipment(equipment)
                 .build();
@@ -22,7 +21,6 @@ public class ControlModuleMapper {
 
     public void updateEntity(ControlModule controlModule, ControlModuleRequest request, Equipment equipment) {
         controlModule.setName(request.name());
-        controlModule.setDescription(request.description());
         controlModule.setControlModuleType(request.controlModuleType());
         controlModule.setEquipment(equipment);
     }
@@ -31,7 +29,6 @@ public class ControlModuleMapper {
         return ControlModuleResponse.builder()
                 .id(controlModule.getId())
                 .name(controlModule.getName())
-                .description(controlModule.getDescription())
                 .controlModuleType(controlModule.getControlModuleType())
                 .equipmentId(controlModule.getEquipment().getId())
                 .equipmentName(controlModule.getEquipment().getName())
@@ -42,7 +39,6 @@ public class ControlModuleMapper {
         return ControlModuleAudit.builder()
                 .id(controlModule.getId())
                 .name(controlModule.getName())
-                .description(controlModule.getDescription())
                 .controlModuleType(controlModule.getControlModuleType())
                 .equipmentId(controlModule.getEquipment().getId())
                 .equipmentName(controlModule.getEquipment().getName())

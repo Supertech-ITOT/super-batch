@@ -17,9 +17,9 @@ public interface ControlModuleRepository extends JpaRepository<ControlModule, Lo
 
         Optional<ControlModule> findByIdAndDeletedFalse(Long id);
 
-        boolean existsByEquipmentIdAndNameIgnoreCaseAndDeletedFalse(Long equipmentId, String name);
+        boolean existsByNameIgnoreCaseAndDeletedFalse(String name);
 
-        boolean existsByEquipmentIdAndNameIgnoreCaseAndDeletedFalseAndIdNot(Long equipmentId, String name, Long id);
+        boolean existsByNameIgnoreCaseAndDeletedFalseAndIdNot(String name, Long id);
 
         List<ControlModule> findByEquipmentIdInAndDeletedFalse(Collection<Long> equipmentIds);
 

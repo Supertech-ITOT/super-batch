@@ -22,54 +22,54 @@ import lombok.RequiredArgsConstructor;
 @RequiresLicense()
 public class EquipmentHierarchyServiceImpl implements EquipmentHierarchyService {
 
-    private final EquipmentRepository equipmentRepository;
+        private final EquipmentRepository equipmentRepository;
 
-    @Override
-    public List<EquipmentHierarchyResponse> getHierarchy() {
+        @Override
+        public List<EquipmentHierarchyResponse> getHierarchy() {
 
-        return equipmentRepository.findAllHierarchy()
-                .stream()
-                .map(this::mapEquipment)
-                .toList();
-    }
-
-    private EquipmentHierarchyResponse mapEquipment(Equipment equipment) {
-
-        return EquipmentHierarchyResponse.builder()
-                .id(equipment.getId())
-                .name(equipment.getName())
-                .type("equipment")
-                .children(equipment.getControlModules() == null
-                        ? List.of()
-                        : equipment.getControlModules()
+                return equipmentRepository.findAllHierarchy()
                                 .stream()
-                                .filter(cm -> !cm.isDeleted())
-                                .map(this::mapControlModule)
-                                .toList())
-                .build();
-    }
+                                .map(this::mapEquipment)
+                                .toList();
+        }
 
-    private EquipmentHierarchyResponse mapControlModule(ControlModule controlModule) {
-        return EquipmentHierarchyResponse.builder()
-                .id(controlModule.getId())
-                .name(controlModule.getName())
-                .type("controlModule")
-                .children(controlModule.getTags() == null
-                        ? List.of()
-                        : controlModule.getTags()
-                                .stream()
-                                .filter(tag -> !tag.isDeleted())
-                                .map(this::mapTag)
-                                .toList())
-                .build();
-    }
+        private EquipmentHierarchyResponse mapEquipment(Equipment equipment) {
 
-    private EquipmentHierarchyResponse mapTag(Tag tag) {
-        return EquipmentHierarchyResponse.builder()
-                .id(tag.getId())
-                .name(tag.getName())
-                .type("tag")
-                .children(List.of())
-                .build();
-    }
+                return EquipmentHierarchyResponse.builder()
+                                .id(equipment.getId())
+                                .name(equipment.getName())
+                                .type("equipment")
+                                .children(equipment.getControlModules() == null
+                                                ? List.of()
+                                                : equipment.getControlModules()
+                                                                .stream()
+                                                                .filter(cm -> !cm.isDeleted())
+                                                                .map(this::mapControlModule)
+                                                                .toList())
+                                .build();
+        }
+
+        private EquipmentHierarchyResponse mapControlModule(ControlModule controlModule) {
+                return EquipmentHierarchyResponse.builder()
+                                .id(controlModule.getId())
+                                .name(controlModule.getName())
+                                .type("controlModule")
+                                .children(controlModule.getTags() == null
+                                                ? List.of()
+                                                : controlModule.getTags()
+                                                                .stream()
+                                                                .filter(tag -> !tag.isDeleted())
+                                                                .map(this::mapTag)
+                                                                .toList())
+                                .build();
+        }
+
+        private EquipmentHierarchyResponse mapTag(Tag tag) {
+                return EquipmentHierarchyResponse.builder()
+                                .id(tag.getId())
+                                .name(tag.getTagName())
+                                .type("tag")
+                                .children(List.of())
+                                .build();
+        }
 }
