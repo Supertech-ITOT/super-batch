@@ -10,6 +10,7 @@ import { ControlModuleHandler } from "./control-module-handlers";
 import { TagHandler } from "./tag-handlers";
 import { controlModuleSchema } from "@/features/plant/control-module/schema/control-module-schema";
 import { tagSchema } from "@/features/plant/tag/schema/tag-schema";
+import DataTableSearch from "@/common/components/data-table/data-table-search";
 
 type Props = {
   equipmentId?: number;
@@ -66,7 +67,12 @@ export default function EquipmentTableView({ equipmentId, controlModuleId }: Pro
           rowClassName="h-14"
           createValidationSchema={controlModuleSchema}
           updateValidationSchema={controlModuleSchema}
-          toolbar={(table) => selectionType}
+          toolbar={(table) => (
+            <div className="flex items-center gap-2 justify-between">
+              <DataTableSearch table={table} placeholder="Search control modules..." />
+              {selectionType}
+            </div>
+          )}
           pageSize={15}
         />
       ) : (
@@ -88,7 +94,12 @@ export default function EquipmentTableView({ equipmentId, controlModuleId }: Pro
           rowClassName="h-10"
           createValidationSchema={tagSchema}
           updateValidationSchema={tagSchema}
-          toolbar={(table) => selectionType}
+          toolbar={(table) => (
+            <div className="flex items-center gap-2 justify-between">
+              <DataTableSearch table={table} placeholder="Search tags..." />
+              {selectionType}
+            </div>
+          )}
           pageSize={15}
         />
       )}
