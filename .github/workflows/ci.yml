@@ -26,6 +26,12 @@ jobs:
           cache: maven
           cache-dependency-path: apps/${{ matrix.service }}/pom.xml
 
+      - name: Install common library
+        working-directory: apps/common
+        run: |
+          chmod +x mvnw
+          ./mvnw -B -DskipTests install
+
       - name: Compile ${{ matrix.service }}
         working-directory: apps/${{ matrix.service }}
         run: |

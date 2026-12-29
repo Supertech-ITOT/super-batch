@@ -58,6 +58,15 @@ jobs:
             choco install innosetup -y --no-progress
           }
 
+      - name: Install common library
+        shell: pwsh
+        run: |
+          Write-Host "=== Installing common ==="
+          Push-Location "apps/common"
+          .\mvnw.cmd -B clean install -DskipTests
+          if ($LASTEXITCODE -ne 0) { throw "Maven install failed for common" }
+          Pop-Location
+
       - name: Build Java services (backend, acquisition, gateway)
         shell: pwsh
         run: |
