@@ -1,6 +1,6 @@
 "use client";
 
-import { LayoutGrid, LucideClipboardCheck, MessageSquareQuoteIcon, Network, Package, Server, SlidersHorizontal, Workflow } from "lucide-react";
+import { Database, LayoutGrid, LucideClipboardCheck, MessageSquareQuoteIcon, Network, Package, Server, SlidersHorizontal, Workflow } from "lucide-react";
 
 import CommonTabs, { TabItem } from "@/common/components/common-tabs";
 
@@ -39,6 +39,11 @@ const tabs: TabItem[] = [
     label: "Control Module",
     path: "/PlantModel/control-module/",
     icon: SlidersHorizontal,
+  },
+  {
+    label: "Storage",
+    path: "/PlantModel/storage/",
+    icon: Database,
   },
 ];
 

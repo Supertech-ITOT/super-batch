@@ -1,21 +1,21 @@
 "use client";
 
 import { BadgeCheck, UserCircle } from "lucide-react";
-import CommonTabs, { TabItem, } from "@/common/components/common-tabs";
+import CommonTabs, { TabItem } from "@/common/components/common-tabs";
 
 const tabs: TabItem[] = [
-    {
-        label: "Profile",
-        path: "/Setting/profile/",
-        icon: UserCircle,
-    },
-    {
-        label: "Application",
-        path: "/Setting/application/",
-        icon: BadgeCheck,
-    },
+  {
+    label: "Profile",
+    path: "/Setting/profile/",
+    icon: UserCircle,
+  },
+  {
+    label: "Application",
+    path: "/Setting/application/",
+    icon: BadgeCheck,
+  },
 ];
 
 export default function SettingTab() {
-    return <CommonTabs tabs={tabs} />;
+  return <CommonTabs tabs={tabs} />;
 }
