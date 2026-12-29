@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { queryKeys } from "@/features/common/hooks/query-keys";
 import {
   createDbBackup,
   deleteDbBackupFile,
@@ -25,6 +26,7 @@ export const useUpdateStorageRetention = () => {
     mutationFn: updateDataRetention,
     onSuccess: (res) => {
       queryClient.setQueryData(QUERY_KEY, res.data);
+      void queryClient.invalidateQueries({ queryKey: queryKeys.audits.all });
     },
   });
 };
@@ -35,6 +37,7 @@ export const useCreateDbBackup = () => {
     mutationFn: createDbBackup,
     onSuccess: (res) => {
       queryClient.setQueryData(QUERY_KEY, res.data);
+      void queryClient.invalidateQueries({ queryKey: queryKeys.audits.all });
     },
   });
 };
@@ -45,6 +48,7 @@ export const useDeleteDbBackup = () => {
     mutationFn: deleteDbBackupFile,
     onSuccess: (res) => {
       queryClient.setQueryData(QUERY_KEY, res.data);
+      void queryClient.invalidateQueries({ queryKey: queryKeys.audits.all });
     },
   });
 };

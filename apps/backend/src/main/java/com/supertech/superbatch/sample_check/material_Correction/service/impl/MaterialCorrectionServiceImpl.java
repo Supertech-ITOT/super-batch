@@ -1,10 +1,14 @@
 package com.supertech.superbatch.sample_check.material_correction.service.impl;
 
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.supertech.superbatch.audit.dto.BatchAuditRequest;
+import com.supertech.superbatch.audit.enums.BatchAuditAction;
+import com.supertech.superbatch.audit.service.BatchAuditService;
 import com.supertech.superbatch.batch.batch.entity.Batch;
 import com.supertech.superbatch.batch.batch.repository.BatchRepository;
 import com.supertech.superbatch.batch.batch_sop.entity.BatchSOP;
@@ -13,6 +17,7 @@ import com.supertech.superbatch.batch.batch_sop.repository.BatchSOPRepository;
 import com.supertech.superbatch.common.exception.BadRequestException;
 import com.supertech.superbatch.common.exception.ResourceNotFoundException;
 import com.supertech.superbatch.manager.license.annotation.RequiresLicense;
+import com.supertech.superbatch.manager.module.enums.EntityType;
 import com.supertech.superbatch.manager.module.enums.ModuleType;
 import com.supertech.superbatch.manager.permission.annotation.RequiresPermission;
 import com.supertech.superbatch.plant.material.entity.Material;
@@ -37,6 +42,7 @@ public class MaterialCorrectionServiceImpl implements MaterialCorrectionService 
         private final BatchSOPRepository batchSOPRepository;
         private final MaterialRepository materialRepository;
         private final MaterialCorrectionMapper materialCorrectionMapper;
+        private final BatchAuditService batchAuditService;
 
         @Override
         @Transactional
@@ -64,6 +70,18 @@ public class MaterialCorrectionServiceImpl implements MaterialCorrectionService 
                 MaterialCorrection correction = materialCorrectionMapper.toEntity(batch, batchSOP, material,
                                 request.qty(), loop);
                 materialCorrectionRepository.save(correction);
+
+                batchAuditService.save(BatchAuditRequest.builder()
+                                .entity(EntityType.MATERIAL_CORRECTION)
+                                .module(ModuleType.BATCH)
+                                .action(BatchAuditAction.CREATED)
+                                .newData(Map.of(
+                                                "batchNo", batch.getBatchNo(),
+                                                "stepNo", batchSOP.getStepNo(),
+                                                "material", material.getName(),
+                                                "qty", request.qty(),
+                                                "loop", loop))
+                                .build());
         }
 
         @Override

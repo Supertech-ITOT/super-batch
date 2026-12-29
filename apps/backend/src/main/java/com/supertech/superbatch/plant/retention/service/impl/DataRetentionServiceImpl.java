@@ -6,6 +6,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -14,9 +15,13 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.supertech.superbatch.audit.dto.BatchAuditRequest;
+import com.supertech.superbatch.audit.enums.BatchAuditAction;
+import com.supertech.superbatch.audit.service.BatchAuditService;
 import com.supertech.superbatch.common.exception.BadRequestException;
 import com.supertech.superbatch.common.exception.ResourceNotFoundException;
 import com.supertech.superbatch.manager.license.annotation.RequiresLicense;
+import com.supertech.superbatch.manager.module.enums.EntityType;
 import com.supertech.superbatch.manager.module.enums.ModuleType;
 import com.supertech.superbatch.manager.permission.annotation.RequiresPermission;
 import com.supertech.superbatch.plant.retention.dto.DataRetentionRequest;
@@ -45,6 +50,7 @@ public class DataRetentionServiceImpl implements DataRetentionService {
     private final DataRetentionConfigRepository configRepository;
     private final DataRetentionMapper configMapper;
     private final DatabaseBackupService databaseBackupService;
+    private final BatchAuditService batchAuditService;
     private final JdbcTemplate jdbcTemplate;
 
     @Override
@@ -115,14 +121,26 @@ public class DataRetentionServiceImpl implements DataRetentionService {
         }
 
         DataRetentionConfig config = getConfig();
+        int oldMonths = config.getRetentionMonths();
         config.setRetentionMonths(request.retentionMonths());
         configRepository.save(config);
+
+        audit(
+                EntityType.DATA_RETENTION,
+                BatchAuditAction.UPDATED,
+                Map.of("retentionMonths", oldMonths),
+                Map.of("retentionMonths", request.retentionMonths()));
         return getStatus();
     }
 
     @Override
     public DataRetentionResponse createDbBackup() {
-        databaseBackupService.runBackup();
+        Path created = databaseBackupService.runBackup();
+        audit(
+                EntityType.DATABASE_BACKUP,
+                BatchAuditAction.CREATED,
+                null,
+                Map.of("fileName", created.getFileName().toString()));
         return getStatus();
     }
 
@@ -134,7 +152,22 @@ public class DataRetentionServiceImpl implements DataRetentionService {
     @Override
     public DataRetentionResponse deleteDbBackup(String fileName) {
         databaseBackupService.deleteBackupFile(fileName);
+        audit(
+                EntityType.DATABASE_BACKUP,
+                BatchAuditAction.DELETED,
+                Map.of("fileName", fileName),
+                null);
         return getStatus();
+    }
+
+    private void audit(EntityType entity, BatchAuditAction action, Object oldData, Object newData) {
+        batchAuditService.save(BatchAuditRequest.builder()
+                .entity(entity)
+                .module(ModuleType.PLANT_MODEL)
+                .action(action)
+                .oldData(oldData)
+                .newData(newData)
+                .build());
     }
 
     private DataRetentionConfig getConfig() {

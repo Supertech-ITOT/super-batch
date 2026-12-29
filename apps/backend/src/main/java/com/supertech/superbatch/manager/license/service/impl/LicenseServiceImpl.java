@@ -5,12 +5,16 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.Map;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.supertech.superbatch.audit.dto.BatchAuditRequest;
+import com.supertech.superbatch.audit.enums.BatchAuditAction;
+import com.supertech.superbatch.audit.service.BatchAuditService;
 import com.supertech.superbatch.common.dto.ApiResponse;
 import com.supertech.superbatch.common.exception.BadRequestException;
 import com.supertech.superbatch.common.exception.ResourceNotFoundException;
@@ -29,6 +33,9 @@ import com.supertech.superbatch.manager.license.service.LicenseFileStorageServic
 import com.supertech.superbatch.manager.license.service.LicenseService;
 import com.supertech.superbatch.manager.license.service.MachineFingerprintService;
 import com.supertech.superbatch.manager.license.validation.LicenseValidator;
+import com.supertech.superbatch.manager.module.enums.EntityType;
+import com.supertech.superbatch.manager.module.enums.ModuleType;
+import com.supertech.superbatch.manager.permission.annotation.RequiresPermission;
 import com.supertech.superbatch.plant.unit.repository.UnitRepository;
 
 import lombok.RequiredArgsConstructor;
@@ -45,6 +52,7 @@ public class LicenseServiceImpl implements LicenseService {
     private final LicenseServerClient licenseServerClient;
     private final LicenseValidator licenseValidator;
     private final UnitRepository unitRepository;
+    private final BatchAuditService batchAuditService;
 
     @Override
     public LicenseResponse get() {
@@ -86,6 +94,7 @@ public class LicenseServiceImpl implements LicenseService {
 
     @Override
     @Transactional
+    @RequiresPermission(ModuleType.MANAGER)
     public LicenseResponse activateOfflineLicense(MultipartFile licenseFile) {
         try {
             byte[] fileBytes = licenseFile.getBytes();
@@ -99,12 +108,20 @@ public class LicenseServiceImpl implements LicenseService {
             }
             validateDuplicateLicense(payload);
 
+            String previousLicenseNo = oldLicense != null ? oldLicense.getLicenseNumber() : null;
             if (oldLicense != null) {
                 oldLicense.setStatus(LicenseStatus.EXPIRED);
             }
             long unitCount = unitRepository.countByDeletedFalse();
             License saved = licenseRepository.save(licenseMapper.toEntity(payload, unitCount));
             licenseFileStorageService.save(payload.licenseNumber(), fileBytes);
+            batchAuditService.save(BatchAuditRequest.builder()
+                    .entity(EntityType.LICENSE)
+                    .module(ModuleType.MANAGER)
+                    .action(BatchAuditAction.LICENSE_ACTIVATED)
+                    .oldData(previousLicenseNo != null ? Map.of("licenseNumber", previousLicenseNo, "status", LicenseStatus.EXPIRED) : null)
+                    .newData(Map.of("licenseNumber", saved.getLicenseNumber(), "mode", "OFFLINE", "status", saved.getStatus()))
+                    .build());
             return licenseMapper.toResponse(saved);
         } catch (BadRequestException e) {
             throw e;
@@ -148,6 +165,7 @@ public class LicenseServiceImpl implements LicenseService {
 
     @Override
     @Transactional
+    @RequiresPermission(ModuleType.MANAGER)
     public LicenseResponse activateLicense(String licenseKey) {
         try {
             String machineFingerprint = machineFingerprintService.getMachineFingerprint();
@@ -169,6 +187,7 @@ public class LicenseServiceImpl implements LicenseService {
                 throw new BadRequestException("This license is already active.");
             }
             validateDuplicateLicense(payload);
+            String previousLicenseNo = oldLicense != null ? oldLicense.getLicenseNumber() : null;
             if (oldLicense != null) {
                 oldLicense.setStatus(LicenseStatus.EXPIRED);
             }
@@ -176,6 +195,13 @@ public class LicenseServiceImpl implements LicenseService {
             long unitCount = unitRepository.countByDeletedFalse();
             License license = licenseMapper.toEntity(payload, unitCount);
             License saved = licenseRepository.save(license);
+            batchAuditService.save(BatchAuditRequest.builder()
+                    .entity(EntityType.LICENSE)
+                    .module(ModuleType.MANAGER)
+                    .action(BatchAuditAction.LICENSE_ACTIVATED)
+                    .oldData(previousLicenseNo != null ? Map.of("licenseNumber", previousLicenseNo, "status", LicenseStatus.EXPIRED) : null)
+                    .newData(Map.of("licenseNumber", saved.getLicenseNumber(), "mode", "ONLINE", "status", saved.getStatus()))
+                    .build());
             return licenseMapper.toResponse(saved);
         } catch (BadRequestException e) {
             throw e;

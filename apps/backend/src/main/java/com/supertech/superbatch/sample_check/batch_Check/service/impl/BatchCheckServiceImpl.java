@@ -2,11 +2,15 @@ package com.supertech.superbatch.sample_check.batch_check.service.impl;
 
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.supertech.superbatch.audit.dto.BatchAuditRequest;
+import com.supertech.superbatch.audit.enums.BatchAuditAction;
+import com.supertech.superbatch.audit.service.BatchAuditService;
 import com.supertech.superbatch.batch.batch.entity.Batch;
 import com.supertech.superbatch.batch.batch.repository.BatchRepository;
 import com.supertech.superbatch.batch.batch_sop.entity.BatchSOP;
@@ -15,6 +19,7 @@ import com.supertech.superbatch.batch.batch_sop.repository.BatchSOPRepository;
 import com.supertech.superbatch.common.exception.BadRequestException;
 import com.supertech.superbatch.common.exception.ResourceNotFoundException;
 import com.supertech.superbatch.manager.license.annotation.RequiresLicense;
+import com.supertech.superbatch.manager.module.enums.EntityType;
 import com.supertech.superbatch.manager.module.enums.ModuleType;
 import com.supertech.superbatch.manager.permission.annotation.RequiresPermission;
 import com.supertech.superbatch.plant.transition.enums.TransitionType;
@@ -46,6 +51,7 @@ public class BatchCheckServiceImpl implements BatchCheckService {
         private final BatchCheckResultRepository batchCheckResultRepository;
         private final BatchCheckMapper batchCheckMapper;
         private final BatchCheckValidator batchCheckValidator;
+        private final BatchAuditService batchAuditService;
 
         @Override
         @Transactional
@@ -85,6 +91,16 @@ public class BatchCheckServiceImpl implements BatchCheckService {
                 BatchCheck batchCheck = batchCheckMapper.toEntity(batch, batchSOP, results);
                 results.forEach(result -> result.setBatchCheck(batchCheck));
                 batchCheckRepository.save(batchCheck);
+
+                batchAuditService.save(BatchAuditRequest.builder()
+                                .entity(EntityType.BATCH_CHECK)
+                                .module(ModuleType.BATCH)
+                                .action(BatchAuditAction.CREATED)
+                                .newData(Map.of(
+                                                "batchNo", batch.getBatchNo(),
+                                                "stepNo", batchSOP.getStepNo(),
+                                                "resultCount", results.size()))
+                                .build());
         }
 
         @Override

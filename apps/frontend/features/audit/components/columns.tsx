@@ -1,6 +1,6 @@
 import { ColumnDef } from "@tanstack/react-table";
 import UserAvatar from "@/common/components/user-avatar";
-import { ActionTypeBadgeStyles, BatchAuditResponse } from "../types/audit.types";
+import { BatchAuditResponse, getActionBadgeStyle } from "../types/audit.types";
 import { format } from "date-fns";
 import { toDisplayText } from "@/common/lib/format-enum";
 import { Badge } from "@/common/components/ui/badge";
@@ -19,7 +19,7 @@ export const columns: ColumnDef<BatchAuditResponse>[] = [
     cell: ({ row }) => {
       const type = row.original.action;
       return (
-        <Badge variant="outline" className={ActionTypeBadgeStyles[type as keyof typeof ActionTypeBadgeStyles]}>
+        <Badge variant="outline" className={getActionBadgeStyle(type)}>
           {toDisplayText(type)}
         </Badge>
       );

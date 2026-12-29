@@ -9,6 +9,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.supertech.superbatch.manager.license.annotation.RequiresLicense;
+import com.supertech.superbatch.manager.module.enums.ModuleType;
+import com.supertech.superbatch.manager.permission.annotation.RequiresPermission;
 import com.supertech.superbatch.plant.taglog.dto.TagLogResponse;
 import com.supertech.superbatch.plant.taglog.dto.TagLogSearchRequest;
 import com.supertech.superbatch.plant.taglog.entity.TagLog;
@@ -22,6 +24,7 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
 @RequiresLicense()
+@RequiresPermission(anyOf = { ModuleType.PLANT_MODEL, ModuleType.REPORT })
 public class TagLogServiceImpl implements TagLogService {
     private final TagLogRepository tagLogRepository;
     private final TagLogMapper tagLogMapper;

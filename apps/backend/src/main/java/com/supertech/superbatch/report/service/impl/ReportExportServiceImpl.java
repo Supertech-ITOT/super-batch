@@ -14,6 +14,7 @@ import com.supertech.superbatch.batch.batch.entity.Batch;
 import com.supertech.superbatch.batch.batch.repository.BatchRepository;
 import com.supertech.superbatch.common.exception.ResourceNotFoundException;
 import com.supertech.superbatch.common.service.CompanyFileStorageService;
+import com.supertech.superbatch.manager.license.annotation.RequiresLicense;
 import com.supertech.superbatch.manager.license.entity.License;
 import com.supertech.superbatch.manager.license.enums.LicenseStatus;
 import com.supertech.superbatch.manager.license.repository.LicenseRepository;
@@ -37,6 +38,7 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
 @RequiresPermission(ModuleType.REPORT)
+@RequiresLicense()
 public class ReportExportServiceImpl implements ReportExportService {
         private final BatchRepository batchRepository;
         private final MaterialCorrectionRepository materialCorrectionRepository;

@@ -35,9 +35,9 @@ export const queryDeps = {
 
   controlRecipeSOPs: [queryKeys.controlRecipeSOPs.all, queryKeys.controlRecipes.all, queryKeys.audits.all],
 
-  batchChecks: [queryKeys.batchChecks.all],
+  batchChecks: [queryKeys.batchChecks.all, queryKeys.audits.all],
 
-  materialCorrection: [queryKeys.materialCorrection.all],
+  materialCorrection: [queryKeys.materialCorrection.all, queryKeys.audits.all],
 
   roles: [queryKeys.roles.all, queryKeys.users.all, queryKeys.audits.all],
 
@@ -51,15 +51,15 @@ export const queryDeps = {
 
   audits: [queryKeys.audits.all],
 
-  batches: [queryKeys.batches.all, queryKeys.dashboard.all],
+  batches: [queryKeys.batches.all, queryKeys.dashboard.all, queryKeys.reports.all, queryKeys.audits.all],
 
-  reportsConfiguration: [queryKeys.reportsConfiguration.logo(), queryKeys.reportsExport.metadata],
+  reportsConfiguration: [queryKeys.reportsConfiguration.logo(), queryKeys.reportsExport.metadata, queryKeys.audits.all],
 
-  controlModules: [queryKeys.controlModules.all, queryKeys.tags.all, queryKeys.equipmentHierarchy.all],
+  controlModules: [queryKeys.controlModules.all, queryKeys.tags.all, queryKeys.equipmentHierarchy.all, queryKeys.audits.all],
 
-  tags: [queryKeys.tags.all, queryKeys.equipmentHierarchy.all],
+  tags: [queryKeys.tags.all, queryKeys.equipmentHierarchy.all, queryKeys.audits.all],
 
-  opcuaServerConfigs: [queryKeys.opcuaServerConfigs.all],
+  opcuaServerConfigs: [queryKeys.opcuaServerConfigs.all, queryKeys.audits.all],
 
   opcuaTestConnection: [queryKeys.opcuaTestConnection.all],
 } as const;

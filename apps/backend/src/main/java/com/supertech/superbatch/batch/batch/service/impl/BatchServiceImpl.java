@@ -23,11 +23,14 @@ import com.supertech.superbatch.batch.batch_sop.entity.BatchSOP;
 import com.supertech.superbatch.batch.batch_sop.enums.BatchSOPStatus;
 import com.supertech.superbatch.common.exception.ResourceNotFoundException;
 import com.supertech.superbatch.manager.license.annotation.RequiresLicense;
+import com.supertech.superbatch.manager.module.enums.ModuleType;
+import com.supertech.superbatch.manager.permission.annotation.RequiresPermission;
 import lombok.RequiredArgsConstructor;
 
 @Service
 @RequiredArgsConstructor
 @RequiresLicense
+@RequiresPermission(ModuleType.BATCH)
 @Transactional(readOnly = true)
 public class BatchServiceImpl implements BatchService {
         private final BatchSOPMapper batchSOPMapper;

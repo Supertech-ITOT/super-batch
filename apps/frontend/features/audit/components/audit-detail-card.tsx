@@ -6,7 +6,7 @@ import { Badge } from "@/common/components/ui/badge";
 import { Separator } from "@/common/components/ui/separator";
 import FeedbackState from "@/common/components/feedback-state";
 import { useGetBatchAuditById } from "../hook/use-batch-audit";
-import { ActionTypeBadgeStyles } from "../types/audit.types";
+import { getActionBadgeStyle } from "../types/audit.types";
 import DetailRow from "@/common/components/detail-row";
 import AuditDetailTab from "./audit-detail-tab";
 import { format, parseISO } from "date-fns";
@@ -63,7 +63,7 @@ export default function AuditDetailCard({ id }: AuditDetailDialogProps) {
           </div>
           <Badge
             variant="outline"
-            className={ActionTypeBadgeStyles[audit.action as keyof typeof ActionTypeBadgeStyles]}
+            className={getActionBadgeStyle(audit.action)}
           >
             {toDisplayText(audit.action)}
           </Badge>
