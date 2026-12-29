@@ -15,13 +15,14 @@ import { useOnOffReport } from "../../hooks/use-on-off-report";
 import { ConsumptionGranularity } from "../../types/consumption-report.types";
 import { OnOffReportRequest } from "../../types/on-off-report.types";
 import ReportCatalogDialog from "../report-catalog/report-catalog-dialog";
-import { exportOnOffCsv } from "./on-off-format.utils";
-import { downloadOnOffPdf, printOnOffPdf } from "./on-off-export.utils";
-import { getOnOffPeriodColumns, getOnOffSessionColumns } from "./on-off-columns";
+import { exportOnOffCsv } from "./export/on-off-format.utils";
+import { downloadOnOffPdf, printOnOffPdf } from "./export/on-off-export.utils";
+import { getOnOffPeriodColumns } from "./table/on-off-period-columns";
+import { getOnOffSessionColumns } from "./table/on-off-session-columns";
 import OnOffHeader from "./on-off-header";
-import OnOffKpiCards from "./on-off-kpi-cards";
-import OnOffChart from "./on-off-chart";
-import OnOffTagCards from "./on-off-tag-cards";
+import OnOffKpiCards from "./cards/on-off-kpi-cards";
+import OnOffChart from "./chart/on-off-chart";
+import OnOffTagCards from "./cards/on-off-tag-cards";
 
 const toDateTime = (val: string, endOfDay: boolean) =>
   val.includes("T") ? (val.length === 16 ? `${val}:${endOfDay ? "59" : "00"}` : val) : `${val}T${endOfDay ? "23:59:59" : "00:00:00"}`;
@@ -118,19 +119,18 @@ export default function OnOffReportView() {
   };
 
   return (
-    <div className="flex flex-col gap-3 p-1 sm:p-2 w-full h-full min-h-0 flex-1 overflow-hidden">
+    <div className="flex flex-col gap-3 p-1 sm:p-2 w-full lg:h-full lg:min-h-0 lg:flex-1 lg:overflow-hidden">
       <OnOffHeader
         report={report}
         canExportPdf={Boolean(metadata)}
-        printingPdf={printingPdf}
         downloadingPdf={downloadingPdf}
+        printingPdf={printingPdf}
         includeSessionsInPdf={includeSessionsInPdf}
         onToggleSessionsInPdf={setIncludeSessionsInPdf}
-        onBack={() => router.push("/Report")}
         onConfigure={() => setCatalogOpen(true)}
-        onCsv={() => exportOnOffCsv(report)}
+        onDownloadPdf={() => runPdf("download")}
+        onExportCsv={() => exportOnOffCsv(report)}
         onPrint={() => runPdf("print")}
-        onDownload={() => runPdf("download")}
         onQuickRange={(days, granularity) => {
           const today = new Date();
           updateParam({
@@ -144,7 +144,7 @@ export default function OnOffReportView() {
 
       <OnOffKpiCards report={report} />
 
-      <Tabs defaultValue="chart" className="w-full rounded-2xl border bg-card px-4 py-3 flex-1 min-h-0 flex flex-col gap-3">
+      <Tabs defaultValue="chart" className="w-full rounded-2xl border bg-card px-4 py-3 flex flex-col gap-3 lg:flex-1 lg:min-h-0">
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between shrink-0">
           <div className="flex flex-row gap-2 items-center">
             <ChartColumnBig className="text-primary size-4.5" />
@@ -164,13 +164,13 @@ export default function OnOffReportView() {
           </TabsList>
         </div>
 
-        <TabsContent value="chart" className="space-y-3 mt-0 flex-1 min-h-0 overflow-y-auto data-[state=inactive]:hidden">
+        <TabsContent value="chart" className="space-y-3 mt-0 lg:flex-1 lg:min-h-0 lg:overflow-y-auto data-[state=inactive]:hidden">
           <OnOffChart report={report} />
           <OnOffTagCards report={report} />
         </TabsContent>
 
-        <TabsContent value="table" className="mt-0 flex-1 min-h-0 flex flex-col data-[state=inactive]:hidden">
-          <div className="rounded-2xl border bg-card overflow-hidden flex-1 min-h-0 flex flex-col">
+        <TabsContent value="table" className="mt-0 flex flex-col lg:flex-1 lg:min-h-0 data-[state=inactive]:hidden">
+          <div className="rounded-2xl border bg-card overflow-hidden flex flex-col lg:flex-1 lg:min-h-0">
             <div className="px-4 py-3 border-b flex items-center justify-between shrink-0">
               <div>
                 <h3 className="text-sm font-semibold">Period Breakdown</h3>
@@ -182,8 +182,8 @@ export default function OnOffReportView() {
           </div>
         </TabsContent>
 
-        <TabsContent value="sessions" className="mt-0 flex-1 min-h-0 flex flex-col data-[state=inactive]:hidden">
-          <div className="rounded-2xl border bg-card overflow-hidden flex-1 min-h-0 flex flex-col">
+        <TabsContent value="sessions" className="mt-0 flex flex-col lg:flex-1 lg:min-h-0 data-[state=inactive]:hidden">
+          <div className="rounded-2xl border bg-card overflow-hidden flex flex-col lg:flex-1 lg:min-h-0">
             <div className="px-4 py-3 border-b flex items-center justify-between shrink-0">
               <div>
                 <h3 className="text-sm font-semibold">ON-OFF Sessions</h3>

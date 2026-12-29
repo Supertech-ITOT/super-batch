@@ -12,12 +12,12 @@ import { useGetMetadata } from "../../hooks/use-report-export";
 import { useConsumptionReport } from "../../hooks/use-consumption-report";
 import { ConsumptionCalculationMode, ConsumptionGranularity, ConsumptionReportRequest } from "../../types/consumption-report.types";
 import ReportCatalogDialog from "../report-catalog/report-catalog-dialog";
-import ConsumptionChart from "./consumption-chart";
+import ConsumptionChart from "./chart/consumption-chart";
 import ConsumptionHeader from "./consumption-header";
-import ConsumptionKpiCards from "./consumption-kpi-cards";
-import ConsumptionTagCards from "./consumption-tag-cards";
-import ConsumptionBreakdownTable from "./consumption-breakdown-table";
-import { downloadConsumptionPdf, exportConsumptionCsv, printConsumptionPdf } from "./consumption-export.utils";
+import ConsumptionKpiCards from "./cards/consumption-kpi-cards";
+import ConsumptionTagCards from "./cards/consumption-tag-cards";
+import ConsumptionBreakdownTable from "./table/consumption-breakdown-table";
+import { downloadConsumptionPdf, exportConsumptionCsv, printConsumptionPdf } from "./export/consumption-export.utils";
 
 export default function ConsumptionReportView() {
   const router = useRouter();
@@ -120,17 +120,16 @@ export default function ConsumptionReportView() {
   };
 
   return (
-    <div className="flex flex-col gap-3 p-1 sm:p-2 w-full h-full min-h-0 flex-1 overflow-hidden">
+    <div className="flex flex-col gap-3 p-1 sm:p-2 w-full lg:h-full lg:min-h-0 lg:flex-1 lg:overflow-hidden">
       <ConsumptionHeader
         report={report}
         canExportPdf={Boolean(metadata)}
-        printingPdf={printingPdf}
         downloadingPdf={downloadingPdf}
-        onBack={() => router.push("/Report")}
+        printingPdf={printingPdf}
         onConfigure={() => setCatalogOpen(true)}
-        onCsv={() => exportConsumptionCsv(report)}
+        onDownloadPdf={() => runPdf("download")}
+        onExportCsv={() => exportConsumptionCsv(report)}
         onPrint={() => runPdf("print")}
-        onDownload={() => runPdf("download")}
         onQuickRange={(days, granularity) => {
           const today = new Date();
           updateParam({
@@ -142,7 +141,7 @@ export default function ConsumptionReportView() {
         onGranularity={(granularity) => updateParam({ granularity })}
       />
       <ConsumptionKpiCards report={report} />
-      <Tabs defaultValue="chart" className="w-full rounded-2xl border bg-card px-4 py-3 flex-1 min-h-0 flex flex-col gap-3">
+      <Tabs defaultValue="chart" className="w-full rounded-2xl border bg-card px-4 py-3 flex flex-col gap-3 lg:flex-1 lg:min-h-0">
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between shrink-0">
           <div className="flex flex-row gap-2 items-center">
             <ChartColumnBig className="text-primary size-4.5" />
@@ -163,11 +162,11 @@ export default function ConsumptionReportView() {
             </TabsTrigger>
           </TabsList>
         </div>
-        <TabsContent value="chart" className="space-y-3 mt-0 flex-1 min-h-0 overflow-y-auto data-[state=inactive]:hidden">
+        <TabsContent value="chart" className="space-y-3 mt-0 lg:flex-1 lg:min-h-0 lg:overflow-y-auto data-[state=inactive]:hidden">
           <ConsumptionChart report={report} />
           <ConsumptionTagCards report={report} />
         </TabsContent>
-        <TabsContent value="table" className="mt-0 flex-1 min-h-0 flex flex-col data-[state=inactive]:hidden">
+        <TabsContent value="table" className="mt-0 flex flex-col lg:flex-1 lg:min-h-0 data-[state=inactive]:hidden">
           <ConsumptionBreakdownTable report={report} />
         </TabsContent>
       </Tabs>

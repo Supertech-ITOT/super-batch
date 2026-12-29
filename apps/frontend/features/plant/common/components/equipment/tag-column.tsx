@@ -13,14 +13,14 @@ interface TagColumnProps {
 
 export const tagColumns = ({ controlModuleOptions, opcUaServerOptions, useBrowseNodes }: TagColumnProps): ColumnDef<TagResponse>[] => [
   {
-    accessorKey: "name",
-    header: "Name",
-    meta: { align: "left", inlineEditor: "text" },
-  },
-  {
     accessorKey: "tagName",
     header: "Tag Name",
     meta: { align: "center", inlineEditor: "text" },
+  },
+  {
+    accessorKey: "description",
+    header: "Description",
+    meta: { align: "left", inlineEditor: "text" },
   },
   {
     accessorKey: "dataType",

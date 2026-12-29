@@ -52,7 +52,7 @@ public class OnOffReportResponse {
     @AllArgsConstructor
     public static class TagOnOffSeries {
         private Long tagId;
-        private String name;
+        private String description;
         private String tagName;
         private String dataType;
         private String controlModuleName;
@@ -67,6 +67,8 @@ public class OnOffReportResponse {
         private long averageSessionSeconds;
         private long longestSessionSeconds;
         private boolean currentlyOn;
+        private String trueStateText;
+        private String falseStateText;
         private int dataPoints;
         private int badQualityCount;
         private List<OnOffBucket> buckets;
@@ -117,12 +119,13 @@ public class OnOffReportResponse {
     @AllArgsConstructor
     public static class OnOffSession {
         private Long tagId;
-        private String name;
+        private String description;
         private String tagName;
         private LocalDateTime startTime;
         private LocalDateTime endTime;
         private long durationSeconds;
         private double durationHours;
         private boolean running;
+        private String statusText;
     }
 }

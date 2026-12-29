@@ -6,8 +6,8 @@ import { PDFGrid } from "@/common/components/pdf/elements/PDFGrid";
 import PDFStatsCard, { type PDFStatsData } from "@/common/components/pdf/elements/PDFStatsCard";
 import { PDFTable } from "@/common/components/pdf/elements/PDFTable";
 import { PDFTheme, styles } from "@/common/components/pdf/core/PDFStyles";
-import { ReportMetadataResponse } from "../../types/report.types";
-import { ConsumptionReportResponse } from "../../types/consumption-report.types";
+import { ReportMetadataResponse } from "../../../types/report.types";
+import { ConsumptionReportResponse } from "../../../types/consumption-report.types";
 import { getPeriodPdfColumns, getTagSummaryPdfColumns } from "./consumption-pdf-columns";
 
 const TITLE = "Consumption Report";
@@ -45,7 +45,7 @@ export default function ConsumptionReportPdf({ report, metadata }: Props) {
     { label: "Day Window", value: `${fmtHour(dayStart)} - ${fmtHour(dayStart)}` },
     { label: "Breakdown", value: report.granularity === "WEEKLY" ? "7-Day (Weekly)" : report.granularity },
     { label: "Mode", value: report.calculationMode },
-    { label: "Tags", value: report.tags.map((t) => t.name).join(", ") },
+    { label: "Tags", value: report.tags.map((t) => t.tagName).join(", ") },
   ];
 
   const stats: PDFStatsData[] = [

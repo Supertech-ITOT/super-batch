@@ -15,7 +15,7 @@ public class TagMapper {
     public Tag toEntity(TagRequest request, ControlModule controlModule, OpcUaServerConfig opcUaServerConfig) {
         boolean historized = Boolean.TRUE.equals(request.isHistorized());
         return Tag.builder()
-                .name(request.name())
+                .description(request.description())
                 .tagName(request.tagName())
                 .dataType(request.dataType())
                 .controlModule(controlModule)
@@ -35,7 +35,7 @@ public class TagMapper {
     public void updateEntity(Tag tag, TagRequest request, ControlModule controlModule,
             OpcUaServerConfig opcUaServerConfig) {
         boolean historized = Boolean.TRUE.equals(request.isHistorized());
-        tag.setName(request.name());
+        tag.setDescription(request.description());
         tag.setTagName(request.tagName());
         tag.setDataType(request.dataType());
         tag.setControlModule(controlModule);
@@ -54,7 +54,7 @@ public class TagMapper {
     public TagResponse toResponse(Tag tag) {
         return TagResponse.builder()
                 .id(tag.getId())
-                .name(tag.getName())
+                .description(tag.getDescription())
                 .tagName(tag.getTagName())
                 .dataType(tag.getDataType())
                 .controlModuleId(tag.getControlModule().getId())
@@ -76,7 +76,7 @@ public class TagMapper {
     public TagAudit copy(Tag tag) {
         return TagAudit.builder()
                 .id(tag.getId())
-                .name(tag.getName())
+                .description(tag.getDescription())
                 .tagName(tag.getTagName())
                 .dataType(tag.getDataType())
                 .controlModuleId(tag.getControlModule().getId())

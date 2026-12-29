@@ -12,10 +12,13 @@ import BatchOverview from "./overview/batch-overview";
 import BatchMaterials from "./material-consumption/batch-materials";
 import BatchParameters from "./parameter/batch-parameters";
 import BatchQuality from "./quality/batch-quality";
-import { PDFDownloadButton } from "@/common/components/pdf/elements/PDFDownloadButton";
+import { toast } from "sonner";
 import { showApiError } from "@/common/lib/show-api-error";
-import { BatchesResponse, BatchReportResponse } from "../types/report.types";
+import { BatchReportResponse } from "../types/report.types";
 import BatchDetailPDF from "./batch-report/batch-detail-pdf";
+import { exportBatchDetailCsv } from "./batch-report/batch-detail-export.utils";
+import ReportExportPopover from "./common/report-export-popover";
+import { downloadPdfDocument, printPdfDocument } from "./common/report-pdf.utils";
 import { useGenerateBatchReport, useGetMetadata } from "../hooks/use-report-export";
 
 type ReportTab = {
@@ -30,6 +33,7 @@ type ReportDetailProps = {
 
 export default function ReportDetail({ id }: ReportDetailProps) {
   const [activeTab, setActiveTab] = useState("overview");
+  const [exporting, setExporting] = useState(false);
   const { data: batchInfo, isLoading, isError } = useGetBatchInfo(id);
   const { data: metadata } = useGetMetadata();
   const { refetch: generateReport } = useGenerateBatchReport(id);
@@ -41,6 +45,28 @@ export default function ReportDetail({ id }: ReportDetailProps) {
     }
     return result.data;
   };
+  const handleExport = async (mode: "pdf" | "csv" | "print") => {
+    try {
+      setExporting(true);
+      const data = await prepareReport();
+      if (mode === "csv") {
+        exportBatchDetailCsv(data);
+        return;
+      }
+      if (!metadata) return;
+      const doc = <BatchDetailPDF data={data} metadata={metadata} />;
+      if (mode === "print") {
+        await printPdfDocument(doc);
+      } else {
+        await downloadPdfDocument(doc, `batch-${batchInfo?.batchNo ?? id}-report.pdf`, "Batch report PDF downloaded");
+      }
+    } catch {
+      toast.error(mode === "csv" ? "Failed to export CSV" : mode === "print" ? "Failed to print PDF" : "Failed to generate PDF");
+    } finally {
+      setExporting(false);
+    }
+  };
+
   const tabOptions = useMemo<ReportTab[]>(
     () => [
       { value: "overview", label: "Overview", component: <BatchOverview id={id} /> },
@@ -104,14 +130,13 @@ export default function ReportDetail({ id }: ReportDetailProps) {
               </TabsTrigger>
             ))}
           </TabsList>
-          <PDFDownloadButton<BatchReportResponse>
-            title="Export"
-            fileName={`batch-[${batchInfo?.batchNo}]-report.pdf`}
-            onPrepare={prepareReport}
-            document={(data) => <BatchDetailPDF data={data} metadata={metadata!} />}
-            variant="primary"
-            className="h-9 min-w-28"
-            disabled={!metadata}
+          <ReportExportPopover
+            canExportPdf={Boolean(metadata)}
+            busy={exporting}
+            onDownloadPdf={() => handleExport("pdf")}
+            onExportCsv={() => handleExport("csv")}
+            onPrint={() => handleExport("print")}
+            className="min-w-28"
           />
         </div>
       </div>

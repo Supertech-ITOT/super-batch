@@ -1,22 +1,22 @@
 "use client";
 
-import { ArrowLeft, Download, FileSpreadsheet, Loader2, Printer, SlidersHorizontal } from "lucide-react";
+import { SlidersHorizontal } from "lucide-react";
 import { format, parseISO } from "date-fns";
 import { Button } from "@/common/components/ui/button";
 import { Badge } from "@/common/components/ui/badge";
 import { cn } from "@/common/lib/utils";
 import { ConsumptionGranularity, ConsumptionReportResponse } from "../../types/consumption-report.types";
+import ReportExportPopover from "../common/report-export-popover";
 
 type Props = {
   report: ConsumptionReportResponse;
   canExportPdf: boolean;
-  printingPdf: boolean;
   downloadingPdf: boolean;
-  onBack: () => void;
+  printingPdf: boolean;
   onConfigure: () => void;
-  onCsv: () => void;
+  onDownloadPdf: () => void;
+  onExportCsv: () => void;
   onPrint: () => void;
-  onDownload: () => void;
   onQuickRange: (days: number, g: ConsumptionGranularity) => void;
   onGranularity: (g: ConsumptionGranularity) => void;
 };
@@ -31,12 +31,9 @@ export default function ConsumptionHeader(p: Props) {
     }
   };
   return (
-    <div className="sticky top-0 z-20 shrink-0 space-y-3 bg-background">
+    <div className="lg:sticky lg:top-0 lg:z-20 shrink-0 space-y-3 bg-background">
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 rounded-2xl border bg-card p-3.5">
         <div className="flex items-start gap-3 min-w-0">
-          <Button variant="outline" size="icon" onClick={p.onBack} className="size-9 shrink-0">
-            <ArrowLeft className="size-4" />
-          </Button>
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
               <h1 className="text-lg font-semibold truncate">Consumption Report</h1>
@@ -59,15 +56,14 @@ export default function ConsumptionHeader(p: Props) {
           <Button variant="outline" size="sm" onClick={p.onConfigure} className="h-9 gap-1.5">
             <SlidersHorizontal className="size-3.5" /> Configure
           </Button>
-          <Button variant="outline" size="sm" onClick={p.onCsv} className="h-9 gap-1.5">
-            <FileSpreadsheet className="size-3.5" /> CSV
-          </Button>
-          <Button variant="outline" size="sm" disabled={!p.canExportPdf || p.printingPdf} onClick={p.onPrint} className="h-9 gap-1.5">
-            {p.printingPdf ? <Loader2 className="size-3.5 animate-spin" /> : <Printer className="size-3.5" />} Print PDF
-          </Button>
-          <Button size="sm" disabled={!p.canExportPdf || p.downloadingPdf} onClick={p.onDownload} className="h-9 gap-1.5">
-            {p.downloadingPdf ? <Loader2 className="size-3.5 animate-spin" /> : <Download className="size-3.5" />} Export PDF
-          </Button>
+          <ReportExportPopover
+            canExportPdf={p.canExportPdf}
+            downloadingPdf={p.downloadingPdf}
+            printingPdf={p.printingPdf}
+            onDownloadPdf={p.onDownloadPdf}
+            onExportCsv={p.onExportCsv}
+            onPrint={p.onPrint}
+          />
         </div>
       </div>
 

@@ -1,6 +1,6 @@
 import { Clock, Play, Power, Timer } from "lucide-react";
-import { OnOffReportResponse } from "../../types/on-off-report.types";
-import { formatDuration } from "./on-off-format.utils";
+import { OnOffReportResponse } from "../../../types/on-off-report.types";
+import { formatDuration } from "../export/on-off-format.utils";
 
 export default function OnOffKpiCards({ report }: { report: OnOffReportResponse }) {
   const { summary } = report;

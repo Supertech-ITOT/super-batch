@@ -44,7 +44,7 @@ public class ControlModule {
 
     @Builder.Default
     @OneToMany(mappedBy = "controlModule")
-    @OrderBy("name ASC")
+    @OrderBy("tagName ASC")
     private Set<Tag> tags = new HashSet<>();
 
     @Column(nullable = false)

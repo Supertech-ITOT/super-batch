@@ -101,13 +101,14 @@ public final class OnOffCalculator {
                 long duration = Math.max(0, Duration.between(activeStart, log.timestamp()).getSeconds());
                 sessions.add(OnOffSession.builder()
                         .tagId(tag.getId())
-                        .name(tag.getName())
+                        .description(tag.getDescription())
                         .tagName(tag.getTagName())
                         .startTime(activeStart)
                         .endTime(log.timestamp())
                         .durationSeconds(duration)
                         .durationHours(roundHours(duration))
                         .running(false)
+                        .statusText(resolveStateText(tag.getFalseStateText(), "COMPLETED"))
                         .build());
                 longestSessionSeconds = Math.max(longestSessionSeconds, duration);
                 isOn = false;
@@ -119,13 +120,14 @@ public final class OnOffCalculator {
             long duration = Math.max(0, Duration.between(activeStart, effectiveEnd).getSeconds());
             sessions.add(OnOffSession.builder()
                     .tagId(tag.getId())
-                    .name(tag.getName())
+                    .description(tag.getDescription())
                     .tagName(tag.getTagName())
                     .startTime(activeStart)
                     .endTime(effectiveEnd)
                     .durationSeconds(duration)
                     .durationHours(roundHours(duration))
                     .running(true)
+                    .statusText(resolveStateText(tag.getTrueStateText(), "RUNNING"))
                     .build());
             longestSessionSeconds = Math.max(longestSessionSeconds, duration);
         }
@@ -215,6 +217,10 @@ public final class OnOffCalculator {
 
     public static double roundHours(long seconds) {
         return round(seconds / 3600.0);
+    }
+
+    private static String resolveStateText(String configured, String fallback) {
+        return configured != null && !configured.isBlank() ? configured.trim() : fallback;
     }
 
     public static double round(double value) {

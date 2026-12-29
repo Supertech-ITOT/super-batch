@@ -36,7 +36,7 @@ export default function TagMultiSelect({
     const q = search.trim().toLowerCase();
     if (!q) return tags;
     return tags.filter(
-      (t) => t.name.toLowerCase().includes(q) || t.tagName.toLowerCase().includes(q) || (t.controlModuleName ?? "").toLowerCase().includes(q),
+      (t) => t.description.toLowerCase().includes(q) || t.tagName.toLowerCase().includes(q) || (t.controlModuleName ?? "").toLowerCase().includes(q),
     );
   }, [tags, search]);
 
@@ -93,13 +93,13 @@ export default function TagMultiSelect({
                   </div>
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-1.5">
-                      <span className="text-sm font-medium truncate">{tag.name}</span>
+                      <span className="text-sm font-medium truncate">{tag.tagName}</span>
                       <Badge variant={isAllowed ? "outline" : "secondary"} className="text-[10px] px-1.5 py-0 h-4 shrink-0">
                         {tag.dataType}
                       </Badge>
                     </div>
                     <p className="text-[11px] text-muted-foreground truncate">
-                      {tag.tagName}
+                      {tag.description}
                       {tag.controlModuleName ? ` • ${tag.controlModuleName}` : ""}
                       {!isAllowed ? ` • ${disallowedHint}` : ""}
                     </p>

@@ -2,8 +2,8 @@
 
 import { Badge } from "@/common/components/ui/badge";
 import { Carousel, CarouselContent, CarouselItem } from "@/common/components/ui/carousel";
-import { ConsumptionReportResponse } from "../../types/consumption-report.types";
-import { fmtNum } from "./consumption-export.utils";
+import { ConsumptionReportResponse } from "../../../types/consumption-report.types";
+import { fmtNum } from "../export/consumption-export.utils";
 
 export default function ConsumptionTagCards({ report }: { report: ConsumptionReportResponse }) {
   const unitSuffix = report.unit ? ` ${report.unit}` : "";
@@ -17,9 +17,9 @@ export default function ConsumptionTagCards({ report }: { report: ConsumptionRep
             <div className="h-full rounded-2xl border bg-card p-3.5 space-y-2">
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
-                  <p className="text-sm font-semibold truncate">{tag.name}</p>
+                  <p className="text-sm font-semibold truncate">{tag.tagName}</p>
                   <p className="text-[11px] text-muted-foreground truncate">
-                    {tag.tagName}
+                    {tag.description}
                     {tag.controlModuleName ? ` • ${tag.controlModuleName}` : ""}
                   </p>
                 </div>

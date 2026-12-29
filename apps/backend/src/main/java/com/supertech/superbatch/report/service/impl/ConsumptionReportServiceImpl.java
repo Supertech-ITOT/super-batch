@@ -151,7 +151,7 @@ public class ConsumptionReportServiceImpl implements ConsumptionReportService {
         ConsumptionBucket peak = buckets.stream().max(Comparator.comparingDouble(ConsumptionBucket::getConsumption)).orElse(null);
         ConsumptionBucket min = buckets.stream().min(Comparator.comparingDouble(ConsumptionBucket::getConsumption)).orElse(null);
         return TagConsumptionSeries.builder()
-                .tagId(tag.getId()).name(tag.getName()).tagName(tag.getTagName())
+                .tagId(tag.getId()).description(tag.getDescription()).tagName(tag.getTagName())
                 .dataType(tag.getDataType().name())
                 .controlModuleName(tag.getControlModule() != null ? tag.getControlModule().getName() : null)
                 .totalConsumption(ConsumptionCalculator.round(total)).previousTotalConsumption(prevTotal)
@@ -203,7 +203,7 @@ public class ConsumptionReportServiceImpl implements ConsumptionReportService {
                 series.stream().mapToDouble(s -> s.getPreviousTotalConsumption() != null ? s.getPreviousTotalConsumption() : 0.0).sum()) : null;
         ConsumptionPeriodRow peak = rows.stream().max(Comparator.comparingDouble(ConsumptionPeriodRow::getTotalConsumption)).orElse(null);
         ConsumptionPeriodRow min = rows.stream().min(Comparator.comparingDouble(ConsumptionPeriodRow::getTotalConsumption)).orElse(null);
-        String peakTag = series.stream().max(Comparator.comparingDouble(TagConsumptionSeries::getTotalConsumption)).map(TagConsumptionSeries::getName).orElse(null);
+        String peakTag = series.stream().max(Comparator.comparingDouble(TagConsumptionSeries::getTotalConsumption)).map(TagConsumptionSeries::getTagName).orElse(null);
         return ConsumptionSummary.builder()
                 .totalConsumption(ConsumptionCalculator.round(grandTotal)).previousTotalConsumption(prevTotal)
                 .changePercent(includePrev ? ConsumptionCalculator.changePercent(grandTotal, prevTotal) : null)

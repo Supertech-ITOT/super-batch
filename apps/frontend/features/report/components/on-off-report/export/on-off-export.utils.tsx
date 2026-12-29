@@ -1,6 +1,6 @@
-import { ReportMetadataResponse } from "../../types/report.types";
-import { OnOffReportResponse } from "../../types/on-off-report.types";
-import { downloadPdfDocument, printPdfDocument } from "../common/report-pdf.utils";
+import { ReportMetadataResponse } from "../../../types/report.types";
+import { OnOffReportResponse } from "../../../types/on-off-report.types";
+import { downloadPdfDocument, printPdfDocument } from "../../common/report-pdf.utils";
 import OnOffReportPdf from "./on-off-report-pdf";
 
 export type OnOffPdfOptions = {

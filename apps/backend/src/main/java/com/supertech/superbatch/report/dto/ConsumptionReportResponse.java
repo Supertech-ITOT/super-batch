@@ -54,7 +54,7 @@ public class ConsumptionReportResponse {
     @AllArgsConstructor
     public static class TagConsumptionSeries {
         private Long tagId;
-        private String name;
+        private String description;
         private String tagName;
         private String dataType;
         private String controlModuleName;

@@ -2,7 +2,7 @@ import { z } from "zod";
 import { DeadbandType, LoggingMode, TagDataType } from "../types/tag.types";
 
 export const TagSchemaLimit = {
-  name: { min: 3, max: 255 },
+  description: { min: 3, max: 255 },
   tagName: { min: 1, max: 255 },
   nodeId: { min: 1, max: 500 },
   engineeringUnit: { max: 100 },
@@ -35,11 +35,11 @@ export const tagHistorizationSchema = z.object({
 
 export const tagSchema = z
   .object({
-    name: z
+    description: z
       .string()
       .trim()
-      .min(TagSchemaLimit.name.min, `Tag name must be at least ${TagSchemaLimit.name.min} characters`)
-      .max(TagSchemaLimit.name.max, `Tag name cannot exceed ${TagSchemaLimit.name.max} characters`),
+      .min(TagSchemaLimit.description.min, `Tag description must be at least ${TagSchemaLimit.description.min} characters`)
+      .max(TagSchemaLimit.description.max, `Tag description cannot exceed ${TagSchemaLimit.description.max} characters`),
 
     tagName: z
       .string()
@@ -91,7 +91,7 @@ export const tagSchema = z
 export type TagSchema = z.infer<typeof tagSchema>;
 
 export const tagDefaultValues: TagSchema = {
-  name: "",
+  description: "",
   tagName: "",
   dataType: TagDataType.STRING,
   controlModuleId: 0,

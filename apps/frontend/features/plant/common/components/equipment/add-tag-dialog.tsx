@@ -55,7 +55,7 @@ export default function AddTagDialog({ open, controlModuleId, controlModuleName,
   const onSubmit = async (data: TagSchema) => {
     try {
       const res = await createTag({
-        name: data.name,
+        description: data.description,
         tagName: data.tagName,
         dataType: data.dataType,
         controlModuleId: data.controlModuleId,
@@ -88,11 +88,11 @@ export default function AddTagDialog({ open, controlModuleId, controlModuleName,
     >
       <div className="space-y-3">
         <TextInput
-          label="Name"
-          placeholder="Enter tag name"
+          label="Description"
+          placeholder="Enter tag description"
           disabled={loading}
-          value={watch("name")}
-          {...register("name")}
+          value={watch("description")}
+          {...register("description")}
         />
 
         <TextInput

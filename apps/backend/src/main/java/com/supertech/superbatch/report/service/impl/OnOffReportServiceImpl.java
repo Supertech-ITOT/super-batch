@@ -118,7 +118,7 @@ public class OnOffReportServiceImpl implements OnOffReportService {
             series.add(buildSeries(tag, currResult, prevResult, currParsed.badQualityCount(), includePrev));
         }
 
-        allSessions.sort(Comparator.comparing(OnOffSession::getStartTime).thenComparing(OnOffSession::getName));
+        allSessions.sort(Comparator.comparing(OnOffSession::getStartTime).thenComparing(OnOffSession::getTagName));
 
         long grandRunSeconds = series.stream().mapToLong(TagOnOffSeries::getTotalRunSeconds).sum();
         series.forEach(s -> s.setSharePercent(grandRunSeconds > 0 ? OnOffCalculator.round((s.getTotalRunSeconds() * 100.0) / grandRunSeconds) : 0.0));
@@ -175,7 +175,7 @@ public class OnOffReportServiceImpl implements OnOffReportService {
 
         return TagOnOffSeries.builder()
                 .tagId(tag.getId())
-                .name(tag.getName())
+                .description(tag.getDescription())
                 .tagName(tag.getTagName())
                 .dataType(tag.getDataType().name())
                 .controlModuleName(tag.getControlModule() != null ? tag.getControlModule().getName() : null)
@@ -189,6 +189,8 @@ public class OnOffReportServiceImpl implements OnOffReportService {
                 .averageSessionSeconds(avgSession)
                 .longestSessionSeconds(curr.longestSessionSeconds())
                 .currentlyOn(curr.endsOn())
+                .trueStateText(tag.getTrueStateText())
+                .falseStateText(tag.getFalseStateText())
                 .dataPoints(buckets.stream().mapToInt(OnOffBucket::getDataPoints).sum())
                 .badQualityCount(badCount)
                 .buckets(buckets)
@@ -253,7 +255,7 @@ public class OnOffReportServiceImpl implements OnOffReportService {
                 ? 0L
                 : sessions.stream().mapToLong(OnOffSession::getDurationSeconds).sum() / sessions.size();
         OnOffPeriodRow peak = rows.stream().max(Comparator.comparingLong(OnOffPeriodRow::getTotalRunSeconds)).orElse(null);
-        String peakTag = series.stream().max(Comparator.comparingLong(TagOnOffSeries::getTotalRunSeconds)).map(TagOnOffSeries::getName).orElse(null);
+        String peakTag = series.stream().max(Comparator.comparingLong(TagOnOffSeries::getTotalRunSeconds)).map(TagOnOffSeries::getTagName).orElse(null);
 
         return OnOffSummary.builder()
                 .totalRunSeconds(grandRunSeconds)

@@ -26,7 +26,7 @@ public class Tag {
     private Long id;
 
     @Column(nullable = false)
-    private String name;
+    private String description;
 
     @Column(nullable = false, unique = true)
     private String tagName;

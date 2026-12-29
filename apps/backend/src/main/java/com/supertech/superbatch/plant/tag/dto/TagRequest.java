@@ -10,7 +10,7 @@ import lombok.Builder;
 @Builder
 public record TagRequest(
 
-                @NotBlank(message = "Tag name is required") @Size(max = 255, message = "Tag name cannot exceed 255 characters") String name,
+                @NotBlank(message = "Tag description is required") @Size(max = 255, message = "Tag description cannot exceed 255 characters") String description,
 
                 @NotBlank(message = "Tag identifier is required") @Size(max = 255, message = "Tag identifier cannot exceed 255 characters") String tagName,
 

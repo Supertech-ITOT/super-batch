@@ -1,13 +1,13 @@
 "use client";
 
 import { useMemo } from "react";
-import { OnOffReportResponse } from "../../types/on-off-report.types";
-import ReportTrendChart from "../common/report-trend-chart";
-import { formatDuration } from "./on-off-format.utils";
+import { OnOffReportResponse } from "../../../types/on-off-report.types";
+import ReportTrendChart from "../../common/report-trend-chart";
+import { formatDuration } from "../export/on-off-format.utils";
 
 export default function OnOffChart({ report }: { report: OnOffReportResponse }) {
   const series = useMemo(
-    () => report.tags.map((t) => ({ key: t.tagName, name: t.name })),
+    () => report.tags.map((t) => ({ key: t.tagName, name: t.tagName })),
     [report.tags],
   );
 

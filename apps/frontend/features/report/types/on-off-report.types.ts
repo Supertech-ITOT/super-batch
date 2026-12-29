@@ -47,7 +47,7 @@ export interface OnOffBucket {
 
 export interface TagOnOffSeries {
   tagId: number;
-  name: string;
+  description: string;
   tagName: string;
   dataType: string;
   controlModuleName: string | null;
@@ -62,6 +62,8 @@ export interface TagOnOffSeries {
   averageSessionSeconds: number;
   longestSessionSeconds: number;
   currentlyOn: boolean;
+  trueStateText?: string | null;
+  falseStateText?: string | null;
   dataPoints: number;
   badQualityCount: number;
   buckets: OnOffBucket[];
@@ -84,13 +86,14 @@ export interface OnOffPeriodRow {
 
 export interface OnOffSession {
   tagId: number;
-  name: string;
+  description: string;
   tagName: string;
   startTime: string;
   endTime: string;
   durationSeconds: number;
   durationHours: number;
   running: boolean;
+  statusText?: string | null;
 }
 
 export interface OnOffReportResponse {

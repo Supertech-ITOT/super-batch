@@ -56,7 +56,7 @@ export function TagHandler({ controlModuleId, useBrowseNodes }: Props) {
   const mapToRequest = (row: TagResponse): TagRequest => {
     const isHistorized = Boolean(row.isHistorized);
     return {
-      name: row.name,
+      description: row.description,
       tagName: row.tagName,
       dataType: row.dataType,
       controlModuleId: row.controlModuleId,
@@ -180,7 +180,7 @@ export function TagHandler({ controlModuleId, useBrowseNodes }: Props) {
 
   const createEmptyRow = (): TagResponse => ({
     id: 0,
-    name: "",
+    description: "",
     tagName: "",
     dataType: TagDataType.STRING,
     controlModuleId: controlModuleId ?? 0,

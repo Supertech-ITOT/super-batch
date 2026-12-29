@@ -1,8 +1,8 @@
 import { ColumnDef } from "@tanstack/react-table";
 import { Badge } from "@/common/components/ui/badge";
 import { cn } from "@/common/lib/utils";
-import { ConsumptionPeriodRow, ConsumptionReportResponse } from "../../types/consumption-report.types";
-import { fmtNum } from "./consumption-export.utils";
+import { ConsumptionPeriodRow, ConsumptionReportResponse } from "../../../types/consumption-report.types";
+import { fmtNum } from "../export/consumption-export.utils";
 
 export interface ConsumptionBreakdownRow extends ConsumptionPeriodRow {
   openingValue?: number | null;
@@ -54,7 +54,7 @@ export function getConsumptionBreakdownColumns(
         ]
       : report.tags.map((t) => ({
           id: t.tagName,
-          header: t.name,
+          header: t.tagName,
           meta: { align: "right" as const },
           cell: ({ row }: { row: { original: ConsumptionBreakdownRow } }) => (
             <span className="tabular-nums">{fmtNum(row.original.tagValues[t.tagName] ?? 0)}</span>
@@ -127,6 +127,16 @@ export function getConsumptionBreakdownColumns(
       header: "Logs",
       meta: { align: "right" },
       cell: ({ row }) => <span className="tabular-nums text-muted-foreground">{row.original.dataPoints}</span>,
+    },
+    {
+      accessorKey: "badQualityCount",
+      header: "Bad Quality",
+      meta: { align: "right" },
+      cell: ({ row }) => (
+        <span className={cn("tabular-nums", row.original.badQualityCount > 0 ? "font-medium text-destructive" : "text-muted-foreground")}>
+          {row.original.badQualityCount}
+        </span>
+      ),
     },
   ];
 }

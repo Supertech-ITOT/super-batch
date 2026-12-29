@@ -19,7 +19,7 @@ export enum DeadbandType {
 
 export interface TagResponse {
   id: number;
-  name: string;
+  description: string;
   tagName: string;
   dataType: TagDataType;
   controlModuleId: number;
@@ -38,7 +38,7 @@ export interface TagResponse {
 }
 
 export interface TagRequest {
-  name: string;
+  description: string;
   tagName: string;
   dataType: TagDataType;
   controlModuleId: number;

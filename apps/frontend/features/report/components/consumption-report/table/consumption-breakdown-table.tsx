@@ -3,7 +3,7 @@
 import { useMemo } from "react";
 import { DataTable } from "@/common/components/data-table/data-table";
 import { Badge } from "@/common/components/ui/badge";
-import { ConsumptionReportResponse } from "../../types/consumption-report.types";
+import { ConsumptionReportResponse } from "../../../types/consumption-report.types";
 import {
   type ConsumptionBreakdownRow,
   getConsumptionBreakdownColumns,
@@ -22,7 +22,7 @@ export default function ConsumptionBreakdownTable({ report }: { report: Consumpt
   }, [report]);
 
   return (
-    <div className="rounded-2xl border bg-card overflow-hidden flex-1 min-h-0 flex flex-col">
+    <div className="rounded-2xl border bg-card overflow-hidden flex flex-col lg:flex-1 lg:min-h-0">
       <div className="border-b px-4 py-3 flex items-center justify-between shrink-0">
         <div>
           <h3 className="text-sm font-semibold">Period Breakdown</h3>

@@ -16,10 +16,10 @@ public class ReportSpecification {
             List<Predicate> predicates = new ArrayList<>();
             predicates.add(root.get("status").in(BatchStatus.COMPLETED, BatchStatus.ABORTED));
             if (request.search() != null && !request.search().isBlank()) {
-                String search = "%" + request.search().toLowerCase() + "%";
+                String search = "%" + request.search().trim().toLowerCase() + "%";
                 predicates.add(cb.or(
                         cb.like(cb.lower(root.get("batchNo")), search),
-                        cb.like(cb.lower(root.get("status")), search),
+                        cb.like(cb.lower(root.get("status").as(String.class)), search),
                         cb.like(cb.lower(root.get("masterRecipe").get("material").get("name")), search),
                         cb.like(cb.lower(root.get("masterRecipe").get("material").get("code")), search),
                         cb.like(cb.lower(root.get("masterRecipe").get("name")), search),

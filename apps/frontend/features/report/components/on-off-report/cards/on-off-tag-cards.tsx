@@ -2,8 +2,8 @@
 
 import { Badge } from "@/common/components/ui/badge";
 import { Carousel, CarouselContent, CarouselItem } from "@/common/components/ui/carousel";
-import { OnOffReportResponse } from "../../types/on-off-report.types";
-import { formatDuration } from "./on-off-format.utils";
+import { OnOffReportResponse } from "../../../types/on-off-report.types";
+import { formatDuration } from "../export/on-off-format.utils";
 
 export default function OnOffTagCards({ report }: { report: OnOffReportResponse }) {
   if (!report.tags.length) return null;
@@ -16,9 +16,9 @@ export default function OnOffTagCards({ report }: { report: OnOffReportResponse 
             <div className="h-full rounded-xl border bg-card p-4 space-y-3">
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
-                  <h3 className="font-semibold text-sm truncate">{tag.name}</h3>
+                  <h3 className="font-semibold text-sm truncate">{tag.tagName}</h3>
                   <p className="text-xs text-muted-foreground truncate">
-                    {tag.tagName}
+                    {tag.description}
                     {tag.controlModuleName ? ` • ${tag.controlModuleName}` : ""}
                   </p>
                 </div>

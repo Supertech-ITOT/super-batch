@@ -6,8 +6,8 @@ import { PDFGrid } from "@/common/components/pdf/elements/PDFGrid";
 import PDFStatsCard, { type PDFStatsData } from "@/common/components/pdf/elements/PDFStatsCard";
 import { PDFTable, type PDFColumnDef } from "@/common/components/pdf/elements/PDFTable";
 import { PDFTheme, styles } from "@/common/components/pdf/core/PDFStyles";
-import { ReportMetadataResponse } from "../../types/report.types";
-import { OnOffPeriodRow, OnOffReportResponse, OnOffSession, TagOnOffSeries } from "../../types/on-off-report.types";
+import { ReportMetadataResponse } from "../../../types/report.types";
+import { OnOffPeriodRow, OnOffReportResponse, OnOffSession, TagOnOffSeries } from "../../../types/on-off-report.types";
 import { formatDateTime, formatDuration } from "./on-off-format.utils";
 
 const TITLE = "ON-OFF Runtime Report";
@@ -49,7 +49,7 @@ export default function OnOffReportPdf({
     { label: "Date Range", value: `${fmtDate(report.startDate)} - ${fmtDate(report.endDate)} (${report.totalDays}d)` },
     { label: "Day Window", value: `${fmtHour(dayStart)} - ${fmtHour(dayStart)}` },
     { label: "Breakdown", value: report.granularity === "WEEKLY" ? "7-Day (Weekly)" : report.granularity },
-    { label: "Tags", value: report.tags.map((t) => t.name).join(", ") },
+    { label: "Tags", value: report.tags.map((t) => t.tagName).join(", ") },
   ];
 
   const stats: PDFStatsData[] = [
@@ -60,7 +60,7 @@ export default function OnOffReportPdf({
   ];
 
   const tagColumns: PDFColumnDef<TagOnOffSeries>[] = [
-    { accessorKey: "name", header: "Tag", width: "26%", meta: { align: "left" } },
+    { accessorKey: "description", header: "Description", width: "26%", meta: { align: "left" } },
     { accessorKey: "tagName", header: "Tag Name", width: "22%", meta: { align: "left" } },
     {
       header: "Runtime",
@@ -99,29 +99,39 @@ export default function OnOffReportPdf({
   ];
 
   const periodColumns: PDFColumnDef<OnOffPeriodRow>[] = [
-    { accessorKey: "label", header: "Period", width: "38%", meta: { align: "left" } },
+    { accessorKey: "label", header: "Period", width: "32%", meta: { align: "left" } },
     {
       header: "Total Runtime",
-      width: "28%",
+      width: "24%",
       meta: { align: "right" },
       cell: ({ row }) => <Text style={{ fontSize: 7, fontWeight: "bold" }}>{formatDuration(row.original.totalRunSeconds)}</Text>,
     },
     {
       header: "Starts",
-      width: "16%",
+      width: "14%",
       meta: { align: "right" },
       cell: ({ row }) => <Text style={{ fontSize: 7 }}>{String(row.original.startCount)}</Text>,
     },
     {
       header: "Logs",
-      width: "18%",
+      width: "14%",
       meta: { align: "right" },
       cell: ({ row }) => <Text style={{ fontSize: 7 }}>{String(row.original.dataPoints)}</Text>,
+    },
+    {
+      header: "Bad Quality",
+      width: "16%",
+      meta: { align: "right" },
+      cell: ({ row }) => (
+        <Text style={{ fontSize: 7, color: row.original.badQualityCount > 0 ? PDFTheme.destructive : PDFTheme.muted }}>
+          {String(row.original.badQualityCount)}
+        </Text>
+      ),
     },
   ];
 
   const sessionColumns: PDFColumnDef<OnOffSession>[] = [
-    { accessorKey: "name", header: "Tag", width: "22%", meta: { align: "left" } },
+    { accessorKey: "description", header: "Description", width: "22%", meta: { align: "left" } },
     {
       header: "Start (ON / 1)",
       width: "24%",
@@ -150,7 +160,7 @@ export default function OnOffReportPdf({
       meta: { align: "center" },
       cell: ({ row }) => (
         <Text style={{ fontSize: 7, color: row.original.running ? PDFTheme.success : PDFTheme.muted }}>
-          {row.original.running ? "RUNNING" : "COMPLETED"}
+          {row.original.statusText || (row.original.running ? "RUNNING" : "COMPLETED")}
         </Text>
       ),
     },

@@ -1,7 +1,7 @@
 import { AlertTriangle, ArrowDownRight, ArrowUpRight } from "lucide-react";
 import { cn } from "@/common/lib/utils";
-import { ConsumptionReportResponse } from "../../types/consumption-report.types";
-import { fmtNum } from "./consumption-export.utils";
+import { ConsumptionReportResponse } from "../../../types/consumption-report.types";
+import { fmtNum } from "../export/consumption-export.utils";
 
 export default function ConsumptionKpiCards({ report }: { report: ConsumptionReportResponse }) {
   const unit = report.unit ?? "";

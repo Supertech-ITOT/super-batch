@@ -9,7 +9,7 @@ import lombok.Builder;
 @Builder
 public record TagAudit(
                 Long id,
-                String name,
+                String description,
                 String tagName,
                 TagDataType dataType,
                 Long controlModuleId,

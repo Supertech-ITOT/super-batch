@@ -4,7 +4,7 @@ import OnOffReportView from "@/features/report/components/on-off-report/on-off-r
 
 export default function OnOffReportPage() {
   return (
-    <div className="flex flex-col h-full min-h-0 flex-1 overflow-hidden">
+    <div className="flex flex-col lg:h-full lg:min-h-0 lg:flex-1 lg:overflow-hidden">
       <Suspense
         fallback={
           <div className="flex items-center justify-center gap-2 py-20 text-sm text-muted-foreground">

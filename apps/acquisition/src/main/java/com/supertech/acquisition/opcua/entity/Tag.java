@@ -19,7 +19,7 @@ public class Tag {
     private Long id;
 
     @Column(nullable = false)
-    private String name;
+    private String description;
 
     @Column(name = "tag_name", nullable = false)
     private String tagName;

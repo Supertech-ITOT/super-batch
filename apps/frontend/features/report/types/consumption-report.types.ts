@@ -62,7 +62,7 @@ export interface ConsumptionBucket {
 
 export interface TagConsumptionSeries {
   tagId: number;
-  name: string;
+  description: string;
   tagName: string;
   dataType: string;
   controlModuleName: string | null;

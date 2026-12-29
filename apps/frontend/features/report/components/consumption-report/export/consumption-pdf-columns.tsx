@@ -1,18 +1,14 @@
 import { Text } from "@react-pdf/renderer";
 import { type PDFColumnDef } from "@/common/components/pdf/elements/PDFTable";
 import { PDFTheme } from "@/common/components/pdf/core/PDFStyles";
-import {
-  ConsumptionPeriodRow,
-  TagConsumptionSeries,
-} from "../../types/consumption-report.types";
+import { ConsumptionPeriodRow, TagConsumptionSeries } from "../../../types/consumption-report.types";
 
-const num = (val: number | null | undefined, digits = 2) =>
-  val === null || val === undefined || Number.isNaN(val) ? "-" : val.toFixed(digits);
+const num = (val: number | null | undefined, digits = 2) => (val === null || val === undefined || Number.isNaN(val) ? "-" : val.toFixed(digits));
 
 export function getTagSummaryPdfColumns(unitLabel: string, hasPrev: boolean): PDFColumnDef<TagConsumptionSeries>[] {
   return [
-    { accessorKey: "name", header: "Tag Name", width: "22%", meta: { align: "left" } },
-    { accessorKey: "tagName", header: "Tag Code", width: "18%", meta: { align: "left" } },
+    { accessorKey: "tagName", header: "Tag Name", width: "18%", meta: { align: "left" } },
+    { accessorKey: "description", header: "Description", width: "22%", meta: { align: "left" } },
     {
       header: `Total${unitLabel}`,
       width: "14%",
@@ -54,11 +50,7 @@ export function getTagSummaryPdfColumns(unitLabel: string, hasPrev: boolean): PD
   ];
 }
 
-export function getPeriodPdfColumns(
-  unitLabel: string,
-  hasPrev: boolean,
-  hasCost: boolean
-): PDFColumnDef<ConsumptionPeriodRow>[] {
+export function getPeriodPdfColumns(unitLabel: string, hasPrev: boolean, hasCost: boolean): PDFColumnDef<ConsumptionPeriodRow>[] {
   return [
     { accessorKey: "label", header: "Period", width: "26%", meta: { align: "left" } },
     {
@@ -108,17 +100,25 @@ export function getPeriodPdfColumns(
             header: "Est. Cost",
             width: "13%",
             meta: { align: "right" as const },
-            cell: ({ row }: { row: { original: ConsumptionPeriodRow } }) => (
-              <Text style={{ fontSize: 7 }}>{num(row.original.cost)}</Text>
-            ),
+            cell: ({ row }: { row: { original: ConsumptionPeriodRow } }) => <Text style={{ fontSize: 7 }}>{num(row.original.cost)}</Text>,
           },
         ]
       : []),
     {
       header: "Logs",
-      width: "10%",
+      width: "9%",
       meta: { align: "right" },
       cell: ({ row }) => <Text style={{ fontSize: 7 }}>{String(row.original.dataPoints)}</Text>,
+    },
+    {
+      header: "Bad Quality",
+      width: "10%",
+      meta: { align: "right" },
+      cell: ({ row }) => (
+        <Text style={{ fontSize: 7, color: row.original.badQualityCount > 0 ? PDFTheme.destructive : PDFTheme.muted }}>
+          {String(row.original.badQualityCount)}
+        </Text>
+      ),
     },
   ];
 }

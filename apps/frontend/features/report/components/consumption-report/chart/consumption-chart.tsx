@@ -1,16 +1,13 @@
 "use client";
 
 import { useMemo } from "react";
-import { ConsumptionReportResponse } from "../../types/consumption-report.types";
-import ReportTrendChart from "../common/report-trend-chart";
+import { ConsumptionReportResponse } from "../../../types/consumption-report.types";
+import ReportTrendChart from "../../common/report-trend-chart";
 
 export default function ConsumptionChart({ report }: { report: ConsumptionReportResponse }) {
   const unit = report.unit ?? "";
 
-  const series = useMemo(
-    () => report.tags.map((t) => ({ key: t.tagName, name: t.name })),
-    [report.tags],
-  );
+  const series = useMemo(() => report.tags.map((t) => ({ key: t.tagName, name: t.tagName })), [report.tags]);
 
   const data = useMemo(
     () =>

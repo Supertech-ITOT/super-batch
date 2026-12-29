@@ -1,26 +1,26 @@
 "use client";
 
-import { ArrowLeft, Download, FileSpreadsheet, Loader2, Printer, SlidersHorizontal } from "lucide-react";
+import { SlidersHorizontal } from "lucide-react";
 import { Button } from "@/common/components/ui/button";
 import { Badge } from "@/common/components/ui/badge";
 import { Switch } from "@/common/components/ui/switch";
 import { cn } from "@/common/lib/utils";
 import { ConsumptionGranularity } from "../../types/consumption-report.types";
 import { OnOffReportResponse } from "../../types/on-off-report.types";
-import { formatDateTime } from "./on-off-format.utils";
+import { formatDateTime } from "./export/on-off-format.utils";
+import ReportExportPopover from "../common/report-export-popover";
 
 type Props = {
   report: OnOffReportResponse;
   canExportPdf: boolean;
-  printingPdf: boolean;
   downloadingPdf: boolean;
+  printingPdf: boolean;
   includeSessionsInPdf: boolean;
   onToggleSessionsInPdf: (v: boolean) => void;
-  onBack: () => void;
   onConfigure: () => void;
-  onCsv: () => void;
+  onDownloadPdf: () => void;
+  onExportCsv: () => void;
   onPrint: () => void;
-  onDownload: () => void;
   onQuickRange: (days: number, g: ConsumptionGranularity) => void;
   onGranularity: (g: ConsumptionGranularity) => void;
 };
@@ -28,12 +28,9 @@ type Props = {
 export default function OnOffHeader(p: Props) {
   const { report } = p;
   return (
-    <div className="sticky top-0 z-20 shrink-0 space-y-3 bg-background">
+    <div className="lg:sticky lg:top-0 lg:z-20 shrink-0 space-y-3 bg-background">
       <div className="rounded-2xl border bg-card p-4 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3 min-w-0">
-          <Button variant="ghost" size="icon" onClick={p.onBack} className="shrink-0">
-            <ArrowLeft className="size-4" />
-          </Button>
           <div className="min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
               <h1 className="text-lg font-bold tracking-tight">ON-OFF Runtime Report</h1>
@@ -51,21 +48,22 @@ export default function OnOffHeader(p: Props) {
           <Button variant="outline" size="sm" onClick={p.onConfigure} className="h-9 gap-1.5">
             <SlidersHorizontal className="size-3.5" /> Configure
           </Button>
-          <Button variant="outline" size="sm" onClick={p.onCsv} className="h-9 gap-1.5">
-            <FileSpreadsheet className="size-3.5" /> CSV
-          </Button>
-          <div className="flex items-center gap-2 h-9 rounded-md border bg-background px-2.5">
-            <Switch id="pdf-sessions-toggle" checked={p.includeSessionsInPdf} onCheckedChange={p.onToggleSessionsInPdf} />
-            <label htmlFor="pdf-sessions-toggle" className="text-xs font-medium cursor-pointer select-none whitespace-nowrap">
-              Include Sessions
-            </label>
-          </div>
-          <Button variant="outline" size="sm" disabled={!p.canExportPdf || p.printingPdf} onClick={p.onPrint} className="h-9 gap-1.5">
-            {p.printingPdf ? <Loader2 className="size-3.5 animate-spin" /> : <Printer className="size-3.5" />} Print PDF
-          </Button>
-          <Button size="sm" disabled={!p.canExportPdf || p.downloadingPdf} onClick={p.onDownload} className="h-9 gap-1.5 text-white">
-            {p.downloadingPdf ? <Loader2 className="size-3.5 animate-spin" /> : <Download className="size-3.5" />} Export PDF
-          </Button>
+          <ReportExportPopover
+            canExportPdf={p.canExportPdf}
+            downloadingPdf={p.downloadingPdf}
+            printingPdf={p.printingPdf}
+            onDownloadPdf={p.onDownloadPdf}
+            onExportCsv={p.onExportCsv}
+            onPrint={p.onPrint}
+            extraContent={
+              <div className="flex items-center justify-between gap-2">
+                <label htmlFor="pdf-sessions-toggle" className="text-xs font-medium cursor-pointer select-none">
+                  Include Sessions (PDF)
+                </label>
+                <Switch id="pdf-sessions-toggle" checked={p.includeSessionsInPdf} onCheckedChange={p.onToggleSessionsInPdf} />
+              </div>
+            }
+          />
         </div>
       </div>
 
