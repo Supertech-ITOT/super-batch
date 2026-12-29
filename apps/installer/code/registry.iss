@@ -15,4 +15,4 @@ Root: HKLM; Subkey: "{#SettingsKey}"; Flags: uninsdeletekey
 {#EnvLine("LICENSE_SERVER_URL", "http://localhost:8081", "IsFreshServerInstall")}
 {#EnvLine("LICENSE_PUBLIC_KEY", LicensePublicKey, "IsFreshServerInstall")}
 {#EnvCode("CORS_ALLOWED_ORIGINS", "GetCorsOrigins", "IsFreshServerInstall")}
-{#EnvLine("LOG_DIR", "{commonappdata}\" + CompanyName + "\" + AppName + "\logs", "IsFreshServerInstall")}
+Root: HKLM; Subkey: "{#EnvironmentKey}"; ValueType: string; ValueName: "LOG_DIR"; ValueData: "{commonappdata}\{#CompanyName}\{#AppName}\logs"; Flags: uninsdeletevalue; Check: IsFreshServerInstall
