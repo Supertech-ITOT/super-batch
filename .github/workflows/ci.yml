@@ -28,7 +28,9 @@ jobs:
 
       - name: Compile ${{ matrix.service }}
         working-directory: apps/${{ matrix.service }}
-        run: ./mvnw -B -DskipTests compile
+        run: |
+          chmod +x mvnw
+          ./mvnw -B -DskipTests compile
 
   desktop:
     name: Build Desktop (Electron)
