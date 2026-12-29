@@ -17,6 +17,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.supertech.superbatch.common.exception.BadRequestException;
 import com.supertech.superbatch.common.exception.ResourceNotFoundException;
+import com.supertech.superbatch.manager.module.enums.ModuleType;
+import com.supertech.superbatch.manager.permission.annotation.RequiresPermission;
 import com.supertech.superbatch.plant.tag.entity.Tag;
 import com.supertech.superbatch.plant.tag.enums.TagDataType;
 import com.supertech.superbatch.plant.tag.repository.TagRepository;
@@ -41,6 +43,7 @@ import lombok.RequiredArgsConstructor;
 
 @Service
 @RequiredArgsConstructor
+@RequiresPermission(ModuleType.REPORT)
 public class OnOffReportServiceImpl implements OnOffReportService {
 
     private static final Set<TagDataType> ALLOWED_TYPES = EnumSet.of(

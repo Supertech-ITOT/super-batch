@@ -23,21 +23,20 @@ import lombok.RequiredArgsConstructor;
 @Transactional(readOnly = true)
 @RequiresLicense()
 public class TagLogServiceImpl implements TagLogService {
-        private final TagLogRepository tagLogRepository;
-        private final TagLogMapper tagLogMapper;
+    private final TagLogRepository tagLogRepository;
+    private final TagLogMapper tagLogMapper;
 
-        @Override
-        public Page<TagLogResponse> getAll(TagLogSearchRequest request) {
-                Pageable pageable = PageRequest.of(
-                                request.page(),
-                                request.size(),
-                                Sort.by(Sort.Order.desc("timestamp"), Sort.Order.desc("id")));
-                Specification<TagLog> specification = TagLogSpecification.hasTagName(request.tagName())
-                                .and(TagLogSpecification.hasControlModuleId(request.controlModuleId()))
-                                .and(TagLogSpecification.hasEquipmentId(request.equipmentId()))
-                                .and(TagLogSpecification.loggedAfter(request.startDate()))
-                                .and(TagLogSpecification.loggedBefore(request.endDate()));
-                return tagLogRepository.findAll(specification, pageable).map(tagLogMapper::toResponse);
-        }
-
+    @Override
+    public Page<TagLogResponse> getAll(TagLogSearchRequest request) {
+        Pageable pageable = PageRequest.of(
+                request.page(),
+                request.size(),
+                Sort.by(Sort.Order.desc("timestamp"), Sort.Order.desc("id")));
+        Specification<TagLog> specification = TagLogSpecification.hasTagName(request.tagName())
+                .and(TagLogSpecification.hasControlModuleId(request.controlModuleId()))
+                .and(TagLogSpecification.hasEquipmentId(request.equipmentId()))
+                .and(TagLogSpecification.loggedAfter(request.startDate()))
+                .and(TagLogSpecification.loggedBefore(request.endDate()));
+        return tagLogRepository.findAll(specification, pageable).map(tagLogMapper::toResponse);
+    }
 }

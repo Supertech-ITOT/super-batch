@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
 import { Search } from "lucide-react";
 import { Dialog, DialogContent, DialogTitle } from "@/common/components/ui/dialog";
 import { Input } from "@/common/components/ui/input";
@@ -17,6 +18,7 @@ type Props = {
 };
 
 export default function ReportCatalogDialog({ open, onOpenChange }: Props) {
+  const router = useRouter();
   const [selectedReportId, setSelectedReportId] = useState<string | null>(null);
   const [category, setCategory] = useState<ReportCatalogCategory>("All");
   const [search, setSearch] = useState("");
@@ -91,7 +93,18 @@ export default function ReportCatalogDialog({ open, onOpenChange }: Props) {
             <ScrollArea className="flex-1 min-h-0">
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 p-5">
                 {filteredReports.map((report) => (
-                  <ReportCatalogCard key={report.id} report={report} onSelect={setSelectedReportId} />
+                  <ReportCatalogCard
+                    key={report.id}
+                    report={report}
+                    onSelect={(id) => {
+                      if (id === "tag-trend") {
+                        handleOpenChange(false);
+                        router.push("/Report/TagTrend");
+                        return;
+                      }
+                      setSelectedReportId(id);
+                    }}
+                  />
                 ))}
                 {filteredReports.length === 0 && (
                   <div className="col-span-full py-12 text-center text-sm text-muted-foreground">

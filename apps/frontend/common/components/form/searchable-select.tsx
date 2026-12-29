@@ -13,6 +13,10 @@ type SearchableSelectValue = number | string;
 export interface SearchableSelectOption<T extends SearchableSelectValue> {
   value: T;
   label: string;
+  description?: string;
+  badge?: string;
+  badgeClassName?: string;
+  keywords?: string;
 }
 
 interface SearchableSelectProps<T extends SearchableSelectValue> {
@@ -147,15 +151,33 @@ function SearchableSelect<T extends SearchableSelectValue>({
               <CommandEmpty>{emptyText}</CommandEmpty>
               {options.map((option) => {
                 const checked = isSelected(option.value);
+                const searchValue = [option.label, option.description, option.keywords].filter(Boolean).join(" ");
                 return (
                   <CommandItem
                     key={String(option.value)}
-                    value={option.label}
+                    value={searchValue}
                     data-checked={checked}
                     onSelect={() => handleSelect(option.value)}
                     className={cn(compact && "py-1.5!")}
                   >
-                    <span className={cn(compact && "text-xs")}>{option.label}</span>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center gap-1.5">
+                        <span className={cn("truncate", compact && "text-xs")}>{option.label}</span>
+                        {option.badge && (
+                          <span
+                            className={cn(
+                              "inline-flex shrink-0 items-center rounded border px-1 py-0 text-[9px] font-medium h-4",
+                              option.badgeClassName,
+                            )}
+                          >
+                            {option.badge}
+                          </span>
+                        )}
+                      </div>
+                      {option.description && (
+                        <p className="truncate text-[10px] text-muted-foreground">{option.description}</p>
+                      )}
+                    </div>
                   </CommandItem>
                 );
               })}

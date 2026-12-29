@@ -17,6 +17,8 @@ import com.supertech.superbatch.common.service.CompanyFileStorageService;
 import com.supertech.superbatch.manager.license.entity.License;
 import com.supertech.superbatch.manager.license.enums.LicenseStatus;
 import com.supertech.superbatch.manager.license.repository.LicenseRepository;
+import com.supertech.superbatch.manager.module.enums.ModuleType;
+import com.supertech.superbatch.manager.permission.annotation.RequiresPermission;
 import com.supertech.superbatch.manager.user.entity.User;
 import com.supertech.superbatch.manager.user.repository.UserRepository;
 import com.supertech.superbatch.report.dto.BatchReportResponse;
@@ -34,6 +36,7 @@ import lombok.RequiredArgsConstructor;
 @Service
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
+@RequiresPermission(ModuleType.REPORT)
 public class ReportExportServiceImpl implements ReportExportService {
         private final BatchRepository batchRepository;
         private final MaterialCorrectionRepository materialCorrectionRepository;

@@ -63,12 +63,12 @@ export const REPORT_CATALOG: ReportCatalogItem[] = [
     id: "tag-trend",
     title: "Tag Trend & Telemetry",
     description:
-      "High-resolution time-series trends, min/max/avg envelopes, and anomaly highlights from TagLog history.",
+      "Live and historical multi-tag PV line trends with dual Y-axis comparison, duration presets, quality filtering, and CSV export from TagLog history.",
     category: "Telemetry & Utilities",
     icon: Activity,
-    status: "coming-soon",
-    highlights: ["Time-Series", "Min / Max / Avg", "Quality Audit"],
-    accentClass: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20",
+    status: "available",
+    highlights: ["Multi-Tag 2 PV", "Live 5s Mode", "From / To Range", "Chart & Table"],
+    accentClass: "bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/20",
   },
   {
     id: "material-variance",

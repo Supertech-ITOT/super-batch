@@ -7,12 +7,15 @@ import org.springframework.web.multipart.MultipartFile;
 
 import com.supertech.superbatch.common.exception.BadRequestException;
 import com.supertech.superbatch.common.service.CompanyFileStorageService;
+import com.supertech.superbatch.manager.module.enums.ModuleType;
+import com.supertech.superbatch.manager.permission.annotation.RequiresPermission;
 import com.supertech.superbatch.report.service.ReportConfigurationService;
 
 import lombok.RequiredArgsConstructor;
 
 @Service
 @RequiredArgsConstructor
+@RequiresPermission(ModuleType.REPORT)
 public class ReportConfigurationServiceImpl implements ReportConfigurationService {
 
     private final CompanyFileStorageService companyFileStorageService;
