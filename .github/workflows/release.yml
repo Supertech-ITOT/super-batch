@@ -21,7 +21,7 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Resolve release version
         id: version
@@ -40,22 +40,51 @@ jobs:
           Set-Content -Path "apps/installer/version.txt" -Value $ver -NoNewline
 
       - name: Set up Java 21
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: "21"
           cache: maven
 
       - name: Set up Node.js 22
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
           node-version: "22"
 
-      - name: Install Inno Setup 6
+      - name: Install Inno Setup 6 and NSSM
         shell: pwsh
         run: |
           if (-not (Test-Path "C:\Program Files (x86)\Inno Setup 6\ISCC.exe")) {
             choco install innosetup -y --no-progress
+          }
+          if (-not (Get-Command nssm.exe -ErrorAction SilentlyContinue)) {
+            choco install nssm -y --no-progress
+          }
+
+      - name: Populate installer runtime (java, node, nssm)
+        shell: pwsh
+        run: |
+          $javaOut = "apps/installer/runtime/java"
+          $nodeOut = "apps/installer/runtime/node"
+          $nssmOut = "apps/installer/runtime/nssm"
+
+          New-Item -ItemType Directory -Force -Path $javaOut, $nodeOut, $nssmOut | Out-Null
+
+          if (-not (Test-Path "$javaOut/bin/java.exe")) {
+            Write-Host "Copying Java runtime from $env:JAVA_HOME"
+            Copy-Item "$env:JAVA_HOME/*" $javaOut -Recurse -Force
+          }
+
+          if (-not (Test-Path "$nodeOut/node.exe")) {
+            $nodeExe = (Get-Command node.exe).Source
+            Write-Host "Copying Node.js runtime from $nodeExe"
+            Copy-Item $nodeExe "$nodeOut/node.exe" -Force
+          }
+
+          if (-not (Test-Path "$nssmOut/nssm.exe")) {
+            $nssmExe = (Get-Command nssm.exe).Source
+            Write-Host "Copying NSSM from $nssmExe"
+            Copy-Item $nssmExe "$nssmOut/nssm.exe" -Force
           }
 
       - name: Install common library
