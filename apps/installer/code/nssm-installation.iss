@@ -31,6 +31,7 @@ end;
 procedure InstallSuperBatchServices;
 begin
   InstallJavaService(BackendServiceName, 'superbatch-backend.jar', 'backend');
+  InstallJavaService(AcquisitionServiceName, 'superbatch-acquisition.jar', 'acquisition');
   InstallJavaService(GatewayServiceName, 'superbatch-gateway.jar', 'gateway');
   InstallService(FrontendServiceName, ExpandConstant('{app}\node\node.exe'), 'server.js', ExpandConstant('{app}\frontend'));
 end;
@@ -39,6 +40,7 @@ procedure StopSuperBatchServices;
 begin
   RunProgram(ExpandConstant('{cmd}'), '/C net stop "' + FrontendServiceName + '"');
   RunProgram(ExpandConstant('{cmd}'), '/C net stop "' + GatewayServiceName + '"');
+  RunProgram(ExpandConstant('{cmd}'), '/C net stop "' + AcquisitionServiceName + '"');
   RunProgram(ExpandConstant('{cmd}'), '/C net stop "' + BackendServiceName + '"');
 end;
 
@@ -48,5 +50,6 @@ begin
     Exit;
   RemoveService(FrontendServiceName);
   RemoveService(GatewayServiceName);
+  RemoveService(AcquisitionServiceName);
   RemoveService(BackendServiceName);
 end;

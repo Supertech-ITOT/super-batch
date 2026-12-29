@@ -4,6 +4,7 @@ const
   InstallTypeServer = 'server';
   InstallTypeClient = 'client';
   BackendServiceName = '{#AppName} Backend';
+  AcquisitionServiceName = '{#AppName} Acquisition';
   GatewayServiceName = '{#AppName} Gateway';
   FrontendServiceName = '{#AppName} Frontend';
   DefaultHost = '127.0.0.1';
