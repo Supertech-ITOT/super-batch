@@ -2,6 +2,11 @@ import { DownloadRecord } from "../../features/title-bar/download-manager/types"
 
 export { };
 
+export interface DesktopSettings {
+    minimizeToTray: boolean;
+    autoLaunch: boolean;
+}
+
 declare global {
     interface Window {
         electron?: {
@@ -19,7 +24,10 @@ declare global {
             cancel: (id: string) => Promise<void>;
             open: (id: string) => Promise<string>;
             showFolder: (id: string) => Promise<void>;
-        }
-
+        },
+        desktopSettings?: {
+            get: () => Promise<DesktopSettings>;
+            update: (partial: Partial<DesktopSettings>) => Promise<DesktopSettings>;
+        };
     }
 }

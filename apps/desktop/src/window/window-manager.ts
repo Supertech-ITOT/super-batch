@@ -2,6 +2,8 @@ import { BrowserWindow, Menu } from "electron";
 import path from "path";
 import { configureDevTools } from "../devtools";
 import { FRONTEND_URL, splashPath, isDev } from "../config";
+import { getDesktopSettings } from "../settings/desktop-settings";
+import { isAppQuitting } from "./tray-manager";
 
 let mainWindow: BrowserWindow | null = null;
 let splashWindow: BrowserWindow | null = null;
@@ -101,6 +103,13 @@ export function createWindow(initialUrl?: string): void {
                 void navigateToUrl(url);
             }
         }, 5000);
+    });
+
+    mainWindow.on("close", (event) => {
+        if (!isAppQuitting() && getDesktopSettings().minimizeToTray) {
+            event.preventDefault();
+            mainWindow?.hide();
+        }
     });
 
     mainWindow.on("closed", () => {

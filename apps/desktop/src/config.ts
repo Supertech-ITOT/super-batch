@@ -12,3 +12,7 @@ export const FRONTEND_URL = `http://${hostname}:${currentPort}`;
 export const splashPath = app.isPackaged
   ? path.join(process.resourcesPath, "assets", "splash.html")
   : path.join(__dirname, "..", "assets", "splash.html");
+
+export const iconPath = app.isPackaged
+  ? path.join(process.resourcesPath, "assets", "icon.ico")
+  : path.join(__dirname, "..", "assets", "icon.ico");

@@ -32,3 +32,9 @@ contextBridge.exposeInMainWorld("downloads", {
     showFolder: (id: string) =>
         ipcRenderer.invoke("download:show-folder", id),
 });
+
+contextBridge.exposeInMainWorld("desktopSettings", {
+    get: () => ipcRenderer.invoke("desktop-settings:get"),
+    update: (partial: { minimizeToTray?: boolean; autoLaunch?: boolean }) =>
+        ipcRenderer.invoke("desktop-settings:update", partial),
+});

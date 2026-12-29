@@ -6,6 +6,8 @@ import { registerIpcHandlers } from "./ipc/ipc-handlers";
 import { getInitialDeepLink, handleDeepLink, handleSecondInstance, } from "./deep-links/deep-link-handler";
 import { parseDeepLink } from "./deep-links/deep-link.parser";
 import { registerDownloadEvents } from "./window/download-manager";
+import { createTray, destroyTray, isAppQuitting, setQuitting } from "./window/tray-manager";
+import { applyAutoLaunch, getDesktopSettings } from "./settings/desktop-settings";
 import { configureGpu } from "./gpu";
 configureGpu();
 
@@ -37,12 +39,23 @@ if (!gotTheLock) {
     : null;
 
   app.whenReady().then(() => {
+    const settings = getDesktopSettings();
+    applyAutoLaunch(settings.autoLaunch);
     registerIpcHandlers();
     registerDownloadEvents();
+    createTray();
     createWindow(parsedInitialLink?.url);
   });
 
+  app.on("before-quit", () => {
+    setQuitting(true);
+    destroyTray();
+  });
+
   app.on("window-all-closed", () => {
+    if (!isAppQuitting() && getDesktopSettings().minimizeToTray) {
+      return;
+    }
     if (process.platform !== "darwin") {
       app.quit();
     }

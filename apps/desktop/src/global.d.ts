@@ -1,4 +1,5 @@
 import { DownloadRecord } from "./window/download-manager";
+import { DesktopSettings } from "./settings/desktop-settings";
 
 export { };
 
@@ -19,6 +20,10 @@ declare global {
             cancel: (id: string) => Promise<void>;
             open: (id: string) => Promise<string>;
             showFolder: (id: string) => Promise<void>;
+        };
+        desktopSettings: {
+            get: () => Promise<DesktopSettings>;
+            update: (partial: Partial<DesktopSettings>) => Promise<DesktopSettings>;
         };
     }
 }

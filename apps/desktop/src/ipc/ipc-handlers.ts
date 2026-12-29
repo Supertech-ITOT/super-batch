@@ -8,6 +8,11 @@ import {
     isMainWindowMaximized,
 } from "../window/window-manager";
 import { cancelDownload, openDownloadedFile, showDownloadFolder } from "../window/download-manager";
+import {
+    DesktopSettings,
+    getDesktopSettings,
+    updateDesktopSettings,
+} from "../settings/desktop-settings";
 
 export function registerIpcHandlers(): void {
     ipcMain.removeAllListeners("window:minimize");
@@ -19,6 +24,9 @@ export function registerIpcHandlers(): void {
     ipcMain.removeHandler("download:cancel");
     ipcMain.removeHandler("download:open");
     ipcMain.removeHandler("download:show-folder");
+
+    ipcMain.removeHandler("desktop-settings:get");
+    ipcMain.removeHandler("desktop-settings:update");
 
     ipcMain.on("window:minimize", () => {
         minimizeMainWindow();
@@ -52,4 +60,16 @@ export function registerIpcHandlers(): void {
     ipcMain.handle("download:show-folder", (_event, id: string) => {
         showDownloadFolder(id);
     });
+
+    // Desktop settings handlers
+    ipcMain.handle("desktop-settings:get", () => {
+        return getDesktopSettings();
+    });
+
+    ipcMain.handle(
+        "desktop-settings:update",
+        (_event, partial: Partial<DesktopSettings>) => {
+            return updateDesktopSettings(partial);
+        }
+    );
 }
