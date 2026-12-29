@@ -43,7 +43,7 @@ end;
 
 procedure CreateMachineSecrets;
 begin
-  RunPowerShell('foreach ($name in ''' + SecretNames + '''.Split('','')) { $bytes = New-Object byte[] 32; $rng = [System.Security.Cryptography.RandomNumberGenerator]::Create(); $rng.GetBytes($bytes); [Environment]::SetEnvironmentVariable($name, [Convert]::ToBase64String($bytes), ''Machine''); $rng.Dispose() }');
+  RunPowerShell('foreach ($name in ''' + SecretNames + '''.Split('','')) { if ([string]::IsNullOrWhiteSpace([Environment]::GetEnvironmentVariable($name, ''Machine''))) { $bytes = New-Object byte[] 32; $rng = [System.Security.Cryptography.RandomNumberGenerator]::Create(); $rng.GetBytes($bytes); [Environment]::SetEnvironmentVariable($name, [Convert]::ToBase64String($bytes), ''Machine''); $rng.Dispose() } }');
 end;
 
 procedure RemoveMachineSecrets;

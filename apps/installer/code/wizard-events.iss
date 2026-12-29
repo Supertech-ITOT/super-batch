@@ -66,8 +66,7 @@ begin
   SaveInstallationSettings;
   if not IsServerInstallation then
     Exit;
-  if IsFreshInstall then
-    CreateMachineSecrets;
+  CreateMachineSecrets;
   ConfigureGateway;
   ConfigureFrontend;
   InstallSuperBatchServices;
