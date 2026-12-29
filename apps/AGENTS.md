@@ -100,8 +100,9 @@ Rules:
 8. Validate forms appropriately.
 9. Maintain responsive layouts.
 10. Follow existing UI design conventions.
-11. Avoid unnecessary dependencies.
-12. Maintain accessibility and consistent user experience.
+11. Never use hardcoded `emerald` (or green Tailwind shades like `green-*`) for green accents, badges, progress bars, or status indicators — always use the theme `primary` color tokens (`bg-primary`, `bg-primary/10`, `text-primary`, `border-primary/30`, etc.) since `primary` is already green.
+12. Avoid unnecessary dependencies.
+13. Maintain accessibility and consistent user experience.
 
 Do not introduce a new UI library when existing components can achieve the requirement.
 

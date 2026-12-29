@@ -29,6 +29,10 @@ public class DataRetentionConfig {
     @Column(name = "retention_months", nullable = false)
     private Integer retentionMonths;
 
+    @Column(name = "auto_archive", nullable = false)
+    @Builder.Default
+    private boolean autoArchive = true;
+
     @Column(name = "last_cleanup_at")
     private LocalDateTime lastCleanupAt;
 

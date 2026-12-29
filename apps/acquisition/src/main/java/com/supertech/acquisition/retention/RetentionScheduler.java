@@ -34,7 +34,13 @@ public class RetentionScheduler {
     public void runMaintenance() {
         try {
             ensureFuturePartitions(3);
-            int retentionMonths = getRetentionMonths();
+            List<Integer> configRows = jdbcTemplate.queryForList(
+                    "SELECT retention_months FROM data_retention_config WHERE id = 1",
+                    Integer.class);
+            int retentionMonths = (!configRows.isEmpty() && configRows.get(0) != null && configRows.get(0) > 0)
+                    ? configRows.get(0)
+                    : 12;
+
             int dropped = dropExpiredPartitions(retentionMonths);
             jdbcTemplate.update("UPDATE data_retention_config SET last_cleanup_at = NOW(), updated_at = NOW() WHERE id = 1");
             log.info("[RETENTION] Completed | Policy: {} months | Dropped partitions: {}", retentionMonths, dropped);
@@ -49,18 +55,15 @@ public class RetentionScheduler {
             LocalDate start = current.plusMonths(i);
             LocalDate end = start.plusMonths(1);
             String name = "tag_log_" + start.format(SUFFIX_FMT);
-            String sql = String.format(
-                    "CREATE TABLE IF NOT EXISTS %s PARTITION OF tag_log FOR VALUES FROM ('%s') TO ('%s')",
-                    name, start, end);
-            jdbcTemplate.execute(sql);
+            try {
+                String sql = String.format(
+                        "CREATE TABLE IF NOT EXISTS %s PARTITION OF tag_log FOR VALUES FROM ('%s') TO ('%s')",
+                        name, start, end);
+                jdbcTemplate.execute(sql);
+            } catch (Exception ex) {
+                log.warn("[RETENTION] Failed to ensure partition | Table: {} | Reason: {}", name, ex.getMessage());
+            }
         }
-    }
-
-    private int getRetentionMonths() {
-        Integer months = jdbcTemplate.queryForObject(
-                "SELECT retention_months FROM data_retention_config WHERE id = 1",
-                Integer.class);
-        return months != null && months > 0 ? months : 12;
     }
 
     private int dropExpiredPartitions(int retentionMonths) {
@@ -70,8 +73,10 @@ public class RetentionScheduler {
                 SELECT child.relname
                 FROM pg_inherits i
                 JOIN pg_class parent ON parent.oid = i.inhparent
+                JOIN pg_namespace ns ON ns.oid = parent.relnamespace
                 JOIN pg_class child ON child.oid = i.inhrelid
                 WHERE parent.relname = 'tag_log'
+                  AND ns.nspname = current_schema()
                 """,
                 String.class);
 
@@ -81,14 +86,19 @@ public class RetentionScheduler {
             if (!matcher.matches()) {
                 continue;
             }
-            int year = Integer.parseInt(matcher.group(1));
-            int month = Integer.parseInt(matcher.group(2));
-            LocalDate partitionMonth = LocalDate.of(year, month, 1);
+            LocalDate partitionMonth = LocalDate.of(
+                    Integer.parseInt(matcher.group(1)),
+                    Integer.parseInt(matcher.group(2)),
+                    1);
 
             if (partitionMonth.isBefore(cutoff)) {
-                jdbcTemplate.execute("DROP TABLE IF EXISTS " + name);
-                dropped++;
-                log.info("[RETENTION] Dropped expired partition | Table: {}", name);
+                try {
+                    jdbcTemplate.execute("DROP TABLE IF EXISTS " + name);
+                    dropped++;
+                    log.info("[RETENTION] Dropped expired partition | Table: {}", name);
+                } catch (Exception ex) {
+                    log.warn("[RETENTION] Failed to drop partition | Table: {} | Reason: {}", name, ex.getMessage());
+                }
             }
         }
         return dropped;

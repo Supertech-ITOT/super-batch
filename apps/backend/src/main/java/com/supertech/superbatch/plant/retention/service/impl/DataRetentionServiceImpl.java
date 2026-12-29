@@ -1,5 +1,6 @@
 package com.supertech.superbatch.plant.retention.service.impl;
 
+import java.nio.file.Path;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
@@ -25,6 +26,7 @@ import com.supertech.superbatch.plant.retention.entity.DataRetentionConfig;
 import com.supertech.superbatch.plant.retention.mapper.DataRetentionMapper;
 import com.supertech.superbatch.plant.retention.repository.DataRetentionConfigRepository;
 import com.supertech.superbatch.plant.retention.service.DataRetentionService;
+import com.supertech.superbatch.plant.retention.service.DatabaseBackupService;
 
 import lombok.RequiredArgsConstructor;
 
@@ -42,6 +44,7 @@ public class DataRetentionServiceImpl implements DataRetentionService {
 
     private final DataRetentionConfigRepository configRepository;
     private final DataRetentionMapper configMapper;
+    private final DatabaseBackupService databaseBackupService;
     private final JdbcTemplate jdbcTemplate;
 
     @Override
@@ -53,14 +56,16 @@ public class DataRetentionServiceImpl implements DataRetentionService {
         LocalDate currentMonth = LocalDate.now().withDayOfMonth(1);
         List<PartitionStorageResponse> queried = jdbcTemplate.query(
                 """
-                        SELECT child.relname AS table_name,
-                               pg_total_relation_size(child.oid) AS size_bytes,
-                               GREATEST(child.reltuples::bigint, 0) AS est_rows
-                        FROM pg_inherits i
-                        JOIN pg_class parent ON parent.oid = i.inhparent
-                        JOIN pg_class child ON child.oid = i.inhrelid
-                        WHERE parent.relname = 'tag_log'
-                        """,
+                SELECT child.relname AS table_name,
+                       pg_total_relation_size(child.oid) AS size_bytes,
+                       GREATEST(child.reltuples::bigint, 0) AS est_rows
+                FROM pg_inherits i
+                JOIN pg_class parent ON parent.oid = i.inhparent
+                JOIN pg_namespace ns ON ns.oid = parent.relnamespace
+                JOIN pg_class child ON child.oid = i.inhrelid
+                WHERE parent.relname = 'tag_log'
+                  AND ns.nspname = current_schema()
+                """,
                 (rs, rowNum) -> {
                     String name = rs.getString("table_name");
                     Matcher matcher = PARTITION_PATTERN.matcher(name);
@@ -85,15 +90,21 @@ public class DataRetentionServiceImpl implements DataRetentionService {
         long totalRows = 0L;
 
         for (PartitionStorageResponse p : queried) {
-            if (p == null)
-                continue;
+            if (p == null) continue;
             partitions.add(p);
             totalTagLogSize += p.sizeBytes();
             totalRows += p.estimatedRows();
         }
         partitions.sort(Comparator.comparing(PartitionStorageResponse::periodStart).reversed());
 
-        return configMapper.toResponse(config, databaseSizeBytes, totalTagLogSize, totalRows, partitions);
+        return configMapper.toResponse(
+                config,
+                databaseBackupService.getBackupDirectory().toString(),
+                databaseSizeBytes,
+                totalTagLogSize,
+                totalRows,
+                partitions,
+                databaseBackupService.listBackups());
     }
 
     @Override
@@ -106,6 +117,23 @@ public class DataRetentionServiceImpl implements DataRetentionService {
         DataRetentionConfig config = getConfig();
         config.setRetentionMonths(request.retentionMonths());
         configRepository.save(config);
+        return getStatus();
+    }
+
+    @Override
+    public DataRetentionResponse createDbBackup() {
+        databaseBackupService.runBackup();
+        return getStatus();
+    }
+
+    @Override
+    public Path getDbBackupFile(String fileName) {
+        return databaseBackupService.getBackupFile(fileName);
+    }
+
+    @Override
+    public DataRetentionResponse deleteDbBackup(String fileName) {
+        databaseBackupService.deleteBackupFile(fileName);
         return getStatus();
     }
 

@@ -8,9 +8,11 @@ import lombok.Builder;
 @Builder
 public record DataRetentionResponse(
         int retentionMonths,
+        String dbBackupDirectory,
         LocalDateTime lastCleanupAt,
         long databaseSizeBytes,
         long totalSizeBytes,
         long totalEstimatedRows,
-        List<PartitionStorageResponse> partitions) {
+        List<PartitionStorageResponse> partitions,
+        List<ArchiveFileResponse> dbBackups) {
 }
