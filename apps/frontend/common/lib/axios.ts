@@ -61,6 +61,12 @@ api.interceptors.response.use(
           ? "Your session has expired. Please log in again."
           : "Your session is invalid. Please log in again."
       );
+
+      if (window.location.pathname !== "/") {
+        window.location.replace("/");
+      } else {
+        isRedirectingForAuth = false;
+      }
     }
 
     return Promise.reject(error);
