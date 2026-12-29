@@ -38,3 +38,27 @@ contextBridge.exposeInMainWorld("desktopSettings", {
     update: (partial: { minimizeToTray?: boolean; autoLaunch?: boolean }) =>
         ipcRenderer.invoke("desktop-settings:update", partial),
 });
+
+contextBridge.exposeInMainWorld("appUpdater", {
+    getStatus: () => ipcRenderer.invoke("updater:get-status"),
+    checkNow: () => ipcRenderer.invoke("updater:check"),
+    downloadAndInstall: () => ipcRenderer.invoke("updater:download-install"),
+    onUpdateStatus: (callback: (status: any) => void) => {
+        const listener = (_event: Electron.IpcRendererEvent, data: any) => {
+            callback(data);
+        };
+        ipcRenderer.on("updater:status", listener);
+        return () => {
+            ipcRenderer.removeListener("updater:status", listener);
+        };
+    },
+    onProgress: (callback: (progress: any) => void) => {
+        const listener = (_event: Electron.IpcRendererEvent, data: any) => {
+            callback(data);
+        };
+        ipcRenderer.on("updater:progress", listener);
+        return () => {
+            ipcRenderer.removeListener("updater:progress", listener);
+        };
+    },
+});

@@ -8,6 +8,7 @@ import { parseDeepLink } from "./deep-links/deep-link.parser";
 import { registerDownloadEvents } from "./window/download-manager";
 import { createTray, destroyTray, isAppQuitting, setQuitting } from "./window/tray-manager";
 import { applyAutoLaunch, getDesktopSettings } from "./settings/desktop-settings";
+import { startUpdateScheduler, stopUpdateScheduler } from "./updater/update-manager";
 import { configureGpu } from "./gpu";
 configureGpu();
 
@@ -45,9 +46,11 @@ if (!gotTheLock) {
     registerDownloadEvents();
     createTray();
     createWindow(parsedInitialLink?.url);
+    startUpdateScheduler();
   });
 
   app.on("before-quit", () => {
+    stopUpdateScheduler();
     setQuitting(true);
     destroyTray();
   });

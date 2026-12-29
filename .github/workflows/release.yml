@@ -1,0 +1,127 @@
+name: Release Installer
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Release version (e.g. 1.1.11, without leading v)"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    name: Build & Publish Windows Installer
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Resolve release version
+        id: version
+        shell: pwsh
+        run: |
+          if ("${{ github.event_name }}" -eq "workflow_dispatch") {
+            $ver = "${{ inputs.version }}".Trim().TrimStart('v')
+          } else {
+            $ver = "${{ github.ref_name }}".Trim().TrimStart('v')
+          }
+          if ($ver -notmatch '^\d+\.\d+\.\d+$') {
+            throw "Invalid version format: '$ver'. Expected semantic version like 1.1.11."
+          }
+          Write-Host "Release version: $ver"
+          "value=$ver" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+          Set-Content -Path "apps/installer/version.txt" -Value $ver -NoNewline
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install Inno Setup 6
+        shell: pwsh
+        run: |
+          if (-not (Test-Path "C:\Program Files (x86)\Inno Setup 6\ISCC.exe")) {
+            choco install innosetup -y --no-progress
+          }
+
+      - name: Build Java services (backend, acquisition, gateway)
+        shell: pwsh
+        run: |
+          foreach ($svc in @("backend", "gateway", "acquisition")) {
+            Write-Host "=== Packaging $svc ==="
+            Push-Location "apps/$svc"
+            .\mvnw.cmd -B clean package -DskipTests
+            if ($LASTEXITCODE -ne 0) { throw "Maven build failed for $svc" }
+            Pop-Location
+
+            $jar = Get-ChildItem "apps/$svc/target/*.jar" |
+              Where-Object { $_.Name -notlike "*.original.jar" } |
+              Select-Object -First 1
+            if (-not $jar) { throw "No JAR found for $svc" }
+
+            $outDir = "apps/installer/dist/$svc"
+            New-Item -ItemType Directory -Force -Path $outDir | Out-Null
+            Copy-Item $jar.FullName "$outDir/superbatch-$svc.jar" -Force
+            Copy-Item "apps/$svc/src/main/resources/application.properties" "$outDir/application.properties" -Force
+          }
+
+      - name: Build Frontend (standalone)
+        shell: pwsh
+        run: |
+          Push-Location "apps/frontend"
+          npm ci
+          npm run build
+          if ($LASTEXITCODE -ne 0) { throw "Frontend build failed" }
+          Pop-Location
+
+          $feOut = "apps/installer/dist/frontend"
+          New-Item -ItemType Directory -Force -Path $feOut | Out-Null
+          Copy-Item "apps/frontend/.next/standalone/*" $feOut -Recurse -Force
+          New-Item -ItemType Directory -Force -Path "$feOut/.next/static" | Out-Null
+          Copy-Item "apps/frontend/.next/static/*" "$feOut/.next/static" -Recurse -Force
+          if (Test-Path "apps/frontend/public") {
+            New-Item -ItemType Directory -Force -Path "$feOut/public" | Out-Null
+            Copy-Item "apps/frontend/public/*" "$feOut/public" -Recurse -Force
+          }
+
+      - name: Build Desktop (Electron)
+        shell: pwsh
+        run: |
+          Push-Location "apps/desktop"
+          npm ci
+          npm run dist
+          if ($LASTEXITCODE -ne 0) { throw "Desktop build failed" }
+          Pop-Location
+
+          $dkOut = "apps/installer/dist/desktop"
+          New-Item -ItemType Directory -Force -Path $dkOut | Out-Null
+          Copy-Item "apps/desktop/release/win-unpacked/*" $dkOut -Recurse -Force
+
+      - name: Compile Inno Setup installer
+        shell: pwsh
+        run: |
+          $iscc = "C:\Program Files (x86)\Inno Setup 6\ISCC.exe"
+          & $iscc "/DAppVersion=${{ steps.version.outputs.value }}" "apps/installer/setup.iss"
+          if ($LASTEXITCODE -ne 0) { throw "Inno Setup compilation failed" }
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ steps.version.outputs.value }}
+          name: SuperBatch v${{ steps.version.outputs.value }}
+          generate_release_notes: true
+          files: apps/installer/out/SuperBatchSetupV${{ steps.version.outputs.value }}.exe

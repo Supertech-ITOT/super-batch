@@ -7,6 +7,25 @@ export interface DesktopSettings {
     autoLaunch: boolean;
 }
 
+export interface UpdateStatus {
+    available: boolean;
+    currentVersion: string;
+    latestVersion: string | null;
+    releaseNotes: string | null;
+    assetName: string | null;
+    assetSize: number | null;
+    publishedAt: string | null;
+    downloadUrl: string | null;
+}
+
+export interface UpdateProgress {
+    status: "downloading" | "verifying" | "launching" | "error";
+    percent: number;
+    receivedBytes: number;
+    totalBytes: number;
+    message?: string;
+}
+
 declare global {
     interface Window {
         electron?: {
@@ -28,6 +47,13 @@ declare global {
         desktopSettings?: {
             get: () => Promise<DesktopSettings>;
             update: (partial: Partial<DesktopSettings>) => Promise<DesktopSettings>;
+        };
+        appUpdater?: {
+            getStatus: () => Promise<UpdateStatus>;
+            checkNow: () => Promise<UpdateStatus>;
+            downloadAndInstall: () => Promise<void>;
+            onUpdateStatus: (callback: (status: UpdateStatus) => void) => () => void;
+            onProgress: (callback: (progress: UpdateProgress) => void) => () => void;
         };
     }
 }

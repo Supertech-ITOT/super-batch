@@ -7,6 +7,7 @@ import { motion } from "framer-motion";
 import { useSidebar } from "../../common/components/navigation/sidebar-provider";
 import { useIsElectron } from "../../common/hooks/use-is-electron";
 import { DownloadManager } from "./download-manager/download-manager";
+import { UpdateButton } from "./app-updater/update-button";
 import WindowControlButton from "./window-control-button";
 
 export default function TitleBar() {
@@ -62,6 +63,8 @@ export default function TitleBar() {
         </div>
 
         <div className="flex h-full shrink-0 items-center" style={noDrag}>
+          <UpdateButton />
+
           <DownloadManager />
 
           <WindowControlButton icon={RefreshCw} onClick={() => window.electron?.refresh()} label="Refresh" />

@@ -13,6 +13,11 @@ import {
     getDesktopSettings,
     updateDesktopSettings,
 } from "../settings/desktop-settings";
+import {
+    checkForUpdates,
+    downloadAndInstallUpdate,
+    getUpdateStatus,
+} from "../updater/update-manager";
 
 export function registerIpcHandlers(): void {
     ipcMain.removeAllListeners("window:minimize");
@@ -27,6 +32,10 @@ export function registerIpcHandlers(): void {
 
     ipcMain.removeHandler("desktop-settings:get");
     ipcMain.removeHandler("desktop-settings:update");
+
+    ipcMain.removeHandler("updater:get-status");
+    ipcMain.removeHandler("updater:check");
+    ipcMain.removeHandler("updater:download-install");
 
     ipcMain.on("window:minimize", () => {
         minimizeMainWindow();
@@ -72,4 +81,17 @@ export function registerIpcHandlers(): void {
             return updateDesktopSettings(partial);
         }
     );
+
+    // App updater handlers
+    ipcMain.handle("updater:get-status", () => {
+        return getUpdateStatus();
+    });
+
+    ipcMain.handle("updater:check", () => {
+        return checkForUpdates();
+    });
+
+    ipcMain.handle("updater:download-install", () => {
+        return downloadAndInstallUpdate();
+    });
 }

@@ -1,5 +1,6 @@
 import { DownloadRecord } from "./window/download-manager";
 import { DesktopSettings } from "./settings/desktop-settings";
+import { UpdateProgress, UpdateStatus } from "./updater/update-manager";
 
 export { };
 
@@ -24,6 +25,13 @@ declare global {
         desktopSettings: {
             get: () => Promise<DesktopSettings>;
             update: (partial: Partial<DesktopSettings>) => Promise<DesktopSettings>;
+        };
+        appUpdater: {
+            getStatus: () => Promise<UpdateStatus>;
+            checkNow: () => Promise<UpdateStatus>;
+            downloadAndInstall: () => Promise<void>;
+            onUpdateStatus: (callback: (status: UpdateStatus) => void) => () => void;
+            onProgress: (callback: (progress: UpdateProgress) => void) => () => void;
         };
     }
 }
