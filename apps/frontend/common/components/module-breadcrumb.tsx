@@ -32,6 +32,7 @@ const titleMap: Record<string, string> = {
   Detail: "Detail",
   "opc-ua": "OPC UA",
   "control-module": "Control Module",
+  storage: "Storage",
 };
 
 export function ModuleBreadcrumb() {
