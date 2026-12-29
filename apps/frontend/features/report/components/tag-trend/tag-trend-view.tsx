@@ -49,6 +49,8 @@ export default function TagTrendView() {
   const [customRange, setCustomRange] = useState(() => rangeForPreset("1h"));
   const [goodQualityOnly, setGoodQualityOnly] = useState(false);
   const [liveRefresh, setLiveRefresh] = useState(false);
+  const [refreshIntervalMs, setRefreshIntervalMs] = useState(5000);
+  const [secondsLeft, setSecondsLeft] = useState(5);
 
   // Auto-select up to 2 historized tags on first load for instant comparison view
   useEffect(() => {
@@ -73,7 +75,18 @@ export default function TagTrendView() {
     };
   }, [selectedTagIds, preset, customRange, goodQualityOnly]);
 
-  const { data: logs = [], isLoading: logsLoading, isFetching } = useTagTrend(query, liveRefresh);
+  const { data: logs = [], isLoading: logsLoading, isFetching, dataUpdatedAt } = useTagTrend(query, liveRefresh, refreshIntervalMs);
+
+  // Live countdown ticker until next auto-refresh
+  useEffect(() => {
+    if (!liveRefresh) return;
+    const totalSeconds = Math.max(1, Math.round(refreshIntervalMs / 1000));
+    setSecondsLeft(totalSeconds);
+    const timer = window.setInterval(() => {
+      setSecondsLeft((prev) => (prev <= 1 ? totalSeconds : prev - 1));
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [liveRefresh, refreshIntervalMs, dataUpdatedAt]);
 
   const selectedTags = useMemo(() => tags.filter((t) => selectedTagIds.includes(t.id)), [tags, selectedTagIds]);
   const reversedLogs = useMemo(() => [...logs].reverse(), [logs]);
@@ -124,6 +137,8 @@ export default function TagTrendView() {
         onGoodQualityChange={setGoodQualityOnly}
         liveRefresh={liveRefresh}
         onLiveRefreshChange={handleLiveChange}
+        refreshIntervalMs={refreshIntervalMs}
+        onRefreshIntervalChange={setRefreshIntervalMs}
         onExportCsv={handleExportCsv}
         canExport={logs.length > 0}
       />
@@ -136,9 +151,9 @@ export default function TagTrendView() {
             <ChartLine className="text-primary size-4.5" />
             <strong className="text-sm font-semibold text-primary sm:text-base">Tag Telemetry</strong>
             {liveRefresh && (
-              <Badge className="bg-emerald-600/15 text-emerald-700 dark:text-emerald-400 border-emerald-500/30 text-[10px] gap-1" variant="outline">
+              <Badge className="bg-emerald-600/15 text-emerald-700 dark:text-emerald-400 border-emerald-500/30 text-[10px] gap-1 tabular-nums" variant="outline">
                 {isFetching && <Loader2 className="size-2.5 animate-spin" />}
-                Live 5s
+                {isFetching ? "Refreshing..." : `Refresh in ${secondsLeft}s`}
               </Badge>
             )}
           </div>

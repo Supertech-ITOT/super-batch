@@ -7,6 +7,7 @@ import { Badge } from "@/common/components/ui/badge";
 import { Input } from "@/common/components/ui/input";
 import { Switch } from "@/common/components/ui/switch";
 import { Popover, PopoverContent, PopoverTrigger } from "@/common/components/ui/popover";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/common/components/ui/select";
 import { Separator } from "@/common/components/ui/separator";
 import SearchableSelect, { type SearchableSelectOption } from "@/common/components/form/searchable-select";
 import { cn } from "@/common/lib/utils";
@@ -27,9 +28,19 @@ type Props = {
   onGoodQualityChange: (value: boolean) => void;
   liveRefresh: boolean;
   onLiveRefreshChange: (value: boolean) => void;
+  refreshIntervalMs: number;
+  onRefreshIntervalChange: (ms: number) => void;
   onExportCsv: () => void;
   canExport: boolean;
 };
+
+const REFRESH_INTERVALS = [
+  { value: 2000, label: "2s" },
+  { value: 5000, label: "5s" },
+  { value: 10000, label: "10s" },
+  { value: 30000, label: "30s" },
+  { value: 60000, label: "1m" },
+];
 
 const PRESETS: { value: DurationPreset; label: string }[] = [
   { value: "15m", label: "15m" },
@@ -52,6 +63,8 @@ export default function TagTrendHeader({
   onGoodQualityChange,
   liveRefresh,
   onLiveRefreshChange,
+  refreshIntervalMs,
+  onRefreshIntervalChange,
   onExportCsv,
   canExport,
 }: Props) {
@@ -115,6 +128,21 @@ export default function TagTrendHeader({
             Live
           </Button>
 
+          {liveRefresh && (
+            <Select value={String(refreshIntervalMs)} onValueChange={(v) => onRefreshIntervalChange(Number(v))}>
+              <SelectTrigger className="h-9 w-20 text-xs shadow-none focus:ring-0">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {REFRESH_INTERVALS.map((opt) => (
+                  <SelectItem key={opt.value} value={String(opt.value)} className="text-xs">
+                    {opt.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          )}
+
           <Popover open={filterOpen} onOpenChange={setFilterOpen}>
             <PopoverTrigger asChild>
               <Button type="button" variant="outline" size="sm" className="h-9 gap-1.5 text-xs">
@@ -176,7 +204,7 @@ export default function TagTrendHeader({
               type="button"
               size="sm"
               variant={preset === p.value ? "default" : "outline"}
-              className="h-7 text-xs px-2.5"
+              className="h-7 text-xs px-2.5 "
               onClick={() => onPresetChange(p.value)}
             >
               {p.label}
