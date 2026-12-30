@@ -89,20 +89,18 @@ export function createWindow(initialUrl?: string): void {
     });
 
     mainWindow.once("ready-to-show", () => {
-        setTimeout(() => {
-            if (splashWindow && !splashWindow.isDestroyed()) {
-                splashWindow.destroy();
-            }
+        if (splashWindow && !splashWindow.isDestroyed()) {
+            splashWindow.destroy();
+        }
 
-            isNavigationReady = true;
-            showMainWindow();
+        isNavigationReady = true;
+        showMainWindow();
 
-            if (pendingUrl) {
-                const url = pendingUrl;
-                pendingUrl = null;
-                void navigateToUrl(url);
-            }
-        }, 5000);
+        if (pendingUrl) {
+            const url = pendingUrl;
+            pendingUrl = null;
+            void navigateToUrl(url);
+        }
     });
 
     mainWindow.on("close", (event) => {

@@ -99,11 +99,15 @@ export const useResetFirstPassword = () => {
   return useMutation({
     mutationFn: resetFirstPassword,
     onSuccess: () => {
-      const stored = localStorage.getItem("user");
-      if (stored) {
-        const user = JSON.parse(stored);
-        user.passwordChangeRequired = false;
-        localStorage.setItem("user", JSON.stringify(user));
+      try {
+        const stored = localStorage.getItem("user");
+        if (stored) {
+          const user = JSON.parse(stored);
+          user.passwordChangeRequired = false;
+          localStorage.setItem("user", JSON.stringify(user));
+        }
+      } catch {
+        localStorage.removeItem("user");
       }
     },
   });
@@ -114,7 +118,7 @@ export const useResetPassword = () => {
   return useMutation({
     mutationFn: resetPassword,
     onSuccess: () => {
-      queryClient.invalidateQueries({
+      return queryClient.invalidateQueries({
         queryKey: queryKeys.users.all,
       });
     },

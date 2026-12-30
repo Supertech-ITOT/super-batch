@@ -1,17 +1,9 @@
-import React from "react";
+import type React from "react";
 import { pdf, type DocumentProps } from "@react-pdf/renderer";
 import { toast } from "sonner";
+import { triggerBlobDownload } from "./blob-download.utils";
 
-export function triggerBlobDownload(blob: Blob, fileName: string) {
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = fileName;
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
-  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
+export { triggerBlobDownload };
 
 export async function downloadPdfDocument(
   element: React.ReactElement<DocumentProps>,
@@ -28,10 +20,15 @@ export async function printPdfDocument(element: React.ReactElement<DocumentProps
   const url = URL.createObjectURL(blob);
   const win = window.open(url, "_blank");
   if (win) {
-    win.addEventListener("load", () => {
+    const triggerPrint = () => {
       win.focus();
       win.print();
-    });
+    };
+    if (win.document?.readyState === "complete") {
+      triggerPrint();
+    } else {
+      win.addEventListener("load", triggerPrint, { once: true });
+    }
   } else {
     window.print();
   }

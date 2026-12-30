@@ -3,7 +3,7 @@ import { toast } from "sonner";
 import { minutesToADuration } from "@/common/utils/duration.util";
 import { toDisplayText } from "@/common/lib/format-enum";
 import { BatchesResponse, ReportFilterDetails } from "../../types/report.types";
-import { triggerBlobDownload } from "../common/report-pdf.utils";
+import { triggerBlobDownload } from "../common/blob-download.utils";
 
 const csvCell = (val: string | number | null | undefined) => `"${String(val ?? "-").replace(/"/g, '""')}"`;
 

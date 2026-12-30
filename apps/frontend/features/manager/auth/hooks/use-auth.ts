@@ -18,10 +18,13 @@ export const useLogin = () => {
 };
 
 export const useLogout = () => {
+  const queryClient = useQueryClient();
+
   return useMutation({
     mutationFn: logout,
     onSuccess: () => {
       localStorage.removeItem("user");
+      queryClient.clear();
     },
   });
 };

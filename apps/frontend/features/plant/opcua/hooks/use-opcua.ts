@@ -17,7 +17,6 @@ export const useGetOpcUaServerConfigs = () => {
       const res = await getOpcUaServerConfigs();
       return res.data;
     },
-    staleTime: 0,
   });
 };
 
@@ -70,7 +69,8 @@ export const useGetOpcUaServerStatuses = (ids: number[]) => {
       return res.data;
     },
     enabled: ids.length > 0,
-    refetchInterval: 500,
+    refetchInterval: 3000,
+    refetchIntervalInBackground: false,
     select: (data) =>
       data.reduce<Record<number, boolean>>((acc, item) => {
         acc[item.serverConfigId] = item.connected;

@@ -1,6 +1,6 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { motion } from "motion/react";
 
 import { useIsElectron } from "../../hooks/use-is-electron";
 import { useSidebar } from "./sidebar-provider";

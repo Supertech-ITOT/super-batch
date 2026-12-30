@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion } from "motion/react";
 import { ChevronUp, LogOut, Loader } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";

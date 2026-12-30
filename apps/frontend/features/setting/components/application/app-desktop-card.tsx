@@ -17,6 +17,7 @@ export default function AppDesktopCard() {
     const [isUpdating, setIsUpdating] = useState(false);
 
     useEffect(() => {
+        let active = true;
         setMounted(true);
         const bridge = window.desktopSettings;
         if (!bridge) {
@@ -26,8 +27,15 @@ export default function AppDesktopCard() {
         setIsDesktop(true);
         bridge
             .get()
-            .then((current) => setSettings(current))
-            .catch(() => toast.error("Failed to load desktop preferences."));
+            .then((current) => {
+                if (active) setSettings(current);
+            })
+            .catch(() => {
+                if (active) toast.error("Failed to load desktop preferences.");
+            });
+        return () => {
+            active = false;
+        };
     }, []);
 
     if (!mounted || !isDesktop) {

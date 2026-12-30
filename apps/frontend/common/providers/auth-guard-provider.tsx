@@ -49,10 +49,21 @@ export default function AuthGuardProvider({ children }: { children: React.ReactN
   const pathname = usePathname();
 
   useEffect(() => {
-    const storedUser = localStorage.getItem("user");
-    const user = storedUser ? JSON.parse(storedUser) : null;
+    let user = null;
+    try {
+      const storedUser = localStorage.getItem("user");
+      user = storedUser ? JSON.parse(storedUser) : null;
+    } catch {
+      localStorage.removeItem("user");
+      user = null;
+    }
 
     const currentRoute = getBasePath(pathname);
+
+    // Server unavailable page must always remain accessible
+    if (currentRoute === "/server-unavailable") {
+      return;
+    }
 
     // Not logged in
     if (!user?.accessToken) {

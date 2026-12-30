@@ -1,7 +1,7 @@
 import { format, parseISO } from "date-fns";
 import { toast } from "sonner";
 import { TagLogEntry } from "../../types/tag-trend.types";
-import { triggerBlobDownload } from "../common/report-pdf.utils";
+import { triggerBlobDownload } from "../common/blob-download.utils";
 
 export function formatTrendTimestamp(value: string): string {
   try {

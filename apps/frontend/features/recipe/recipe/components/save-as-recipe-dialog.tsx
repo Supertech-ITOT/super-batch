@@ -15,7 +15,7 @@ type Props = { open: boolean; onClose: () => void; recipeId: number };
 
 export default function SaveAsRecipeDialog({ open, onClose, recipeId }: Props) {
   const { mutateAsync: save, isPending } = useSaveAsRecipe();
-  const { data: recipe, isLoading } = useGetRecipeById(recipeId);
+  const { data: recipe, isLoading, isFetching } = useGetRecipeById(recipeId);
   const {
     register,
     handleSubmit,
@@ -28,10 +28,10 @@ export default function SaveAsRecipeDialog({ open, onClose, recipeId }: Props) {
     defaultValues: recipeDefaultValues,
   });
 
-  const loading = isPending || isSubmitting || isLoading;
+  const loading = isPending || isSubmitting || isLoading || isFetching;
 
   useEffect(() => {
-    if (isLoading || !recipe) return;
+    if (!open || isFetching || !recipe) return;
 
     reset(recipeDefaultValues);
 
@@ -42,7 +42,7 @@ export default function SaveAsRecipeDialog({ open, onClose, recipeId }: Props) {
     setValue("description", recipe.description ?? "", {
       shouldDirty: true,
     });
-  }, [recipe, isLoading, reset, setValue]);
+  }, [open, recipe, isFetching, reset, setValue]);
 
   const onSubmit = async (formData: SaveAsRecipeSchema) => {
     try {

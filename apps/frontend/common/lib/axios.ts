@@ -2,31 +2,49 @@ import axios from "axios";
 import { toast } from "sonner";
 
 const api = axios.create({
-  baseURL:
-    typeof window !== "undefined"
-      ? window.__SUPERBATCH_CONFIG__?.API_URL
-      : undefined,
+  timeout: 30000,
   headers: { "Content-Type": "application/json" },
 });
 
+let cachedUserRaw: string | null | undefined;
+let cachedToken: string | null = null;
+
+function getAccessToken(): string | null {
+  if (typeof window === "undefined") return null;
+  const raw = localStorage.getItem("user");
+  if (raw === cachedUserRaw) {
+    return cachedToken;
+  }
+  cachedUserRaw = raw;
+  if (!raw) {
+    cachedToken = null;
+    return null;
+  }
+  try {
+    const parsed = JSON.parse(raw) as { accessToken?: string } | null;
+    cachedToken = parsed?.accessToken ?? null;
+  } catch {
+    localStorage.removeItem("user");
+    cachedUserRaw = null;
+    cachedToken = null;
+  }
+  return cachedToken;
+}
+
 api.interceptors.request.use((config) => {
   if (typeof window !== "undefined") {
-    let user = null;
-    try {
-      user = JSON.parse(localStorage.getItem("user") ?? "null");
-    } catch {
-      localStorage.removeItem("user");
+    if (!config.baseURL) {
+      config.baseURL = window.__SUPERBATCH_CONFIG__?.API_URL;
     }
 
-    if (user?.accessToken) {
-      config.headers.Authorization = `Bearer ${user.accessToken}`;
+    const token = getAccessToken();
+    if (token) {
+      config.headers.Authorization = `Bearer ${token}`;
     }
   }
 
   return config;
 });
-
-
 
 let isRedirectingForAuth = false;
 
@@ -36,7 +54,9 @@ api.interceptors.response.use(
     const message = error.response?.data?.message;
     const status = error.response?.status;
 
-    console.log("API ERROR:", status, error.response?.data);
+    if (process.env.NODE_ENV === "development" && error.response) {
+      console.warn("API ERROR:", status, error.response.data);
+    }
 
     if (
       typeof window !== "undefined" &&
@@ -55,6 +75,8 @@ api.interceptors.response.use(
       isRedirectingForAuth = true;
 
       localStorage.removeItem("user");
+      cachedUserRaw = null;
+      cachedToken = null;
 
       toast.error(
         message === "TOKEN_EXPIRED"
@@ -72,7 +94,5 @@ api.interceptors.response.use(
     return Promise.reject(error);
   }
 );
-
-
 
 export default api;

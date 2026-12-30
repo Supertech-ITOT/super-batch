@@ -20,7 +20,7 @@ import {
 
 export const useGetControlRecipeSOPById = (id?: number) => {
   return useQuery({
-    queryKey: id ? queryKeys.controlRecipeSOPs.detail(id) : [],
+    queryKey: queryKeys.controlRecipeSOPs.detail(id ?? 0),
     queryFn: async () => {
       const res = await getControlRecipeSOPById(id!);
       return res.data;

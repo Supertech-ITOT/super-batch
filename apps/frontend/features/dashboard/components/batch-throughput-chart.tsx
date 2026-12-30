@@ -144,7 +144,15 @@ export default function BatchThroughputChart({ period }: prop) {
       <h2 className="mb-2 shrink-0 text-sm font-semibold tracking-tight text-primary sm:text-base">Batch Throughput</h2>
       <div ref={chartContainerRef} className="min-h-[200px] min-w-0 flex-1 overflow-x-auto overflow-y-hidden">
         {isLoading ? (
-          <div className="flex h-full items-center justify-center text-xs text-muted-foreground">Loading...</div>
+          <div className="flex h-full items-end gap-2 px-2 pb-4 pt-6">
+            {[45, 70, 55, 85, 60, 75, 40, 65].map((height, idx) => (
+              <div
+                key={idx}
+                className="flex-1 animate-pulse rounded-t-md bg-muted"
+                style={{ height: `${height}%` }}
+              />
+            ))}
+          </div>
         ) : chartData.length === 0 ? (
           <div className="flex h-full items-center justify-center text-xs text-muted-foreground">No throughput data available</div>
         ) : (

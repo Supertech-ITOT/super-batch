@@ -6,8 +6,6 @@ import { Separator } from "@/common/components/ui/separator";
 import { Button } from "@/common/components/ui/button";
 import { DataTable } from "@/common/components/data-table/data-table";
 import DataTableSearch from "@/common/components/data-table/data-table-search";
-import ProcessDialogs from "./process-dialog";
-import { ProcessDialogState } from "./process-view";
 
 export type ProcessEntity = "parameter" | "transition" | "action";
 export type ProcessAction = "create" | "edit" | "delete";
@@ -27,8 +25,6 @@ type Props<T extends ProcessRow> = {
   columns: ColumnDef<T>[];
   data: T[];
 
-  dialog: ProcessDialogState;
-  onClose: () => void;
   openDialog: (entity: ProcessEntity, action: ProcessAction, id?: number | null) => void;
 };
 
@@ -41,8 +37,6 @@ export default function ProcessCard<T extends ProcessRow>({
   count,
   columns,
   data,
-  dialog,
-  onClose,
   openDialog,
 }: Props<T>) {
   return (
@@ -96,7 +90,6 @@ export default function ProcessCard<T extends ProcessRow>({
           ],
         }}
       />
-      {<ProcessDialogs dialog={dialog} onClose={onClose} />}
     </div>
   );
 }

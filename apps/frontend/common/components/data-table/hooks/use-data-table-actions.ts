@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { ColumnDef } from "@tanstack/react-table";
 import { toast } from "sonner";
 import { z } from "zod";
@@ -152,9 +152,11 @@ export function useDataTableActions<TData>({
         }
     };
 
-    const editableData = data.map(
-        (row, index) => modifiedRows[index] ?? row
-    );
+    const editableData = useMemo(() => {
+        const hasModifications = Object.keys(modifiedRows).length > 0;
+        if (!hasModifications) return data;
+        return data.map((row, index) => modifiedRows[index] ?? row);
+    }, [data, modifiedRows]);
 
     return {
         newRows,

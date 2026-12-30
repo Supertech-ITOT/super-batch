@@ -19,7 +19,7 @@ export const useGetBatchAudits = (request: BatchAuditSearchRequest) => {
 };
 export const useGetBatchAuditById = (id?: number) => {
   return useQuery({
-    queryKey: id ? queryKeys.audits.detail(id) : [],
+    queryKey: queryKeys.audits.detail(id ?? 0),
     queryFn: async () => {
       const res = await getBatchAuditById(id!);
       return res.data;

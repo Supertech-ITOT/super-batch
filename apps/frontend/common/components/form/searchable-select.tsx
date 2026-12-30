@@ -1,6 +1,6 @@
 "use client";
 
-import { memo, useMemo, useState } from "react";
+import { memo, useCallback, useMemo, useState } from "react";
 import { ChevronsUpDown, LucideIcon } from "lucide-react";
 import { Button } from "@/common/components/ui/button";
 import { Command, CommandEmpty, CommandInput, CommandItem, CommandList } from "@/common/components/ui/command";
@@ -52,6 +52,10 @@ function SearchableSelect<T extends SearchableSelectValue>({
 }: SearchableSelectProps<T>) {
   const [open, setOpen] = useState(false);
   const [container, setContainer] = useState<HTMLElement | null>(null);
+  const triggerRef = useCallback((node: HTMLButtonElement | null) => {
+    const next = node?.closest<HTMLElement>('[data-slot="dialog-content"]') ?? null;
+    setContainer((prev) => (prev === next ? prev : next));
+  }, []);
   const selectedValues = useMemo(() => (Array.isArray(value) ? value : value === undefined ? [] : [value]), [value]);
 
   const selectedLabels = useMemo(
@@ -82,9 +86,7 @@ function SearchableSelect<T extends SearchableSelectValue>({
       <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger asChild>
           <Button
-            ref={(node) => {
-              setContainer(node?.closest<HTMLElement>('[data-slot="dialog-content"]') ?? null);
-            }}
+            ref={triggerRef}
             type="button"
             variant="outline"
             role="combobox"

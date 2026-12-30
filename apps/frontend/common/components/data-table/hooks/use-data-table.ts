@@ -12,7 +12,7 @@ import {
     useReactTable,
 } from "@tanstack/react-table";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { DataTableProps } from "../types";
 import { getSelectionColumn } from "../data-table-selection";
 
@@ -38,10 +38,13 @@ export function useDataTable<TData, TValue>({
     const [pagination, setPagination] = useState({ pageIndex: 0, pageSize: pageSize ?? 10, });
     const [rowSelection, setRowSelection] = useState<RowSelectionState>({});
     const showSelection = enableSelection || enableDelete;
-    const tableColumns = [
-        ...(showSelection ? [getSelectionColumn<TData>()] : []),
-        ...columns,
-    ];
+    const tableColumns = useMemo(
+        () => [
+            ...(showSelection ? [getSelectionColumn<TData>()] : []),
+            ...columns,
+        ],
+        [showSelection, columns]
+    );
 
     const table = useReactTable({
         data,

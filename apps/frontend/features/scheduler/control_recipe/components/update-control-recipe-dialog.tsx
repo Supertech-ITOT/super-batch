@@ -19,26 +19,25 @@ import { showFormError } from "@/common/lib/show-form-error";
 type Props = { open: boolean; onClose: () => void; controlRecipeId: number };
 export default function UpdateControlRecipeDialog({ open, onClose, controlRecipeId }: Props) {
     const { mutateAsync: updateControlRecipe, isPending: isUpdating } = useUpdateControlRecipe();
-    const { data: controlRecipe, isLoading: isLoadingControlRecipe } = useGetControlRecipeById(controlRecipeId);
-    const { data: units, isLoading: isLoadingUnits } = useGetUnits();
-    const { data: users, isLoading: isLoadingUsers } = useGetUser();
+    const { data: controlRecipe, isLoading: isLoadingControlRecipe, isFetching: isFetchingControlRecipe, isError: isControlRecipeError } = useGetControlRecipeById(controlRecipeId);
+    const { data: units, isLoading: isLoadingUnits, isError: isUnitsError } = useGetUnits();
+    const { data: users, isLoading: isLoadingUsers, isError: isUsersError } = useGetUser();
     const { register, handleSubmit, reset, control, watch, formState: { isSubmitting, isDirty } } = useForm<UpdateControlRecipeSchema>({
         resolver: zodResolver(updateControlRecipeSchema),
         defaultValues: controlRecipeDefaultValues,
     });
+    const hasLoadError = isControlRecipeError || isUnitsError || isUsersError;
     const loading =
         isSubmitting ||
         isUpdating ||
         isLoadingControlRecipe ||
+        isFetchingControlRecipe ||
         isLoadingUnits ||
-        isLoadingUsers ||
-        !controlRecipe ||
-        !users ||
-        !units;
+        isLoadingUsers;
 
 
     useEffect(() => {
-        if (!controlRecipe) return;
+        if (!open || !controlRecipe || isFetchingControlRecipe) return;
         reset({
             ...controlRecipeDefaultValues,
             batchNo: controlRecipe.batchNo,
@@ -46,7 +45,7 @@ export default function UpdateControlRecipeDialog({ open, onClose, controlRecipe
             scheduledAt: controlRecipe.scheduledAt,
             shiftInchargeId: controlRecipe.shiftIncharge.id
         })
-    }, [reset, controlRecipe]);
+    }, [open, reset, controlRecipe, isFetchingControlRecipe]);
 
     const selectedUnitMaxRange = controlRecipe?.recipe.unit.capacity;
 
@@ -79,7 +78,7 @@ export default function UpdateControlRecipeDialog({ open, onClose, controlRecipe
             onClose={handleClose}
             title="Update Schedule"
             description="Configure the batch details and production schedule."
-            submitDisabled={!isDirty}
+            submitDisabled={!isDirty || hasLoadError}
             submitLabel="Update"
             onSubmit={handleSubmit(onSubmit, onInvalid)}
             icon={CalendarClock}

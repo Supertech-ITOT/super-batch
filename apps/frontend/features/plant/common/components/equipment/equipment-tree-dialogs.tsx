@@ -16,27 +16,37 @@ type Props = {
 };
 
 export default function EquipmentTreeDialogs({ dialog, onClose }: Props) {
+  if (!dialog.action || !dialog.node) {
+    return null;
+  }
+
   return (
     <>
-      <AddControlModuleDialog
-        open={dialog.action === "addControlModule" && !!dialog.node}
-        equipmentId={dialog.node?.type === "equipment" ? dialog.node.id : 0}
-        equipmentName={dialog.node?.name ?? ""}
-        onClose={onClose}
-      />
+      {dialog.action === "addControlModule" && (
+        <AddControlModuleDialog
+          open
+          equipmentId={dialog.node.type === "equipment" ? dialog.node.id : 0}
+          equipmentName={dialog.node.name}
+          onClose={onClose}
+        />
+      )}
 
-      <AddTagDialog
-        open={dialog.action === "addTag" && !!dialog.node}
-        controlModuleId={dialog.node?.type === "controlModule" ? dialog.node.id : 0}
-        controlModuleName={dialog.node?.name ?? ""}
-        onClose={onClose}
-      />
+      {dialog.action === "addTag" && (
+        <AddTagDialog
+          open
+          controlModuleId={dialog.node.type === "controlModule" ? dialog.node.id : 0}
+          controlModuleName={dialog.node.name}
+          onClose={onClose}
+        />
+      )}
 
-      <DeleteEquipmentNodeDialog
-        open={dialog.action === "delete" && !!dialog.node}
-        node={dialog.node}
-        onClose={onClose}
-      />
+      {dialog.action === "delete" && (
+        <DeleteEquipmentNodeDialog
+          open
+          node={dialog.node}
+          onClose={onClose}
+        />
+      )}
     </>
   );
 }

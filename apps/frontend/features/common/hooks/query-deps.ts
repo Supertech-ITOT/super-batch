@@ -17,7 +17,7 @@ export const queryDeps = {
 
   materials: [queryKeys.materials.all, queryKeys.audits.all, queryKeys.recipes.all, queryKeys.controlRecipeSOPs.all],
 
-  parameters: [queryKeys.parameters.all, queryKeys.audits.all, queryKeys.recipeSOPs.all, queryKeys.controlRecipes.all],
+  parameters: [queryKeys.parameters.all, queryKeys.audits.all, queryKeys.recipeSOPs.all, queryKeys.controlRecipes.all, queryKeys.controlRecipeSOPs.all],
 
   checkParameters: [queryKeys.checkParameters.all, queryKeys.audits.all],
 

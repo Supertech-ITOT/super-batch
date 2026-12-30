@@ -2,7 +2,7 @@
 
 import { Minus, Square, X, RefreshCw, PanelLeft } from "lucide-react";
 import Image from "next/image";
-import { motion } from "framer-motion";
+import { motion } from "motion/react";
 
 import { useSidebar } from "../../common/components/navigation/sidebar-provider";
 import { useIsElectron } from "../../common/hooks/use-is-electron";

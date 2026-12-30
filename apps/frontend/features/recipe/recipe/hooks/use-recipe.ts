@@ -83,10 +83,10 @@ export const useGetRecipesByMaterialAndStatus = (
   status?: RecipeStatus,
 ) => {
   return useQuery({
-    queryKey:
-      materialId && status
-        ? queryKeys.recipes.byMaterialAndStatus(materialId, status)
-        : [],
+    queryKey: queryKeys.recipes.byMaterialAndStatus(
+      materialId ?? 0,
+      status ?? RecipeStatus.UNRELEASED,
+    ),
     queryFn: async () => {
       const res = await getRecipesByMaterialAndStatus(materialId!, status!);
       return res.data;

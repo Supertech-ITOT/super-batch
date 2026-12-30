@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { format, subDays, subHours, subMinutes } from "date-fns";
 import { ChartLine, Loader2, Table2 } from "lucide-react";
 import { Badge } from "@/common/components/ui/badge";
@@ -11,6 +11,7 @@ import { useTagTrend } from "../../hooks/use-tag-trend";
 import TagTrendHeader, { type DurationPreset } from "./tag-trend-header";
 import TagTrendKpiCards from "./tag-trend-kpi-cards";
 import TagTrendChart from "./tag-trend-chart";
+import { TagTrendLiveBadge } from "./tag-trend-live-badge";
 import { getTagTrendColumns } from "./tag-trend-table-columns";
 import { exportTagTrendCsv } from "./tag-trend-export.utils";
 
@@ -50,16 +51,17 @@ export default function TagTrendView() {
   const [goodQualityOnly, setGoodQualityOnly] = useState(false);
   const [liveRefresh, setLiveRefresh] = useState(false);
   const [refreshIntervalMs, setRefreshIntervalMs] = useState(5000);
-  const [secondsLeft, setSecondsLeft] = useState(5);
+  const hasAutoSelectedRef = useRef(false);
 
-  // Auto-select up to 2 historized tags on first load for instant comparison view
+  // Auto-select up to 2 historized tags once on first load for instant comparison view
   useEffect(() => {
-    if (!tags.length || selectedTagIds.length > 0) return;
+    if (hasAutoSelectedRef.current || !tags.length) return;
+    hasAutoSelectedRef.current = true;
     const historized = tags.filter((t) => t.isHistorized).slice(0, 2);
     if (historized.length > 0) {
       setSelectedTagIds(historized.map((t) => t.id));
     }
-  }, [tags, selectedTagIds.length]);
+  }, [tags]);
 
   const query = useMemo(() => {
     if (!selectedTagIds.length) return null;
@@ -77,17 +79,6 @@ export default function TagTrendView() {
 
   const { data: logs = [], isLoading: logsLoading, isFetching, dataUpdatedAt } = useTagTrend(query, liveRefresh, refreshIntervalMs);
 
-  // Live countdown ticker until next auto-refresh
-  useEffect(() => {
-    if (!liveRefresh) return;
-    const totalSeconds = Math.max(1, Math.round(refreshIntervalMs / 1000));
-    setSecondsLeft(totalSeconds);
-    const timer = window.setInterval(() => {
-      setSecondsLeft((prev) => (prev <= 1 ? totalSeconds : prev - 1));
-    }, 1000);
-    return () => window.clearInterval(timer);
-  }, [liveRefresh, refreshIntervalMs, dataUpdatedAt]);
-
   const selectedTags = useMemo(() => tags.filter((t) => selectedTagIds.includes(t.id)), [tags, selectedTagIds]);
   const reversedLogs = useMemo(() => [...logs].reverse(), [logs]);
   const unitByTagId = useMemo(() => Object.fromEntries(tags.map((t) => [t.id, t.engineeringUnit ?? ""])), [tags]);
@@ -95,6 +86,10 @@ export default function TagTrendView() {
 
   const handleSelectedTagsChange = useCallback((ids: number[]) => {
     setSelectedTagIds(ids);
+  }, []);
+
+  const handleDateChange = useCallback((start: string, end: string) => {
+    setCustomRange({ start, end });
   }, []);
 
   const handlePresetChange = useCallback((next: DurationPreset) => {
@@ -132,7 +127,7 @@ export default function TagTrendView() {
         onPresetChange={handlePresetChange}
         startDate={customRange.start}
         endDate={customRange.end}
-        onDateChange={(start, end) => setCustomRange({ start, end })}
+        onDateChange={handleDateChange}
         goodQualityOnly={goodQualityOnly}
         onGoodQualityChange={setGoodQualityOnly}
         liveRefresh={liveRefresh}
@@ -151,10 +146,11 @@ export default function TagTrendView() {
             <ChartLine className="text-primary size-4.5" />
             <strong className="text-sm font-semibold text-primary sm:text-base">Tag Telemetry</strong>
             {liveRefresh && (
-              <Badge className="bg-emerald-600/15 text-emerald-700 dark:text-emerald-400 border-emerald-500/30 text-[10px] gap-1 tabular-nums" variant="outline">
-                {isFetching && <Loader2 className="size-2.5 animate-spin" />}
-                {isFetching ? "Refreshing..." : `Refresh in ${secondsLeft}s`}
-              </Badge>
+              <TagTrendLiveBadge
+                refreshIntervalMs={refreshIntervalMs}
+                isFetching={isFetching}
+                dataUpdatedAt={dataUpdatedAt}
+              />
             )}
           </div>
           <TabsList className="grid h-auto w-full grid-cols-2 bg-background! sm:flex sm:w-auto">

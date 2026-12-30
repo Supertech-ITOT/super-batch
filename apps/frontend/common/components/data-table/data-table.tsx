@@ -2,7 +2,7 @@
 
 import { flexRender } from "@tanstack/react-table";
 import { Table, TableHead, TableHeader, TableRow } from "../ui/table";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { DataTableProps } from "./types";
 import { useDataTable } from "./hooks/use-data-table";
 import { useDataTableActions } from "./hooks/use-data-table-actions";
@@ -92,12 +92,15 @@ export function DataTable<TData, TValue>({
   const selectedRowsCount = table.getSelectedRowModel().rows.length;
 
   // TanStack Table merges default size (150) into columnDef, so inspect the original `columns` prop.
-  const explicitSizeColumnIds = new Set<string>(
-    columns.filter((col) => col.size !== undefined).map((col) => col.id ?? ("accessorKey" in col ? String(col.accessorKey) : "")),
-  );
-  if (enableSelection || enableDelete) {
-    explicitSizeColumnIds.add("select");
-  }
+  const explicitSizeColumnIds = useMemo(() => {
+    const ids = new Set<string>(
+      columns.filter((col) => col.size !== undefined).map((col) => col.id ?? ("accessorKey" in col ? String(col.accessorKey) : "")),
+    );
+    if (enableSelection || enableDelete) {
+      ids.add("select");
+    }
+    return ids;
+  }, [columns, enableSelection, enableDelete]);
 
   return (
     <div className={`flex flex-col gap-2 w-full min-w-0 ${fitContent ? "" : "h-full"} ${className ?? ""}`}>

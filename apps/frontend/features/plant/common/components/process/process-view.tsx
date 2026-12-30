@@ -9,6 +9,7 @@ import ParameterColumns from "../../../parameter/components/columns";
 import TransitionColumns from "../../../transition/components/columns";
 import ActionColumns from "../../../action/components/columns";
 import ProcessCard from "./process-card";
+import ProcessDialogs from "./process-dialog";
 import FeedbackState from "@/common/components/feedback-state";
 import ProcessSkeleton from "./process-skeleton";
 
@@ -43,46 +44,43 @@ export default function ProcessView() {
   }
 
   return (
-    <div className="grid grid-cols-1 gap-2 2xl:grid-cols-3 flex-1">
-      <ProcessCard
-        entity="parameter"
-        label="Parameter"
-        desc="Manage process parameters and their units."
-        icon={Gauge}
-        color="#15803D"
-        count={parameters.length}
-        columns={ParameterColumns}
-        data={parameters}
-        dialog={dialog}
-        onClose={closeDialog}
-        openDialog={openDialog}
-      />
-      <ProcessCard
-        entity="transition"
-        label="Transition"
-        desc="Manage step completion condition."
-        icon={ArrowLeftRightIcon}
-        color="#1D4ED8"
-        count={transitions.length}
-        columns={TransitionColumns}
-        data={transitions}
-        dialog={dialog}
-        onClose={closeDialog}
-        openDialog={openDialog}
-      />
-      <ProcessCard
-        entity="action"
-        label="Action"
-        desc="Manage process actions and operations."
-        icon={Play}
-        color="#BE185D"
-        count={actions.length}
-        columns={ActionColumns}
-        data={actions}
-        dialog={dialog}
-        onClose={closeDialog}
-        openDialog={openDialog}
-      />
-    </div>
+    <>
+      <div className="grid grid-cols-1 gap-2 2xl:grid-cols-3 flex-1">
+        <ProcessCard
+          entity="parameter"
+          label="Parameter"
+          desc="Manage process parameters and their units."
+          icon={Gauge}
+          color="#15803D"
+          count={parameters.length}
+          columns={ParameterColumns}
+          data={parameters}
+          openDialog={openDialog}
+        />
+        <ProcessCard
+          entity="transition"
+          label="Transition"
+          desc="Manage step completion condition."
+          icon={ArrowLeftRightIcon}
+          color="#1D4ED8"
+          count={transitions.length}
+          columns={TransitionColumns}
+          data={transitions}
+          openDialog={openDialog}
+        />
+        <ProcessCard
+          entity="action"
+          label="Action"
+          desc="Manage process actions and operations."
+          icon={Play}
+          color="#BE185D"
+          count={actions.length}
+          columns={ActionColumns}
+          data={actions}
+          openDialog={openDialog}
+        />
+      </div>
+      <ProcessDialogs dialog={dialog} onClose={closeDialog} />
+    </>
   );
 }

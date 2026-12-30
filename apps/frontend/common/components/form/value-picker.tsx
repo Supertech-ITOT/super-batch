@@ -109,7 +109,7 @@ function ValuePicker({
         {isAdd && (
           <Popover open={open} onOpenChange={setOpen}>
             <PopoverTrigger asChild>
-              <Button size="sm" variant="outline" className="w-24" disabled={disabled || (limit !== undefined && value.length >= limit)}>
+              <Button type="button" size="sm" variant="outline" className="w-24" disabled={disabled || (limit !== undefined && value.length >= limit)}>
                 <Plus className="mr-2 h-4 w-4" />
                 Add
               </Button>
@@ -179,6 +179,7 @@ function ValuePicker({
 
             {isAdd && (
               <Button
+                type="button"
                 size="icon"
                 variant="ghost"
                 className="h-8 w-8"

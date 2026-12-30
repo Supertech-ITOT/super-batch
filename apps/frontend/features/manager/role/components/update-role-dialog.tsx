@@ -20,8 +20,8 @@ type tab = "role" | "permissions";
 export default function UpdateRoleDialog({ open, onClose, roleId }: Props) {
   const [tab, setTab] = useState<tab>("role");
   const { mutateAsync: updateRole, isPending: isUpdating } = useUpdateRole();
-  const { data: role, isLoading: roleIsLoading } = useGetRolesById(roleId);
-  const { data: modules, isLoading: modulesIsLoading } = useGetModules();
+  const { data: role, isLoading: roleIsLoading, isFetching: roleIsFetching, isError: roleIsError } = useGetRolesById(roleId);
+  const { data: modules, isLoading: modulesIsLoading, isError: modulesIsError } = useGetModules();
   const {
     register,
     control,
@@ -33,10 +33,10 @@ export default function UpdateRoleDialog({ open, onClose, roleId }: Props) {
     resolver: zodResolver(roleSchema),
     defaultValues: roleDefaultValues,
   });
-  const loading = roleIsLoading || modulesIsLoading || isSubmitting || isUpdating;
+  const loading = roleIsLoading || roleIsFetching || modulesIsLoading || isSubmitting || isUpdating;
 
   useEffect(() => {
-    if (!modules || !role) return;
+    if (!open || !modules || !role || roleIsFetching) return;
     reset({
       name: role.name,
       description: role.description,
@@ -49,7 +49,7 @@ export default function UpdateRoleDialog({ open, onClose, roleId }: Props) {
         };
       }),
     });
-  }, [modules, role, reset]);
+  }, [open, modules, role, roleIsFetching, reset]);
 
   const handleClose = () => {
     setTab("role");
@@ -91,7 +91,7 @@ export default function UpdateRoleDialog({ open, onClose, roleId }: Props) {
       title="Update Role"
       description="Update a role and assign module permissions."
       showFooter={tab === "permissions"}
-      submitDisabled={!isDirty}
+      submitDisabled={!isDirty || roleIsError || modulesIsError}
       submitLabel="Update"
       onSubmit={handleSubmit(onSubmit, onInvalid)}
       icon={ShieldCheck}

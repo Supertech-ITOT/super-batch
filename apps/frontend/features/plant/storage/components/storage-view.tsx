@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { AlertTriangle, Loader2, RefreshCw } from "lucide-react";
+import { AlertTriangle, RefreshCw } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/common/components/ui/button";
 import { showApiError } from "@/common/lib/show-api-error";
@@ -12,6 +12,7 @@ import { StorageSummaryCards } from "./storage-summary-cards";
 import { StorageSpaceSplit } from "./storage-space-split";
 import { StoragePartitionsCard } from "./storage-partitions-card";
 import { StorageBackupsCard } from "./storage-backups-card";
+import { StorageSkeleton } from "./storage-skeleton";
 
 export default function StorageView() {
   const { data, isLoading, isError, refetch } = useStorageStatus();
@@ -27,12 +28,7 @@ export default function StorageView() {
   const yearGroups = useMemo(() => groupPartitionsByYear(data?.partitions ?? []), [data?.partitions]);
 
   if (isLoading) {
-    return (
-      <div className="flex items-center justify-center gap-2 py-20 text-sm text-muted-foreground">
-        <Loader2 className="size-5 animate-spin text-primary" />
-        Loading storage settings...
-      </div>
-    );
+    return <StorageSkeleton />;
   }
 
   if (isError || !data) {

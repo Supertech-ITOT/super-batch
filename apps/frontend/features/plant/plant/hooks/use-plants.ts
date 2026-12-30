@@ -19,7 +19,6 @@ export const useGetPlants = (enabled = true) => {
       const res = await getPlants();
       return res.data;
     },
-    staleTime: 0,
     enabled,
   });
 };
@@ -32,7 +31,6 @@ export const useGetPlantById = (id?: number) => {
       return res.data;
     },
     enabled: !!id,
-    staleTime: 0,
   });
 };
 

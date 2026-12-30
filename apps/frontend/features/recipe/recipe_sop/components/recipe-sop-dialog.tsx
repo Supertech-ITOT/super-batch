@@ -1,22 +1,26 @@
 "use client";
-import DurationInput from "@/common/components/form/duration-input";
-import SearchableSelect from "@/common/components/form/searchable-select";
-import TextareaAutocomplete from "@/common/components/form/textarea-autocomplete";
-import ValuePicker from "@/common/components/form/value-picker";
+
+import { useEffect, useMemo } from "react";
+import { FieldErrors, useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { GitBranch, Loader2 } from "lucide-react";
+import { toast } from "sonner";
 import { Button } from "@/common/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/common/components/ui/card";
+import { SopStepFormFields } from "@/features/common/components/sop-step-form-fields";
 import { useGetActions } from "@/features/plant/action/hooks/use-actions";
 import { useGetMaterials } from "@/features/plant/material/hooks/use-materials";
 import { MaterialType } from "@/features/plant/material/types/material.types";
 import { useGetMessages } from "@/features/plant/message/hooks/use-messages";
 import { useGetParameters } from "@/features/plant/parameter/hooks/use-parameters";
 import { useGetTransitions } from "@/features/plant/transition/hooks/use-transitions";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { ArrowRightLeft, Cpu, Feather, GitBranch, Hash, Loader2, Play } from "lucide-react";
-import { Controller, FieldErrors, useForm } from "react-hook-form";
-import { toast } from "sonner";
-import { recipeSopDefaultValues, recipeSOPSchema, RecipeSOPSchema, RecipeSOPSchemaLimit } from "../schemas/recipe-sop-schema";
 import { TransitionType } from "@/features/plant/transition/types/transition.types";
+import { useGetEquipmentsByUnitId } from "@/features/plant/equipment/hooks/use-equipment";
+import { RecipeQuantityType } from "@/features/plant/unit/types/unit.types";
+import { durationToMinutes, minutesToDuration } from "@/common/utils/duration.util";
+import { showApiError } from "@/common/lib/show-api-error";
+import { showFormError } from "@/common/lib/show-form-error";
+import { recipeSopDefaultValues, recipeSOPSchema, RecipeSOPSchema, RecipeSOPSchemaLimit } from "../schemas/recipe-sop-schema";
 import {
   useCreateRecipeSOP,
   useGetRecipeSOPById,
@@ -24,13 +28,6 @@ import {
   useInsertBelowRecipeSOP,
   useUpdateRecipeSOP,
 } from "../hooks/use-recipe-sop";
-import { durationToMinutes, minutesToDuration } from "@/common/utils/duration.util";
-import { useEffect } from "react";
-import { showApiError } from "@/common/lib/show-api-error";
-import { useGetEquipmentsByUnitId } from "@/features/plant/equipment/hooks/use-equipment";
-import { showFormError } from "@/common/lib/show-form-error";
-import { TextInput } from "@/common/components/form/text-input";
-import { RecipeQuantityType } from "@/features/plant/unit/types/unit.types";
 import { recipeSOPActionType } from "../types/recipe-sop-types";
 
 type RecipeSOPDialogProp = {
@@ -42,15 +39,29 @@ type RecipeSOPDialogProp = {
   recipeQuantityType: RecipeQuantityType;
   onSuccess?: () => void;
 };
-export default function RecipeSOPDialog({ recipeSOPId, recipeId, action = "create", stepNo, unitId, recipeQuantityType, onSuccess }: RecipeSOPDialogProp) {
+
+export default function RecipeSOPDialog({
+  recipeSOPId,
+  recipeId,
+  action = "create",
+  stepNo,
+  unitId,
+  recipeQuantityType,
+  onSuccess,
+}: RecipeSOPDialogProp) {
   const isEdit = action === "edit";
   const { data: transitions, isLoading: transitionsIsLoading } = useGetTransitions();
   const { data: actions, isLoading: actionsIsLoading } = useGetActions();
   const { data: messages, isLoading: messagesIsLoading } = useGetMessages();
   const { data: materials, isLoading: materialsIsLoading } = useGetMaterials();
-  const { data: parameters = [], isLoading: parametersIsLoading } = useGetParameters();
-  const { data: equipments, isLoading: equipmentsIsLoading } = useGetEquipmentsByUnitId(unitId);
-  const { data: recipeSOP, isLoading: recipeSOPIsLoading } = useGetRecipeSOPById(isEdit ? recipeSOPId : undefined);
+  const { data: parameters, isLoading: parametersIsLoading, isError: parametersIsError } = useGetParameters();
+  const { data: equipments, isLoading: equipmentsIsLoading, isError: equipmentsIsError } = useGetEquipmentsByUnitId(unitId);
+  const {
+    data: recipeSOP,
+    isLoading: recipeSOPIsLoading,
+    isFetching: recipeSOPIsFetching,
+    isError: recipeSOPIsError,
+  } = useGetRecipeSOPById(isEdit ? recipeSOPId : undefined);
 
   const { mutateAsync: create, isPending: createIsPending } = useCreateRecipeSOP();
   const { mutateAsync: insertBelow, isPending: insertBelowIsPending } = useInsertBelowRecipeSOP();
@@ -69,28 +80,25 @@ export default function RecipeSOPDialog({ recipeSOPId, recipeId, action = "creat
     defaultValues: recipeSopDefaultValues,
   });
 
+  const hasLoadError = parametersIsError || equipmentsIsError || (isEdit && recipeSOPIsError);
   const loading =
     isSubmitting ||
-    !transitions ||
     transitionsIsLoading ||
-    !actions ||
     actionsIsLoading ||
-    !messages ||
     messagesIsLoading ||
-    !materials ||
     materialsIsLoading ||
-    !parameters ||
     parametersIsLoading ||
-    !equipments ||
     equipmentsIsLoading ||
     createIsPending ||
     insertBelowIsPending ||
     insertAboveIsPending ||
     updateIsPending ||
-    recipeSOPIsLoading;
+    recipeSOPIsLoading ||
+    (isEdit && recipeSOPIsFetching);
 
   useEffect(() => {
-    if (isEdit && recipeSOP) {
+    if (isEdit) {
+      if (!recipeSOP || recipeSOPIsFetching) return;
       reset({
         actionId: recipeSOP.actionId,
         materials: recipeSOP.materials ?? [],
@@ -104,24 +112,41 @@ export default function RecipeSOPDialog({ recipeSOPId, recipeId, action = "creat
       return;
     }
 
-    if (!isEdit && parameters?.length > 0) {
+    if (parameters && parameters.length > 0) {
       reset({
         ...recipeSopDefaultValues,
-        parameters: parameters?.map((p) => ({
-          parameterId: p.id,
-          stdValue: 0,
-        })),
+        parameters: parameters.map((p) => ({ parameterId: p.id, stdValue: 0 })),
       });
     }
-  }, [action, recipeSOP, parameters, reset]);
+  }, [action, recipeSOP, recipeSOPIsFetching, parameters, reset, isEdit]);
 
-  // Business Logic
+  const messageOptions = useMemo(() => messages?.map((m) => ({ id: m.id, label: m.name })) ?? [], [messages]);
+  const transitionOptions = useMemo(() => transitions?.map((a) => ({ value: a.id, label: a.name })) ?? [], [transitions]);
+  const actionOptions = useMemo(() => actions?.map((a) => ({ value: a.id, label: a.name })) ?? [], [actions]);
+  const equipmentOptions = useMemo(() => equipments?.map((a) => ({ value: a.id, label: a.name })) ?? [], [equipments]);
+  const materialOptions = useMemo(
+    () =>
+      materials
+        ?.filter((f) => f.materialType === MaterialType.RAW_MATERIAL)
+        .map((m) => ({
+          id: m.id,
+          name: m.name,
+          uom: recipeQuantityType === RecipeQuantityType.PERCENTAGE ? "%" : "KG",
+        })) ?? [],
+    [materials, recipeQuantityType],
+  );
+  const parameterOptions = useMemo(
+    () => parameters?.map((p) => ({ id: p.id, name: p.name, uom: p.uom.symbol })) ?? [],
+    [parameters],
+  );
+
   const selectedTransitionId = watch("transitionId");
   const selectedTransition = transitions?.find((t) => t.id === selectedTransitionId);
   const autoMaterialStep = selectedTransition?.name === TransitionType.AUTO_MATERIAL_CHARGE;
   const manualMaterialStep = selectedTransition?.name === TransitionType.MANUAL_MATERIAL_CHARGE;
   const transferStep = selectedTransition?.name === TransitionType.TRANSFER;
   const parentEq = equipments?.find((e) => e.creatorUnitId === unitId);
+
   useEffect(() => {
     if (isEdit || !selectedTransition || !parentEq) return;
     if (transferStep) {
@@ -131,82 +156,53 @@ export default function RecipeSOPDialog({ recipeSOPId, recipeId, action = "creat
       setValue("fromEquipmentId", null);
       setValue("toEquipmentId", parentEq.id);
     }
-  }, [selectedTransition, parentEq, transferStep, setValue]);
+  }, [isEdit, selectedTransition, parentEq, transferStep, setValue]);
+
+  const handleClear = () => {
+    reset({
+      ...recipeSopDefaultValues,
+      parameters: (parameters ?? []).map((p) => ({ parameterId: p.id, stdValue: 0 })),
+    });
+  };
 
   const onSubmit = async (formData: RecipeSOPSchema) => {
-    const parameterValues = parameters.map((p) => {
+    const parameterValues = (parameters ?? []).map((p) => {
       const existing = formData.parameters?.find((item) => item.parameterId === p.id);
-      return {
-        parameterId: p.id,
-        stdValue: existing?.stdValue ?? 0,
-      };
+      return { parameterId: p.id, stdValue: existing?.stdValue ?? 0 };
     });
 
-    let res;
+    const payload = {
+      ...formData,
+      recipeId,
+      stdTime: durationToMinutes(formData.stdTime),
+      parameters: parameterValues,
+    };
+
     try {
+      let res;
       switch (action) {
-        case "create": {
-          res = await create({
-            ...formData,
-            recipeId,
-            stdTime: durationToMinutes(formData.stdTime),
-            parameters: parameterValues,
-          });
+        case "create":
+          res = await create(payload);
           break;
-        }
-
-        case "insert-below": {
+        case "insert-below":
           if (!recipeSOPId) return;
-          res = await insertBelow({
-            id: recipeSOPId,
-            data: {
-              ...formData,
-              recipeId,
-              stdTime: durationToMinutes(formData.stdTime),
-              parameters: parameterValues,
-            },
-          });
+          res = await insertBelow({ id: recipeSOPId, data: payload });
           break;
-        }
-
-        case "insert-above": {
+        case "insert-above":
           if (!recipeSOPId) return;
-
-          res = await insertAbove({
-            id: recipeSOPId,
-            data: {
-              ...formData,
-              recipeId,
-              stdTime: durationToMinutes(formData.stdTime),
-              parameters: parameterValues,
-            },
-          });
+          res = await insertAbove({ id: recipeSOPId, data: payload });
           break;
-        }
-
-        case "edit": {
+        case "edit":
           if (!recipeSOPId) return;
-          res = await update({
-            ...formData,
-            recipeId,
-            id: recipeSOPId,
-            stdTime: durationToMinutes(formData.stdTime),
-            materials: formData.materials ?? [],
-            parameters: parameterValues,
-          });
+          res = await update({ ...payload, id: recipeSOPId, materials: formData.materials ?? [] });
           break;
-        }
       }
-      toast.success(res?.message ?? "Step created.");
+      toast.success(res?.message ?? "Step saved.");
       handleClear();
       onSuccess?.();
     } catch (err) {
       showApiError(err);
     }
-  };
-
-  const handleClear = () => {
-    reset(recipeSopDefaultValues);
   };
 
   const onInvalid = (errors: FieldErrors<RecipeSOPSchema>) => {
@@ -221,13 +217,19 @@ export default function RecipeSOPDialog({ recipeSOPId, recipeId, action = "creat
     );
   }
 
+  if (hasLoadError) {
+    return (
+      <div className="flex h-full w-full min-h-0 flex-1 items-center justify-center p-6 text-center text-sm text-destructive">
+        Failed to load step data. Please try again.
+      </div>
+    );
+  }
+
   return (
     <Card className="h-full rounded-none flex flex-col py-0! m-0! gap-2! min-h-0">
       <form onSubmit={handleSubmit(onSubmit, onInvalid)} className="flex h-full flex-col min-h-0">
-        {/* Header */}
         <CardHeader className="relative overflow-hidden border-b bg-muted/40 py-4!">
-          {/* Background Icon */}
-          <GitBranch className="absolute -top-4 -right-4 size-28 text-primary/10 " />
+          <GitBranch className="absolute -top-4 -right-4 size-28 text-primary/10" />
           <div className="relative flex items-center justify-between gap-4">
             <div className="flex gap-2">
               <div className="flex shrink-0 h-12 w-12 items-center justify-center rounded-xl bg-primary/10">
@@ -242,192 +244,30 @@ export default function RecipeSOPDialog({ recipeSOPId, recipeId, action = "creat
           </div>
         </CardHeader>
 
-        {/* Body */}
         <CardContent className="min-h-0 h-full flex-1 overflow-y-auto scrollbar-none p-4 space-y-2">
-          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-            <TextInput label="Step No" icon={Hash} disabled readOnly value={stepNo ?? 0} />
-            <Controller
-              control={control}
-              name="stdTime"
-              render={({ field }) => <DurationInput value={field.value} label="Standard Time" onChange={field.onChange} disabled={loading} />}
-            />
-          </div>
-          <Controller
+          <SopStepFormFields
             control={control}
-            name="message"
-            render={({ field }) => (
-              <TextareaAutocomplete
-                value={field.value}
-                label="Message"
-                icon={Feather}
-                onChange={field.onChange}
-                options={messages.map((m) => ({
-                  id: m.id,
-                  label: m.name,
-                }))}
-                counter
-                maxCharacters={RecipeSOPSchemaLimit.message.max}
-                placeholder="Brief Message Overview"
-                disabled={loading}
-                maxLength={RecipeSOPSchemaLimit.message.max}
-                className="w-full min-w-0 max-w-full min-h-28 resize-none wrap-break-word"
-              />
-            )}
-          />
-          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-            <Controller
-              control={control}
-              name="transitionId"
-              render={({ field }) => (
-                <SearchableSelect
-                  label="Transition"
-                  value={field.value ?? undefined}
-                  icon={ArrowRightLeft}
-                  onChange={field.onChange}
-                  options={
-                    transitions?.map((a) => ({
-                      value: a.id,
-                      label: a.name,
-                    })) ?? []
-                  }
-                  placeholder="Select Transition"
-                  searchPlaceholder="Search Transitions..."
-                  disabled={loading}
-                />
-              )}
-            />
-            <Controller
-              control={control}
-              name="actionId"
-              render={({ field }) => (
-                <SearchableSelect
-                  label="Action"
-                  value={field.value ?? undefined}
-                  icon={Play}
-                  onChange={field.onChange}
-                  options={
-                    actions?.map((a) => ({
-                      value: a.id,
-                      label: a.name,
-                    })) ?? []
-                  }
-                  placeholder="Select Action"
-                  searchPlaceholder="Search Actions..."
-                  disabled={loading}
-                />
-              )}
-            />
-          </div>
-          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-            <Controller
-              control={control}
-              name="fromEquipmentId"
-              render={({ field }) => (
-                <SearchableSelect
-                  label="From Equipment"
-                  value={field.value ?? undefined}
-                  icon={Cpu}
-                  onChange={field.onChange}
-                  options={
-                    equipments?.map((a) => ({
-                      value: a.id,
-                      label: a.name,
-                    })) ?? []
-                  }
-                  placeholder="Select Source"
-                  searchPlaceholder="Search Equipments..."
-                  disabled={loading || !autoMaterialStep}
-                />
-              )}
-            />
-            <Controller
-              control={control}
-              name="toEquipmentId"
-              render={({ field }) => (
-                <SearchableSelect
-                  label="To Equipment"
-                  value={field.value ?? undefined}
-                  icon={Cpu}
-                  onChange={field.onChange}
-                  options={
-                    equipments?.map((a) => ({
-                      value: a.id,
-                      label: a.name,
-                    })) ?? []
-                  }
-                  placeholder="Select Destination"
-                  searchPlaceholder="Search Equipments..."
-                  disabled={loading || !transferStep}
-                />
-              )}
-            />
-          </div>
-
-          <Controller
-            control={control}
-            name="materials"
-            render={({ field }) => (
-              <ValuePicker
-                label="Materials"
-                placeholder="Search Materials..."
-                valueLabel="Std Qty"
-                options={materials
-                  .filter((f) => f.materialType === MaterialType.RAW_MATERIAL)
-                  .map((m) => ({
-                    id: m.id,
-                    name: m.name,
-                    uom: recipeQuantityType === RecipeQuantityType.PERCENTAGE ? "%" : "KG",
-                  }))}
-                value={(field.value ?? []).map((m) => ({
-                  id: m.materialId,
-                  value: m.stdQty,
-                }))}
-                onChange={(items) => field.onChange(items.map((i) => ({ materialId: i.id, stdQty: i.value })))}
-                disabled={!(autoMaterialStep || manualMaterialStep)}
-                limit={autoMaterialStep ? 1 : undefined}
-              />
-            )}
-          />
-
-          <Controller
-            control={control}
-            name="parameters"
-            render={({ field }) => (
-              <ValuePicker
-                label="Parameters"
-                placeholder="Search Parameter..."
-                valueLabel="Std Value"
-                options={parameters.map((p) => ({
-                  id: p.id,
-                  name: p.name,
-                  uom: p.uom.symbol,
-                }))}
-                value={(field.value ?? []).map((p) => ({
-                  id: p.parameterId,
-                  value: p.stdValue,
-                }))}
-                onChange={(items) =>
-                  field.onChange(
-                    items.map((i) => ({
-                      parameterId: i.id,
-                      stdValue: i.value,
-                    })),
-                  )
-                }
-                isAdd={false}
-                disabled={loading}
-              />
-            )}
+            stepNo={stepNo}
+            loading={loading}
+            messageMaxLength={RecipeSOPSchemaLimit.message.max}
+            autoMaterialStep={autoMaterialStep}
+            manualMaterialStep={manualMaterialStep}
+            transferStep={transferStep}
+            messageOptions={messageOptions}
+            transitionOptions={transitionOptions}
+            actionOptions={actionOptions}
+            equipmentOptions={equipmentOptions}
+            materialOptions={materialOptions}
+            parameterOptions={parameterOptions}
           />
         </CardContent>
 
-        {/* Footer */}
         <CardFooter className="sticky bottom-0 border-t bg-card justify-end gap-2 p-4!">
-          <Button type="reset" variant="outline" className="min-w-22 " onClick={handleClear}>
+          <Button type="button" variant="outline" className="min-w-22" onClick={handleClear}>
             Clear
           </Button>
           <Button type="submit" className="min-w-32 text-white" disabled={loading || !isDirty}>
-            {loading ? <Loader2 className="size-4 animate-spin" /> : isEdit ? "Update" : "Add"}
+            {isEdit ? "Update" : "Add"}
           </Button>
         </CardFooter>
       </form>

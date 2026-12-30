@@ -36,8 +36,8 @@ export default function UnitView({ id }: { id: number }) {
 
   const stats = [
     {
-      title: "Area",
-      subtitle: "Total Area",
+      title: "Equipment",
+      subtitle: "Total Equipment",
       value: unit.totalEquipment ?? 0,
       Icon: Cpu,
       clr: "#D97706",

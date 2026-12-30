@@ -25,7 +25,7 @@ type Props = { open: boolean; onClose: () => void; recipeId: number };
 export default function UpdateRecipeDialog({ open, onClose, recipeId }: Props) {
   const [tab, setTab] = useState<Tab>("details");
   const [equipmentMappings, setEquipmentMappings] = useState<RecipeEquipmentMappingResponse[]>([]);
-  const { data: recipe, isLoading: recipeIsLoading } = useGetRecipeById(recipeId);
+  const { data: recipe, isLoading: recipeIsLoading, isFetching: recipeIsFetching, isError: recipeIsError } = useGetRecipeById(recipeId);
   const { mutateAsync: updateRecipeMutation, isPending: isUpdating } = useUpdateRecipe();
   const { data: materials, isLoading: isLoadingMaterials } = useGetMaterials();
   const { data: recipeStatus, isLoading: isLoadingRecipeStatus } = useGetRecipeStatusTypes();
@@ -42,13 +42,13 @@ export default function UpdateRecipeDialog({ open, onClose, recipeId }: Props) {
     resolver: zodResolver(updateRecipeSchema),
     defaultValues: recipeDefaultValues,
   });
-  const loading = isSubmitting || isUpdating || isLoadingMaterials || isLoadingRecipeStatus || recipeIsLoading || isLoadingUnits;
+  const loading = isSubmitting || isUpdating || isLoadingMaterials || isLoadingRecipeStatus || recipeIsLoading || recipeIsFetching || isLoadingUnits;
 
   const selectedUnitId = watch("unitId");
   const isMapping = !!recipe && !!selectedUnitId && recipe.unitRecipeResponse.id !== selectedUnitId;
 
   useEffect(() => {
-    if (loading || !recipe) return;
+    if (!open || !recipe || recipeIsFetching) return;
     reset({
       ...recipeDefaultValues,
       name: recipe.name,
@@ -58,9 +58,12 @@ export default function UpdateRecipeDialog({ open, onClose, recipeId }: Props) {
       status: recipe.status,
       unitId: recipe.unitRecipeResponse.id,
     });
-  }, [recipe, reset]);
+  }, [open, recipe, recipeIsFetching, reset]);
 
-  const selectedUnitMaxRange = recipe?.unitRecipeResponse?.capacity ?? 0;
+  const selectedUnitMaxRange =
+    units?.find((u) => u.id === selectedUnitId)?.capacity ??
+    recipe?.unitRecipeResponse?.capacity ??
+    0;
   const onSubmit = async (formData: UpdateRecipeSchema) => {
     if (!selectedUnitMaxRange) return;
     if (formData.batchSize > selectedUnitMaxRange) {
@@ -95,6 +98,8 @@ export default function UpdateRecipeDialog({ open, onClose, recipeId }: Props) {
     }
   };
   const handleClose = () => {
+    setTab("details");
+    setEquipmentMappings([]);
     reset(recipeDefaultValues);
     onClose();
   };
@@ -108,7 +113,7 @@ export default function UpdateRecipeDialog({ open, onClose, recipeId }: Props) {
       onClose={handleClose}
       title="Update Recipe"
       description="Update a new recipe."
-      submitDisabled={!isDirty}
+      submitDisabled={!isDirty || recipeIsError}
       showFooter={isMapping ? tab === "mapping" : tab === "details"}
       submitLabel="Update"
       onSubmit={handleSubmit(onSubmit, onInvalid)}

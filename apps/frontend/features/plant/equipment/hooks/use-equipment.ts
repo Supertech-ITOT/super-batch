@@ -20,7 +20,6 @@ export const useGetEquipment = () => {
       const res = await getEquipments();
       return res.data;
     },
-    staleTime: 0,
   });
 };
 
@@ -31,7 +30,6 @@ export const useGetEquipmentById = (id?: number) => {
       const res = await getEquipmentById(id!);
       return res.data;
     },
-    staleTime: 0,
     enabled: !!id,
   });
 };
@@ -92,14 +90,8 @@ export const useAssignEquipment = () => {
 
   return useMutation({
     mutationFn: assignEquipment,
-    onSuccess: () => {
-      queryClient.invalidateQueries({
-        queryKey: queryKeys.equipments.all,
-      });
-
-      queryClient.invalidateQueries({
-        queryKey: queryKeys.plantHierarchy.all,
-      });
+    onSuccess: async () => {
+      await invalidateQueries(queryClient, queryDeps.equipments);
     },
   });
 };
@@ -109,14 +101,8 @@ export const useUnAssignEquipment = () => {
 
   return useMutation({
     mutationFn: unAssignEquipment,
-    onSuccess: () => {
-      queryClient.invalidateQueries({
-        queryKey: queryKeys.equipments.all,
-      });
-
-      queryClient.invalidateQueries({
-        queryKey: queryKeys.plantHierarchy.all,
-      });
+    onSuccess: async () => {
+      await invalidateQueries(queryClient, queryDeps.equipments);
     },
   });
 };

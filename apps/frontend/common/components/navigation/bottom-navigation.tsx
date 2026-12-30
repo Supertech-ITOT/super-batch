@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { motion } from "framer-motion";
+import { motion } from "motion/react";
 import { ModuleType, OperationRoutes } from "@/features/manager/module/types/module.types";
 import { useGetCurrentUser } from "@/features/manager/user/hooks/use-user";
 import { Skeleton } from "../ui/skeleton";

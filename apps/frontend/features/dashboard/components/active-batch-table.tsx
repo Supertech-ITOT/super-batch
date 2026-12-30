@@ -5,6 +5,7 @@ import { Eye, TriangleAlert } from "lucide-react";
 
 import { DataTable } from "@/common/components/data-table/data-table";
 import DataTableSearch from "@/common/components/data-table/data-table-search";
+import { Skeleton } from "@/common/components/ui/skeleton";
 
 import { useGetActiveBatch } from "../hook/use-dashboard";
 import { activeBatchColumns } from "./active-batch-columns";
@@ -12,10 +13,32 @@ import RecoveryDialog from "@/features/batch/components/recovery-dialog";
 import { useRouter } from "next/navigation";
 
 export default function ActiveBatchTable() {
-  const { data } = useGetActiveBatch();
+  const { data, isLoading, isError } = useGetActiveBatch();
   const [selectedRowId, setSelectedRowId] = useState<number | null>(null);
   const [recoveryBatchId, setRecoveryBatchId] = useState<number | null>(null);
   const router = useRouter();
+
+  if (isLoading) {
+    return (
+      <div className="flex h-full min-h-0 min-w-0 flex-1 flex-col gap-2 rounded-2xl border bg-card/60 p-4 shadow-sm backdrop-blur-xl">
+        <div className="flex items-center justify-between">
+          <Skeleton className="h-5 w-32" />
+          <Skeleton className="h-8 w-44" />
+        </div>
+        {[1, 2, 3, 4, 5].map((i) => (
+          <Skeleton key={i} className="h-10 w-full rounded-lg" />
+        ))}
+      </div>
+    );
+  }
+
+  if (isError) {
+    return (
+      <div className="flex h-full min-h-0 min-w-0 flex-1 items-center justify-center rounded-2xl border bg-card/60 p-4 text-xs text-destructive shadow-sm backdrop-blur-xl">
+        Failed to load active batches.
+      </div>
+    );
+  }
 
   return (
     <>

@@ -15,8 +15,8 @@ import { showFormError } from "@/common/lib/show-form-error";
 type Props = { open: boolean; onClose: () => void; userId: number };
 export default function UpdateUserDialog({ open, onClose, userId }: Props) {
   const { mutateAsync: updateUser, isPending: isCreating } = useUpdateUser();
-  const { data: user, isLoading: userIsLoading } = useGetUsersById(userId);
-  const { data: roles, isLoading: rolesIsLoading } = useGetRoles();
+  const { data: user, isLoading: userIsLoading, isFetching: userIsFetching, isError: userIsError } = useGetUsersById(userId);
+  const { data: roles, isLoading: rolesIsLoading, isError: rolesIsError } = useGetRoles();
   const {
     register,
     handleSubmit,
@@ -28,11 +28,12 @@ export default function UpdateUserDialog({ open, onClose, userId }: Props) {
     resolver: zodResolver(updateUserSchema),
     defaultValues: userDefaultValues,
   });
-  const loading = rolesIsLoading || userIsLoading || isCreating || isSubmitting;
+  const isDataLoading = rolesIsLoading || userIsLoading || userIsFetching;
+  const loading = isDataLoading || isCreating || isSubmitting;
   useEffect(() => {
-    if (loading || !user) return;
+    if (!open || !user || userIsFetching) return;
     reset({ email: user.email, name: user.name, roleId: user.roleId });
-  }, [user, reset]);
+  }, [open, user, userIsFetching, reset]);
   const onSubmit = async (formData: UpdateUserSchema) => {
     try {
       const res = await updateUser({ id: userId, data: formData });
@@ -57,11 +58,16 @@ export default function UpdateUserDialog({ open, onClose, userId }: Props) {
       onClose={handleClose}
       title="Update User"
       description="Update a existing user accounts."
-      submitDisabled={!isDirty}
+      submitDisabled={!isDirty || userIsError || rolesIsError}
       submitLabel="Update"
       onSubmit={handleSubmit(onSubmit, onInvalid)}
       icon={Users}
     >
+      {userIsError || rolesIsError ? (
+        <p className="rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs text-destructive">
+          Failed to load user details. Please close and try again.
+        </p>
+      ) : (
       <div className="space-y-2">
         <TextInput
           label="Name"
@@ -107,6 +113,7 @@ export default function UpdateUserDialog({ open, onClose, userId }: Props) {
           )}
         />
       </div>
+      )}
     </FormDialog>
   );
 }

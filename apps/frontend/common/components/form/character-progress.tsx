@@ -1,7 +1,7 @@
 "use client";
 
 import { cn } from "@/common/lib/utils";
-import { motion } from "framer-motion";
+import { motion } from "motion/react";
 
 type Props = {
     value?: string | number;

@@ -14,7 +14,7 @@ import DeleteOpcUaServerConfigDialog from "./delete-opcua-dialog";
 
 type OpcUAServerConfigAction = "create" | "edit" | "delete";
 export type OpcUaServerConfigDialogState = {
-  open: Boolean;
+  open: boolean;
   action: OpcUAServerConfigAction | null;
   serverConfigId: number | null;
 };
