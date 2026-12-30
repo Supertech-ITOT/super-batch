@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { Gauge, ArrowLeftRightIcon, Play } from "lucide-react";
+import { Gauge, ArrowLeftRightIcon, Play, Workflow } from "lucide-react";
+import { Separator } from "@/common/components/ui/separator";
 import { useGetParameters } from "../../../parameter/hooks/use-parameters";
 import { useGetTransitions } from "../../../transition/hooks/use-transitions";
 import { useGetActions } from "../../../action/hooks/use-actions";
@@ -44,7 +45,19 @@ export default function ProcessView() {
   }
 
   return (
-    <>
+    <div className="flex flex-1 min-w-0 flex-col rounded-2xl border bg-card p-2 shadow sm:p-4">
+      <div className="flex shrink-0 justify-between flex-wrap gap-2">
+        <div className="flex min-w-0 gap-3">
+          <div className="flex size-16 shrink-0 items-center justify-center rounded-2xl border shadow sm:size-28">
+            <Workflow className="size-8 text-primary sm:size-16" />
+          </div>
+          <div className="flex min-w-0 flex-col">
+            <h1 className="font-bold text-lg uppercase tracking-wider text-primary sm:text-xl">Process</h1>
+            <p className="text-xs text-muted-foreground sm:text-sm">Manage process parameters, transitions, and actions.</p>
+          </div>
+        </div>
+      </div>
+      <Separator className="my-2 shrink-0" />
       <div className="grid grid-cols-1 gap-2 2xl:grid-cols-3 flex-1">
         <ProcessCard
           entity="parameter"
@@ -81,6 +94,6 @@ export default function ProcessView() {
         />
       </div>
       <ProcessDialogs dialog={dialog} onClose={closeDialog} />
-    </>
+    </div>
   );
 }

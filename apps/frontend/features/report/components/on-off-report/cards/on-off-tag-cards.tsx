@@ -22,15 +22,12 @@ export default function OnOffTagCards({ report }: { report: OnOffReportResponse 
                     {tag.controlModuleName ? ` • ${tag.controlModuleName}` : ""}
                   </p>
                 </div>
-                <Badge className={tag.currentlyOn ? "bg-emerald-600 text-white" : "bg-muted text-muted-foreground"}>
+                <Badge className={tag.currentlyOn ? "bg-primary text-white" : "bg-muted text-muted-foreground"}>
                   {tag.currentlyOn ? "ON" : "OFF"}
                 </Badge>
               </div>
               <div className="h-2 rounded-full bg-muted overflow-hidden">
-                <div
-                  className="h-full bg-emerald-500 rounded-full"
-                  style={{ width: `${Math.min(100, tag.utilizationPercent)}%` }}
-                />
+                <div className="h-full bg-primary rounded-full" style={{ width: `${Math.min(100, tag.utilizationPercent)}%` }} />
               </div>
               <div className="grid grid-cols-3 gap-2 text-xs">
                 <div>

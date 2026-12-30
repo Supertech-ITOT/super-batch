@@ -81,9 +81,9 @@
   --sidebar-accent-foreground: oklch(0.205 0 0);
   --sidebar-border: oklch(0.922 0 0);
   --sidebar-ring: oklch(0.708 0 0);
-  --scrollbar-thumb: rgb(0 0 0 / 18%);
-  --scrollbar-thumb-hover: rgb(0 128 41 / 55%);
-  --scrollbar-thumb-active: rgb(0 128 41 / 75%);
+  --scrollbar-thumb: rgb(0 128 41 / 55%);
+  --scrollbar-thumb-hover: rgb(0 128 41 / 80%);
+  --scrollbar-thumb-active: var(--primary);
   --scrollbar-track: transparent;
 }
 
@@ -120,9 +120,9 @@
   --sidebar-accent-foreground: oklch(0.985 0 0);
   --sidebar-border: oklch(1 0 0 / 10%);
   --sidebar-ring: oklch(0.556 0 0);
-  --scrollbar-thumb: rgb(255 255 255 / 18%);
-  --scrollbar-thumb-hover: rgb(0 166 58 / 60%);
-  --scrollbar-thumb-active: rgb(0 166 58 / 80%);
+  --scrollbar-thumb: rgb(0 166 58 / 55%);
+  --scrollbar-thumb-hover: rgb(0 166 58 / 80%);
+  --scrollbar-thumb-active: var(--primary);
   --scrollbar-track: transparent;
 }
 
@@ -192,9 +192,11 @@ g:focus-visible {
 /* ==========================================================================
    Custom Scrollbar (Light & Dark theme aware — Chromium, Electron, Firefox)
    ========================================================================== */
-* {
-  scrollbar-width: thin;
-  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+@supports not selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+  }
 }
 
 *::-webkit-scrollbar {
@@ -222,10 +224,15 @@ g:focus-visible {
   background-color: var(--scrollbar-thumb-active);
 }
 
-*::-webkit-scrollbar-button {
-  display: none;
-  width: 0;
-  height: 0;
+*::-webkit-scrollbar-button,
+*::-webkit-scrollbar-button:single-button,
+*::-webkit-scrollbar-button:vertical:decrement,
+*::-webkit-scrollbar-button:vertical:increment,
+*::-webkit-scrollbar-button:horizontal:decrement,
+*::-webkit-scrollbar-button:horizontal:increment {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
 }
 
 *::-webkit-scrollbar-corner {

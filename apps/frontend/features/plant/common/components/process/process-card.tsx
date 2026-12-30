@@ -42,21 +42,21 @@ export default function ProcessCard<T extends ProcessRow>({
   return (
     <div className="relative flex min-h-0 flex-col overflow-hidden rounded-2xl border bg-card shadow-sm p-2 transition-all hover:shadow-lg">
       <Icon className="pointer-events-none absolute -bottom-10 -right-10 size-44 opacity-[0.05]" style={{ color }} />
-      <div className="flex items-center justify-between p-5 gap-2">
-        <div className="flex items-start gap-4 h-full">
-          <div className="size-24 flex items-center justify-center rounded-2xl shadow shrink-0" style={{ backgroundColor: color }}>
-            <Icon className="size-16 text-white" />
+      <div className="flex items-center justify-between gap-2 p-3 sm:p-4">
+        <div className="flex min-w-0 items-start gap-3">
+          <div className="flex size-14 shrink-0 items-center justify-center rounded-2xl shadow sm:size-20" style={{ backgroundColor: color }}>
+            <Icon className="size-8 text-white sm:size-12" />
           </div>
-          <div>
-            <h2 className="text-lg font-semibold">{label}</h2>
-            <p className="text-sm text-muted-foreground"> {desc}</p>
+          <div className="min-w-0">
+            <h2 className="text-base font-semibold sm:text-lg">{label}</h2>
+            <p className="text-xs text-muted-foreground sm:text-sm">{desc}</p>
           </div>
         </div>
-        <div className="flex flex-col items-end">
-          <p className="text-2xl font-bold" style={{ color }}>
+        <div className="flex shrink-0 flex-col items-end">
+          <p className="text-xl font-bold sm:text-2xl" style={{ color }}>
             {count}
           </p>
-          <p className="text-xs text-muted-foreground">Records</p>
+          <p className="text-[11px] text-muted-foreground sm:text-xs">Records</p>
         </div>
       </div>
       <Separator className="my-2" />

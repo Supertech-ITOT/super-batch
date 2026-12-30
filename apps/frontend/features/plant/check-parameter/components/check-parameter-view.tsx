@@ -40,18 +40,18 @@ export default function CheckParameterView() {
   }
   return (
     <div className="flex flex-1 min-w-0 flex-col rounded-2xl border bg-card p-2 shadow sm:p-4 lg:min-h-0 lg:overflow-hidden">
-      <div className="flex justify-between flex-wrap gap-2">
+      <div className="flex shrink-0 justify-between flex-wrap gap-2">
         <div className="flex gap-3">
-          <div className="size-28 flex items-center justify-center border rounded-2xl shadow shrink-0">
-            <ClipboardCheckIcon className="size-16 text-primary" />
+          <div className="flex size-16 shrink-0 items-center justify-center rounded-2xl border shadow sm:size-28">
+            <ClipboardCheckIcon className="size-8 text-primary sm:size-16" />
           </div>
-          <div className="flex flex-col">
-            <h1 className="font-bold text-xl uppercase tracking-wider text-primary">Check Parameter</h1>
-            <p className="text-sm text-muted-foreground">Manage quality check parameters associated with finished products.</p>
+          <div className="flex min-w-0 flex-col">
+            <h1 className="font-bold text-lg uppercase tracking-wider text-primary sm:text-xl">Check Parameter</h1>
+            <p className="text-xs text-muted-foreground sm:text-sm">Manage quality check parameters associated with finished products.</p>
           </div>
         </div>
       </div>
-      <Separator className="my-2" />
+      <Separator className="my-2 shrink-0" />
       <div className="min-w-0 flex-1 lg:min-h-0">
         <DataTable
           columns={columns}

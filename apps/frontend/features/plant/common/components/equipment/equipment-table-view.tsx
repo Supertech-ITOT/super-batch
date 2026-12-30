@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { SlidersHorizontal } from "lucide-react";
+import { Separator } from "@/common/components/ui/separator";
 import { useOpcUaBrowse } from "@/features/acquisition/hooks/use-opcua-browse";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/common/components/ui/select";
 import { DataTable } from "@/common/components/data-table/data-table";
@@ -47,7 +49,26 @@ export default function EquipmentTableView({ equipmentId, controlModuleId }: Pro
   );
 
   return (
-    <div className="min-h-0 h-full w-full min-w-0">
+    <div className="flex min-h-0 h-full w-full min-w-0 flex-col">
+      <div className="flex shrink-0 justify-between flex-wrap gap-2">
+        <div className="flex min-w-0 gap-3">
+          <div className="flex size-16 shrink-0 items-center justify-center rounded-2xl border shadow sm:size-28">
+            <SlidersHorizontal className="size-8 text-primary sm:size-16" />
+          </div>
+          <div className="flex min-w-0 flex-col">
+            <h1 className="font-bold text-lg uppercase tracking-wider text-primary sm:text-xl">
+              {selectedType === "controlmodule" ? "Control Modules" : "Tags"}
+            </h1>
+            <p className="text-xs text-muted-foreground sm:text-sm">
+              {selectedType === "controlmodule"
+                ? "Manage control modules associated with equipment."
+                : "Manage OPC UA tags and historization settings for control modules."}
+            </p>
+          </div>
+        </div>
+      </div>
+      <Separator className="my-2 shrink-0" />
+      <div className="min-h-0 min-w-0 flex-1">
       {selectedType === "controlmodule" ? (
         <DataTable<ControlModuleResponse, unknown>
           columns={controlModuleTable.columns}
@@ -104,6 +125,7 @@ export default function EquipmentTableView({ equipmentId, controlModuleId }: Pro
           pageSize={15}
         />
       )}
+      </div>
     </div>
   );
 }

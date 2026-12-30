@@ -27,7 +27,7 @@ export default function EquipmentClientView() {
   return (
     <div className="relative flex flex-1 flex-row gap-2 pb-0 sm:pb-14 lg:min-h-0 lg:overflow-hidden lg:pb-0">
       {/* Details / Table */}
-      <div className="flex min-w-0 flex-1 rounded-2xl border bg-card p-2 sm:p-4 lg:h-full lg:min-h-0 lg:overflow-hidden lg:p-6">
+      <div className="flex min-w-0 flex-1 rounded-2xl border bg-card p-2 sm:p-4 lg:h-full lg:min-h-0 lg:overflow-hidden">
         <EquipmentTableView equipmentId={selectedEquipmentId} controlModuleId={selectedControlModuleId} />
       </div>
 
