@@ -200,9 +200,12 @@ public class RecipeSOPServiceImpl implements RecipeSOPService {
                                                                 existing.stdQty() + current.stdQty())));
 
                 List<RecipeSOPMaterialSummaryResponse> materials = new ArrayList<>(materialMap.values());
+                var quantityType = recipe.getUnit() != null && recipe.getUnit().getRecipeQuantityType() != null
+                                ? recipe.getUnit().getRecipeQuantityType()
+                                : com.supertech.superbatch.plant.unit.enums.RecipeQuantityType.KG;
 
                 return new RecipeSOPSummaryResponse(batchSize, totalSteps, materials.size(),
-                                totalDuration, materials);
+                                totalDuration, quantityType, materials);
 
         }
 

@@ -74,6 +74,7 @@ export type RecipeSOPSummary = {
     totalSteps: number;
     totalMaterials: number;
     totalDuration: number;
+    recipeQuantityType?: "KG" | "PERCENTAGE";
     materials: RecipeSOPMaterialSummary[];
 };
 

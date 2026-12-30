@@ -1,6 +1,7 @@
 import { useGetSummaryByRecipeId } from "../hooks/use-recipe-sop";
 import { minutesToADuration } from "@/common/utils/duration.util";
 import { ClipboardList, Clock3, Package } from "lucide-react";
+import { AnimatedCounter } from "@/common/components/animated-counter";
 import DonutChart from "@/common/components/chart/donut-chart";
 import { useMemo } from "react";
 
@@ -27,8 +28,8 @@ export default function RecipeSOPSummary({ recipeId }: { recipeId: number }) {
       label: "Total Duration",
       value: minutesToADuration(data?.totalDuration ?? "00H:00S"),
       icon: Clock3,
-      iconClass: "text-emerald-600 dark:text-emerald-400",
-      bgClass: "bg-emerald-100 dark:bg-emerald-950/40",
+      iconClass: "text-primary",
+      bgClass: "bg-primary/10",
     },
     {
       label: "Total Materials",
@@ -65,7 +66,9 @@ export default function RecipeSOPSummary({ recipeId }: { recipeId: number }) {
                     {item.label}
                   </span>
                 </div>
-                <span className="shrink-0 text-lg font-bold sm:text-xl">{item.value}</span>
+                <span className="shrink-0 text-lg font-bold tabular-nums sm:text-xl">
+                  {typeof item.value === "number" ? <AnimatedCounter value={item.value} /> : item.value}
+                </span>
               </div>
             );
           })}
@@ -74,7 +77,11 @@ export default function RecipeSOPSummary({ recipeId }: { recipeId: number }) {
 
       {/* Material Composition Donut Chart */}
       <div className="flex min-w-0 flex-col overflow-hidden rounded-2xl border bg-card/60 shadow-xs">
-        <DonutChart targetSize={data.batchSize} data={materialChartData ?? []} />
+        <DonutChart
+          targetSize={data.batchSize}
+          quantityType={data.recipeQuantityType ?? "KG"}
+          data={materialChartData ?? []}
+        />
       </div>
     </div>
   );
