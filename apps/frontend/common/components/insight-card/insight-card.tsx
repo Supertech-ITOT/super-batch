@@ -2,9 +2,26 @@
 
 import { useRef, useState } from "react";
 import { TrendingDown, TrendingUp } from "lucide-react";
+import { AnimatedCounter } from "@/common/components/animated-counter";
 import { getTooltipPosition, InsightCardProps, STATUS_COLOR, TooltipPosition } from "./insight-card.types";
 import InsightMiniChart from "./insight-mini-chart";
 import InsightExplanationPanel from "./insight-explanation-panel";
+
+function parseInsightValue(raw: string | number): { num: number; decimals: number; prefix: string; suffix: string } | null {
+  if (typeof raw === "number") return { num: raw, decimals: Number.isInteger(raw) ? 0 : 2, prefix: "", suffix: "" };
+  const match = raw.match(/^([^0-9+-]*)([+-]?[0-9,]+(?:\.[0-9]+)?)(.*)$/);
+  if (!match) return null;
+  const numericStr = match[2].replace(/,/g, "");
+  const num = Number(numericStr);
+  if (!Number.isFinite(num)) return null;
+  const decIdx = numericStr.indexOf(".");
+  return {
+    num,
+    decimals: decIdx >= 0 ? numericStr.length - decIdx - 1 : 0,
+    prefix: match[1],
+    suffix: match[3],
+  };
+}
 
 export function InsightCard({
   title,
@@ -51,7 +68,21 @@ export function InsightCard({
 
             <div className="min-w-0">
               <p className="truncate text-xs font-medium text-muted-foreground">{title}</p>
-              <p className="mt-0.5 text-xl font-bold leading-none tracking-tight">{value}</p>
+              <p className="mt-0.5 text-xl font-bold leading-none tracking-tight tabular-nums">
+                {(() => {
+                  const parsed = parseInsightValue(value);
+                  return parsed ? (
+                    <AnimatedCounter
+                      value={parsed.num}
+                      decimals={parsed.decimals}
+                      prefix={parsed.prefix}
+                      suffix={parsed.suffix}
+                    />
+                  ) : (
+                    value
+                  );
+                })()}
+              </p>
             </div>
           </div>
 

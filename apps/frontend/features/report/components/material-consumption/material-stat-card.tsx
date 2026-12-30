@@ -1,3 +1,4 @@
+import { AnimatedCounter } from "@/common/components/animated-counter";
 import { MaterialStatisticsData } from "../../types/report.types";
 
 type prop = {
@@ -16,11 +17,14 @@ export default function MaterialStataCard({ data }: prop) {
         >
           <p className="text-muted-foreground text-xs sm:text-sm">{s.label}</p>
           <strong
-            className={`font-bold text-lg sm:text-xl ${s.highlight ? (s.value < 0 ? "text-primary" : s.value > 0 ? "text-destructive" : "") : ""}`}
+            className={`font-bold text-lg sm:text-xl tabular-nums ${s.highlight ? (s.value < 0 ? "text-primary" : s.value > 0 ? "text-destructive" : "") : ""}`}
           >
-            {`${s.highlight ? (s.value > 0 ? "+" : "") : ""} 
-              ${s.value.toFixed(2)} 
-              ${s.unit}`}
+            <AnimatedCounter
+              value={s.value}
+              decimals={2}
+              prefix={s.highlight && s.value > 0 ? "+" : ""}
+              suffix={s.unit ? ` ${s.unit}` : ""}
+            />
           </strong>
         </div>
       ))}

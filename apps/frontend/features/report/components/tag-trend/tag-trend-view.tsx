@@ -13,7 +13,7 @@ import TagTrendKpiCards from "./tag-trend-kpi-cards";
 import TagTrendChart from "./tag-trend-chart";
 import { TagTrendLiveBadge } from "./tag-trend-live-badge";
 import { getTagTrendColumns } from "./tag-trend-table-columns";
-import { exportTagTrendCsv } from "./tag-trend-export.utils";
+import ReportCatalogDialog from "../report-catalog/report-catalog-dialog";
 
 const toLocalIso = (d: Date) => format(d, "yyyy-MM-dd'T'HH:mm:ss");
 
@@ -51,6 +51,7 @@ export default function TagTrendView() {
   const [goodQualityOnly, setGoodQualityOnly] = useState(false);
   const [liveRefresh, setLiveRefresh] = useState(false);
   const [refreshIntervalMs, setRefreshIntervalMs] = useState(5000);
+  const [catalogOpen, setCatalogOpen] = useState(false);
   const hasAutoSelectedRef = useRef(false);
 
   // Auto-select up to 2 historized tags once on first load for instant comparison view
@@ -112,11 +113,6 @@ export default function TagTrendView() {
     [preset],
   );
 
-  const handleExportCsv = useCallback(() => {
-    const windowRange = preset !== "custom" ? rangeForPreset(preset) : customRange;
-    exportTagTrendCsv(logs, windowRange.start, windowRange.end);
-  }, [logs, preset, customRange]);
-
   return (
     <div className="flex flex-col gap-3 p-1 sm:p-2 w-full lg:h-full lg:min-h-0 lg:flex-1 lg:overflow-hidden">
       <TagTrendHeader
@@ -134,8 +130,7 @@ export default function TagTrendView() {
         onLiveRefreshChange={handleLiveChange}
         refreshIntervalMs={refreshIntervalMs}
         onRefreshIntervalChange={setRefreshIntervalMs}
-        onExportCsv={handleExportCsv}
-        canExport={logs.length > 0}
+        onConfigure={() => setCatalogOpen(true)}
       />
 
       <TagTrendKpiCards logs={logs} selectedCount={selectedTagIds.length} />
@@ -195,6 +190,8 @@ export default function TagTrendView() {
           </>
         )}
       </Tabs>
+
+      <ReportCatalogDialog open={catalogOpen} onOpenChange={setCatalogOpen} />
     </div>
   );
 }

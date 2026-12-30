@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { FileSpreadsheet, Filter, Radio } from "lucide-react";
+import { Filter, Radio, SlidersHorizontal } from "lucide-react";
 import { Button } from "@/common/components/ui/button";
 import { Badge } from "@/common/components/ui/badge";
 import { Input } from "@/common/components/ui/input";
@@ -30,8 +30,7 @@ type Props = {
   onLiveRefreshChange: (value: boolean) => void;
   refreshIntervalMs: number;
   onRefreshIntervalChange: (ms: number) => void;
-  onExportCsv: () => void;
-  canExport: boolean;
+  onConfigure: () => void;
 };
 
 const REFRESH_INTERVALS = [
@@ -65,8 +64,7 @@ export default function TagTrendHeader({
   onLiveRefreshChange,
   refreshIntervalMs,
   onRefreshIntervalChange,
-  onExportCsv,
-  canExport,
+  onConfigure,
 }: Props) {
   const [filterOpen, setFilterOpen] = useState(false);
 
@@ -187,9 +185,9 @@ export default function TagTrendHeader({
             </PopoverContent>
           </Popover>
 
-          <Button type="button" variant="outline" size="sm" disabled={!canExport} onClick={onExportCsv} className="h-9 gap-1.5 text-xs">
-            <FileSpreadsheet className="size-3.5" />
-            CSV
+          <Button type="button" variant="outline" size="sm" onClick={onConfigure} className="h-9 gap-1.5 text-xs">
+            <SlidersHorizontal className="size-3.5" />
+            Configure
           </Button>
         </div>
       </div>

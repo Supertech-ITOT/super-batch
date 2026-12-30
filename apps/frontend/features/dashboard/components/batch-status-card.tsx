@@ -3,6 +3,7 @@
 import { BatchStatusConfig, BatchStatusCardResponse, InsightPeriod } from "../type/dashboard.types";
 import { useGetBatchStatus } from "../hook/use-dashboard";
 import { Skeleton } from "@/common/components/ui/skeleton";
+import { AnimatedCounter } from "@/common/components/animated-counter";
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from "@/common/components/ui/carousel";
 import { Database } from "lucide-react";
 
@@ -22,7 +23,9 @@ function StatusCard({ data }: { data: BatchStatusCardResponse }) {
 
         <div className="min-w-0">
           <p className="truncate text-xs font-medium text-muted-foreground sm:text-sm">{config.label}</p>
-          <p className="mt-0.5 text-xl font-semibold leading-tight sm:text-2xl">{data.count}</p>
+          <p className="mt-0.5 text-xl font-semibold leading-tight tabular-nums sm:text-2xl">
+            <AnimatedCounter value={data.count} />
+          </p>
         </div>
       </div>
     </div>
@@ -65,7 +68,9 @@ export default function BatchStatusCard({ period }: prop) {
               </div>
               <div className="min-w-0">
                 <p className="truncate text-xs font-medium text-white/90 sm:text-sm">Total Batches</p>
-                <p className="mt-0.5 text-xl font-semibold leading-tight text-white sm:text-2xl">{data.totalBatches}</p>
+                <p className="mt-0.5 text-xl font-semibold leading-tight tabular-nums text-white sm:text-2xl">
+                  <AnimatedCounter value={data.totalBatches} />
+                </p>
               </div>
             </div>
           </div>

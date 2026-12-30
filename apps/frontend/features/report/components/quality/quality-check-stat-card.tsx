@@ -1,3 +1,4 @@
+import { AnimatedCounter } from "@/common/components/animated-counter";
 import { QualityCheckStatisticsData } from "../../types/report.types";
 
 type prop = {
@@ -17,9 +18,8 @@ export default function QualityCheckStatCard({ data }: prop) {
         >
           <p className="text-muted-foreground text-xs sm:text-sm">{s.label}</p>
 
-          <strong className={`font-bold text-lg sm:text-xl ${s.isPassed === true ? "text-primary" : s.isPassed === false ? "text-destructive" : ""}`}>
-            {s.value.toFixed(2)}
-            {s.label === "Pass Rate" ? "%" : ""}
+          <strong className={`font-bold text-lg sm:text-xl tabular-nums ${s.isPassed === true ? "text-primary" : s.isPassed === false ? "text-destructive" : ""}`}>
+            <AnimatedCounter value={s.value} decimals={2} suffix={s.label === "Pass Rate" ? "%" : ""} />
           </strong>
         </div>
       ))}
