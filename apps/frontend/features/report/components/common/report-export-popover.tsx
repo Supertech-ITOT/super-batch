@@ -76,7 +76,7 @@ export default function ReportExportPopover({
           onClick={() => void run(onExportCsv)}
           className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm transition-colors hover:bg-muted disabled:opacity-50 disabled:cursor-not-allowed"
         >
-          <FileSpreadsheet className="size-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+          <FileSpreadsheet className="size-4 text-primary shrink-0" />
           <div className="text-left">
             <div className="font-medium leading-none">Export CSV</div>
             <div className="text-[11px] text-muted-foreground mt-0.5">Download full spreadsheet</div>

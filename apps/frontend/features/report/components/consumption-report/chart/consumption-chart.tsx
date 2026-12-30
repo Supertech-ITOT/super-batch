@@ -20,10 +20,7 @@ export default function ConsumptionChart({ report }: { report: ConsumptionReport
     [report.rows],
   );
 
-  const subtitle =
-    report.granularity === "WEEKLY"
-      ? `7-day rolling weekly buckets${unit ? ` (${unit})` : ""}`
-      : `${report.granularity.charAt(0) + report.granularity.slice(1).toLowerCase()} breakdown${unit ? ` (${unit})` : ""}`;
+  const subtitle = `Daily breakdown${unit ? ` (${unit})` : ""}`;
 
   return (
     <ReportTrendChart

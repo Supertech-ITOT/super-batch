@@ -78,7 +78,7 @@ export default function TagTrendHeader({
         label: tag.tagName,
         description: [tag.description, tag.engineeringUnit].filter(Boolean).join(" • "),
         badge: tag.isHistorized ? "LOGGED" : undefined,
-        badgeClassName: "text-emerald-600 dark:text-emerald-400 border-emerald-500/30 bg-emerald-500/10",
+        badgeClassName: "text-primary border-primary/30 bg-primary/10",
         keywords: tag.controlModuleName ?? undefined,
       }));
   }, [tags]);
@@ -122,7 +122,7 @@ export default function TagTrendHeader({
             variant={liveRefresh ? "default" : "outline"}
             size="sm"
             onClick={() => onLiveRefreshChange(!liveRefresh)}
-            className={cn("h-9 gap-1.5 text-xs", liveRefresh && "bg-emerald-600 hover:bg-emerald-700 text-white")}
+            className={cn("h-9 gap-1.5 text-xs", liveRefresh && "bg-primary hover:bg-primary/90 text-primary-foreground")}
           >
             <Radio className={cn("size-3.5", liveRefresh && "animate-pulse")} />
             Live

@@ -3,24 +3,19 @@ export enum ConsumptionCalculationMode {
   DELTA = "DELTA",
 }
 
-export enum ConsumptionGranularity {
-  HOURLY = "HOURLY",
-  DAILY = "DAILY",
-  WEEKLY = "WEEKLY",
-  MONTHLY = "MONTHLY",
-}
-
 export interface ConsumptionReportRequest {
   tagIds: number[];
   startDate: string; // YYYY-MM-DD
   endDate: string; // YYYY-MM-DD
-  granularity: ConsumptionGranularity;
   calculationMode: ConsumptionCalculationMode;
   unit?: string;
   costPerUnit?: number;
   targetPerPeriod?: number;
   includePreviousPeriod?: boolean;
   goodQualityOnly?: boolean;
+  showShare?: boolean;
+  showLogs?: boolean;
+  showBadQuality?: boolean;
   dayStartHour?: number;
 }
 
@@ -103,7 +98,6 @@ export interface ConsumptionReportResponse {
   totalDays: number;
   previousPeriodStart: string | null;
   previousPeriodEnd: string | null;
-  granularity: ConsumptionGranularity;
   calculationMode: ConsumptionCalculationMode;
   unit: string | null;
   costPerUnit: number | null;

@@ -23,10 +23,7 @@ export default function OnOffChart({ report }: { report: OnOffReportResponse }) 
     [report.rows],
   );
 
-  const subtitle =
-    report.granularity === "WEEKLY"
-      ? "7-day rolling weekly buckets"
-      : `${report.granularity.charAt(0) + report.granularity.slice(1).toLowerCase()} runtime breakdown`;
+  const subtitle = "Daily runtime breakdown";
 
   return (
     <ReportTrendChart

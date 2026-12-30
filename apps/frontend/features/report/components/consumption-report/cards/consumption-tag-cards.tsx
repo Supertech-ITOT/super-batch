@@ -5,7 +5,13 @@ import { Carousel, CarouselContent, CarouselItem } from "@/common/components/ui/
 import { ConsumptionReportResponse } from "../../../types/consumption-report.types";
 import { fmtNum } from "../export/consumption-export.utils";
 
-export default function ConsumptionTagCards({ report }: { report: ConsumptionReportResponse }) {
+export default function ConsumptionTagCards({
+  report,
+  showShare = true,
+}: {
+  report: ConsumptionReportResponse;
+  showShare?: boolean;
+}) {
   const unitSuffix = report.unit ? ` ${report.unit}` : "";
   if (!report.tags.length) return null;
 
@@ -23,9 +29,11 @@ export default function ConsumptionTagCards({ report }: { report: ConsumptionRep
                     {tag.controlModuleName ? ` • ${tag.controlModuleName}` : ""}
                   </p>
                 </div>
-                <Badge variant="outline" className="text-[10px] shrink-0">
-                  {fmtNum(tag.sharePercent, 1)}% share
-                </Badge>
+                {showShare && (
+                  <Badge variant="outline" className="text-[10px] shrink-0">
+                    {fmtNum(tag.sharePercent, 1)}% share
+                  </Badge>
+                )}
               </div>
               <div className="grid grid-cols-3 gap-2 pt-1 text-xs">
                 <div>

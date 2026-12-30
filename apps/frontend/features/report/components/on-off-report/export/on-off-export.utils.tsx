@@ -1,14 +1,15 @@
 import { ReportMetadataResponse } from "../../../types/report.types";
 import { OnOffReportResponse } from "../../../types/on-off-report.types";
 import { downloadPdfDocument, printPdfDocument } from "../../common/report-pdf.utils";
+import { formatReportFileDate } from "../../common/report-format.utils";
 import OnOffReportPdf from "./on-off-report-pdf";
 
 export type OnOffPdfOptions = {
   includeSessions?: boolean;
   maxSessions?: number;
+  showLogs?: boolean;
+  showBadQuality?: boolean;
 };
-
-const safeName = (value: string) => value.replace(/[T:]/g, "-").slice(0, 16);
 
 export async function downloadOnOffPdf(
   report: OnOffReportResponse,
@@ -21,8 +22,10 @@ export async function downloadOnOffPdf(
       metadata={metadata}
       includeSessions={options?.includeSessions}
       maxSessions={options?.maxSessions}
+      showLogs={options?.showLogs}
+      showBadQuality={options?.showBadQuality}
     />,
-    `on-off-report-${safeName(report.startDate)}-to-${safeName(report.endDate)}.pdf`,
+    `on-off-report-${formatReportFileDate(report.startDate)}-to-${formatReportFileDate(report.endDate)}.pdf`,
     "ON-OFF report PDF downloaded",
   );
 }
@@ -38,6 +41,8 @@ export async function printOnOffPdf(
       metadata={metadata}
       includeSessions={options?.includeSessions}
       maxSessions={options?.maxSessions}
+      showLogs={options?.showLogs}
+      showBadQuality={options?.showBadQuality}
     />,
   );
 }

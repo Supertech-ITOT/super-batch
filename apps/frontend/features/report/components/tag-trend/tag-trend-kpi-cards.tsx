@@ -17,7 +17,7 @@ export default function TagTrendKpiCards({ logs, selectedCount }: Props) {
   const cards = [
     { label: "Total Logs", value: total.toLocaleString(), icon: Activity, className: "text-primary" },
     { label: "Tags Compared", value: String(selectedCount), icon: Tags, className: "text-blue-600 dark:text-blue-400" },
-    { label: "Good Quality", value: `${goodPct}%`, icon: CheckCircle2, className: "text-emerald-600 dark:text-emerald-400" },
+    { label: "Good Quality", value: `${goodPct}%`, icon: CheckCircle2, className: "text-primary" },
     { label: "Bad Quality", value: bad.toLocaleString(), icon: AlertTriangle, className: bad > 0 ? "text-destructive" : "text-muted-foreground" },
   ];
 

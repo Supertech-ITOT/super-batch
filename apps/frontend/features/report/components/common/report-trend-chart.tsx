@@ -78,22 +78,13 @@ export default function ReportTrendChart({
         axisLine={{ stroke: "currentColor", strokeOpacity: 0.15 }}
         interval="preserveStartEnd"
       />
-      <YAxis
-        tick={{ fontSize: 11, fill: "currentColor" }}
-        tickLine={false}
-        axisLine={false}
-        width={60}
-        tickFormatter={yTickFormatter}
-      />
+      <YAxis tick={{ fontSize: 11, fill: "currentColor" }} tickLine={false} axisLine={false} width={60} tickFormatter={yTickFormatter} />
       <Tooltip
         cursor={{ fill: "currentColor", fillOpacity: 0.05 }}
         wrapperStyle={{ zIndex: 50, pointerEvents: "none" }}
         content={<ReportChartTooltip formatValue={formatValue} />}
       />
-      <Legend
-        wrapperStyle={{ fontSize: 12, paddingTop: 8 }}
-        itemSorter={() => 0}
-      />
+      <Legend wrapperStyle={{ fontSize: 12, paddingTop: 8 }} itemSorter={() => 0} />
       {targetValue !== null && (
         <ReferenceLine
           y={targetValue}
@@ -147,7 +138,7 @@ export default function ReportTrendChart({
         </div>
       </div>
 
-      <div className="w-full h-72 sm:h-80">
+      <div className="w-full h-72 sm:h-90">
         <ResponsiveContainer width="100%" height="100%">
           {chartMode === "bar" ? (
             <BarChart data={data} margin={{ top: 10, right: 16, left: 4, bottom: 4 }}>
@@ -165,21 +156,59 @@ export default function ReportTrendChart({
               {sortedSeries.map((s, idx) => {
                 const color = getSeriesColor(idx);
                 return (
-                  <Area key={s.key} type="monotone" dataKey={s.key} name={s.name} stroke={color} fill={color} fillOpacity={0.18} strokeWidth={2} isAnimationActive={false} />
+                  <Area
+                    key={s.key}
+                    type="monotone"
+                    dataKey={s.key}
+                    name={s.name}
+                    stroke={color}
+                    fill={color}
+                    fillOpacity={0.18}
+                    strokeWidth={2}
+                    isAnimationActive={false}
+                  />
                 );
               })}
               {showPrevSeries && (
-                <Area type="monotone" dataKey={previousDataKey!} name="Previous Period" stroke="#94a3b8" fill="#cbd5e1" fillOpacity={0.08} strokeDasharray="4 4" strokeWidth={1.5} isAnimationActive={false} />
+                <Area
+                  type="monotone"
+                  dataKey={previousDataKey!}
+                  name="Previous Period"
+                  stroke="#94a3b8"
+                  fill="#cbd5e1"
+                  fillOpacity={0.08}
+                  strokeDasharray="4 4"
+                  strokeWidth={1.5}
+                  isAnimationActive={false}
+                />
               )}
             </AreaChart>
           ) : (
             <LineChart data={data} margin={{ top: 10, right: 16, left: 4, bottom: 4 }}>
               {commonAxis}
               {sortedSeries.map((s, idx) => (
-                <Line key={s.key} type="monotone" dataKey={s.key} name={s.name} stroke={getSeriesColor(idx)} strokeWidth={2} dot={{ r: 3 }} isAnimationActive={false} />
+                <Line
+                  key={s.key}
+                  type="monotone"
+                  dataKey={s.key}
+                  name={s.name}
+                  stroke={getSeriesColor(idx)}
+                  strokeWidth={2}
+                  dot={{ r: 3 }}
+                  isAnimationActive={false}
+                />
               ))}
               {showPrevSeries && (
-                <Line type="monotone" dataKey={previousDataKey!} name="Previous Period" stroke="#94a3b8" strokeDasharray="4 4" strokeWidth={1.5} dot={false} isAnimationActive={false} />
+                <Line
+                  type="monotone"
+                  dataKey={previousDataKey!}
+                  name="Previous Period"
+                  stroke="#94a3b8"
+                  strokeDasharray="4 4"
+                  strokeWidth={1.5}
+                  dot={false}
+                  isAnimationActive={false}
+                />
               )}
             </LineChart>
           )}

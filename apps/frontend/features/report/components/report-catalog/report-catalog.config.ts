@@ -57,7 +57,7 @@ export const REPORT_CATALOG: ReportCatalogItem[] = [
     icon: Power,
     status: "available",
     highlights: ["1/0 Duration", "Start Cycles", "Utilization %", "Session Log"],
-    accentClass: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20",
+    accentClass: "bg-primary/10 text-primary border-primary/20",
   },
   {
     id: "tag-trend",

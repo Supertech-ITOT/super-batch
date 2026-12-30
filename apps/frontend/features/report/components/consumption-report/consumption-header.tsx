@@ -1,11 +1,10 @@
 "use client";
 
 import { SlidersHorizontal } from "lucide-react";
-import { format, parseISO } from "date-fns";
 import { Button } from "@/common/components/ui/button";
 import { Badge } from "@/common/components/ui/badge";
-import { cn } from "@/common/lib/utils";
-import { ConsumptionGranularity, ConsumptionReportResponse } from "../../types/consumption-report.types";
+import { ConsumptionReportResponse } from "../../types/consumption-report.types";
+import { formatDayWindowLabel, formatReportDateTime } from "../common/report-format.utils";
 import ReportExportPopover from "../common/report-export-popover";
 
 type Props = {
@@ -13,23 +12,16 @@ type Props = {
   canExportPdf: boolean;
   downloadingPdf: boolean;
   printingPdf: boolean;
+  showLogs?: boolean;
   onConfigure: () => void;
   onDownloadPdf: () => void;
   onExportCsv: () => void;
   onPrint: () => void;
-  onQuickRange: (days: number, g: ConsumptionGranularity) => void;
-  onGranularity: (g: ConsumptionGranularity) => void;
+  onQuickRange: (days: number) => void;
 };
 
 export default function ConsumptionHeader(p: Props) {
   const { report } = p;
-  const formatDateTimeLabel = (value: string) => {
-    try {
-      return format(parseISO(value.includes("T") ? value : `${value}T00:00:00`), "dd MMM yyyy, hh:mm a");
-    } catch {
-      return value;
-    }
-  };
   return (
     <div className="lg:sticky lg:top-0 lg:z-20 shrink-0 space-y-3 bg-background">
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 rounded-2xl border bg-card p-3.5">
@@ -38,16 +30,19 @@ export default function ConsumptionHeader(p: Props) {
             <div className="flex flex-wrap items-center gap-2">
               <h1 className="text-lg font-semibold truncate">Consumption Report</h1>
               <Badge variant="outline" className="text-[11px]">
-                {report.granularity === "WEEKLY" ? "7-Day (Weekly)" : report.granularity}
+                DAILY
               </Badge>
               <Badge variant="outline" className="text-[11px]">
-                {`${String(report.dayStartHour ?? 7).padStart(2, "0")}:00–${String(report.dayStartHour ?? 7).padStart(2, "0")}:00`}
+                {formatDayWindowLabel(report.dayStartHour)}
               </Badge>
-              <Badge variant="secondary" className="text-[11px]">{report.calculationMode}</Badge>
+              <Badge variant="secondary" className="text-[11px]">
+                {report.calculationMode}
+              </Badge>
             </div>
             <p className="text-xs text-muted-foreground mt-0.5 truncate">
-              {formatDateTimeLabel(report.startDate)} to {formatDateTimeLabel(report.endDate)} ({report.totalDays} days) • {report.tags.length} tag
-              {report.tags.length === 1 ? "" : "s"} • {report.summary.totalDataPoints.toLocaleString()} readings
+              {formatReportDateTime(report.startDate)} to {formatReportDateTime(report.endDate)} ({report.totalDays} days) •{" "}
+              {report.tags.length} tag{report.tags.length === 1 ? "" : "s"}
+              {p.showLogs !== false ? ` • ${report.summary.totalDataPoints.toLocaleString()} readings` : ""}
             </p>
           </div>
         </div>
@@ -67,35 +62,19 @@ export default function ConsumptionHeader(p: Props) {
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-2 px-1">
-        <div className="flex flex-wrap items-center gap-1.5">
-          <span className="text-xs font-medium text-muted-foreground mr-1">Quick View:</span>
-          <Button variant={report.totalDays === 7 && report.granularity === "DAILY" ? "default" : "outline"} size="sm" className="h-7 text-xs" onClick={() => p.onQuickRange(7, ConsumptionGranularity.DAILY)}>
-            7 Days (Daily)
+      <div className="flex flex-wrap items-center gap-1.5 px-1">
+        <span className="text-xs font-medium text-muted-foreground mr-1">Quick View:</span>
+        {[7, 14, 30].map((days) => (
+          <Button
+            key={days}
+            variant={report.totalDays === days ? "default" : "outline"}
+            size="sm"
+            className="h-7 text-xs"
+            onClick={() => p.onQuickRange(days)}
+          >
+            {days} Days
           </Button>
-          <Button variant={report.totalDays === 30 && report.granularity === "WEEKLY" ? "default" : "outline"} size="sm" className="h-7 text-xs" onClick={() => p.onQuickRange(30, ConsumptionGranularity.WEEKLY)}>
-            30 Days (7-7 Weekly)
-          </Button>
-          <Button variant={report.totalDays === 30 && report.granularity === "DAILY" ? "default" : "outline"} size="sm" className="h-7 text-xs" onClick={() => p.onQuickRange(30, ConsumptionGranularity.DAILY)}>
-            30 Days (Daily)
-          </Button>
-        </div>
-
-        <div className="flex items-center gap-1.5">
-          {([ConsumptionGranularity.DAILY, ConsumptionGranularity.WEEKLY, ConsumptionGranularity.MONTHLY] as const).map((g) => (
-            <button
-              key={g}
-              type="button"
-              onClick={() => p.onGranularity(g)}
-              className={cn(
-                "rounded-md border px-2.5 py-1 text-xs font-medium transition-colors",
-                report.granularity === g ? "border-primary bg-primary/10 text-primary" : "bg-card text-muted-foreground hover:bg-muted"
-              )}
-            >
-              {g === "WEEKLY" ? "7-7 Weekly" : g.charAt(0) + g.slice(1).toLowerCase()}
-            </button>
-          ))}
-        </div>
+        ))}
       </div>
     </div>
   );

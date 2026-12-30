@@ -6,11 +6,18 @@ import { Badge } from "@/common/components/ui/badge";
 import { ConsumptionReportResponse } from "../../../types/consumption-report.types";
 import {
   type ConsumptionBreakdownRow,
+  type ConsumptionColumnOptions,
   getConsumptionBreakdownColumns,
 } from "./consumption-breakdown-columns";
 
-export default function ConsumptionBreakdownTable({ report }: { report: ConsumptionReportResponse }) {
-  const columns = useMemo(() => getConsumptionBreakdownColumns(report), [report]);
+export default function ConsumptionBreakdownTable({
+  report,
+  options,
+}: {
+  report: ConsumptionReportResponse;
+  options?: ConsumptionColumnOptions;
+}) {
+  const columns = useMemo(() => getConsumptionBreakdownColumns(report, options), [report, options]);
 
   const data = useMemo<ConsumptionBreakdownRow[]>(() => {
     const singleBuckets = report.tags.length === 1 ? report.tags[0].buckets : null;

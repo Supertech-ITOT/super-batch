@@ -2,7 +2,6 @@ package com.supertech.superbatch.report.dto;
 
 import java.time.LocalDateTime;
 import java.util.*;
-import com.supertech.superbatch.report.enums.ConsumptionGranularity;
 import lombok.*;
 
 @Data
@@ -15,7 +14,6 @@ public class OnOffReportResponse {
     private long totalDays;
     private LocalDateTime previousPeriodStart;
     private LocalDateTime previousPeriodEnd;
-    private ConsumptionGranularity granularity;
     private boolean goodQualityOnly;
     private int dayStartHour;
     private OnOffSummary summary;
@@ -66,7 +64,6 @@ public class OnOffReportResponse {
         private int startCount;
         private long averageSessionSeconds;
         private long longestSessionSeconds;
-        private boolean currentlyOn;
         private String trueStateText;
         private String falseStateText;
         private int dataPoints;

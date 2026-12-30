@@ -9,7 +9,7 @@ import { Button } from "@/common/components/ui/button";
 import { Badge } from "@/common/components/ui/badge";
 import { useGetTags } from "@/features/plant/tag/hooks/use-tag";
 import { TagDataType } from "@/features/plant/tag/types/tag.types";
-import { ConsumptionGranularity } from "../../types/consumption-report.types";
+import { normalizeDateRangeBound } from "../common/report-format.utils";
 import TagMultiSelect from "./tag-multi-select";
 import OnOffOptionsForm, { type PresetKey } from "./on-off-options-form";
 
@@ -18,15 +18,7 @@ type Props = {
   onClose: () => void;
 };
 
-const toStartOfDayInput = (d: Date) => format(d, "yyyy-MM-dd'T'00:00");
-const toEndOfDayInput = (d: Date) => format(d, "yyyy-MM-dd'T'23:59");
-const normalizeToDateTime = (value: string, endOfDay: boolean) => {
-  if (!value) return value;
-  if (value.includes("T")) {
-    return value.length === 16 ? `${value}:${endOfDay ? "59" : "00"}` : value;
-  }
-  return `${value}T${endOfDay ? "23:59:59" : "00:00:00"}`;
-};
+const toDateInput = (d: Date) => format(d, "yyyy-MM-dd");
 const ON_OFF_ALLOWED_TYPES = [TagDataType.BOOLEAN];
 
 export default function OnOffReportConfig({ onBack, onClose }: Props) {
@@ -36,11 +28,13 @@ export default function OnOffReportConfig({ onBack, onClose }: Props) {
 
   const [selectedTagIds, setSelectedTagIds] = useState<number[]>([]);
   const [preset, setPreset] = useState<PresetKey>("7d");
-  const [startDate, setStartDate] = useState(toStartOfDayInput(subDays(today, 6)));
-  const [endDate, setEndDate] = useState(toEndOfDayInput(today));
-  const [granularity, setGranularity] = useState(ConsumptionGranularity.DAILY);
+  const [startDate, setStartDate] = useState(toDateInput(subDays(today, 6)));
+  const [endDate, setEndDate] = useState(toDateInput(today));
   const [includePreviousPeriod, setIncludePreviousPeriod] = useState(true);
   const [goodQualityOnly, setGoodQualityOnly] = useState(false);
+  const [showLogs, setShowLogs] = useState(true);
+  const [showBadQuality, setShowBadQuality] = useState(true);
+  const [showSessions, setShowSessions] = useState(true);
   const [dayStartHour, setDayStartHour] = useState(7);
 
   const rangeDays = useMemo(() => {
@@ -55,11 +49,8 @@ export default function OnOffReportConfig({ onBack, onClose }: Props) {
     setPreset(next);
     if (next === "custom") return;
     const days = next === "7d" ? 7 : next === "14d" ? 14 : 30;
-    setStartDate(toStartOfDayInput(subDays(today, days - 1)));
-    setEndDate(toEndOfDayInput(today));
-    if (next === "30d" && granularity === ConsumptionGranularity.HOURLY) {
-      setGranularity(ConsumptionGranularity.WEEKLY);
-    }
+    setStartDate(toDateInput(subDays(today, days - 1)));
+    setEndDate(toDateInput(today));
   };
 
   const handleGenerate = () => {
@@ -67,11 +58,13 @@ export default function OnOffReportConfig({ onBack, onClose }: Props) {
     if (!startDate || !endDate || endDate < startDate) return toast.error("Please choose a valid date range.");
     const params = new URLSearchParams({
       tagIds: selectedTagIds.join(","),
-      startDate: normalizeToDateTime(startDate, false),
-      endDate: normalizeToDateTime(endDate, true),
-      granularity: granularity === ConsumptionGranularity.HOURLY && rangeDays > 7 ? ConsumptionGranularity.DAILY : granularity,
+      startDate: normalizeDateRangeBound(startDate, false),
+      endDate: normalizeDateRangeBound(endDate, true),
       compare: includePreviousPeriod ? "1" : "0",
       goodOnly: goodQualityOnly ? "1" : "0",
+      showLogs: showLogs ? "1" : "0",
+      showBadQuality: showBadQuality ? "1" : "0",
+      showSessions: showSessions ? "1" : "0",
       dayStartHour: String(dayStartHour),
     });
     onClose();
@@ -92,7 +85,7 @@ export default function OnOffReportConfig({ onBack, onClose }: Props) {
             </Badge>
           </div>
           <p className="text-xs text-muted-foreground truncate">
-            Pick BOOLEAN tags, date range, and breakdown interval (7-7 weekly, daily, or monthly).
+            Pick BOOLEAN tags, date range, and day window for day-by-day runtime analysis.
           </p>
         </div>
       </div>
@@ -114,22 +107,23 @@ export default function OnOffReportConfig({ onBack, onClose }: Props) {
             startDate={startDate}
             endDate={endDate}
             rangeDays={rangeDays}
-            onStartDate={(v) => {
+            onDateRange={(s, e) => {
               setPreset("custom");
-              setStartDate(v);
+              setStartDate(s);
+              setEndDate(e);
             }}
-            onEndDate={(v) => {
-              setPreset("custom");
-              setEndDate(v);
-            }}
-            granularity={granularity}
-            onGranularity={setGranularity}
             dayStartHour={dayStartHour}
             onDayStartHour={setDayStartHour}
             includePreviousPeriod={includePreviousPeriod}
             onIncludePreviousPeriod={setIncludePreviousPeriod}
             goodQualityOnly={goodQualityOnly}
             onGoodQualityOnly={setGoodQualityOnly}
+            showLogs={showLogs}
+            onShowLogs={setShowLogs}
+            showBadQuality={showBadQuality}
+            onShowBadQuality={setShowBadQuality}
+            showSessions={showSessions}
+            onShowSessions={setShowSessions}
           />
         </div>
       </div>

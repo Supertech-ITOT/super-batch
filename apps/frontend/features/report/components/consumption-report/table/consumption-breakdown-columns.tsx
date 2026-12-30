@@ -9,9 +9,19 @@ export interface ConsumptionBreakdownRow extends ConsumptionPeriodRow {
   closingValue?: number | null;
 }
 
+export interface ConsumptionColumnOptions {
+  showShare?: boolean;
+  showLogs?: boolean;
+  showBadQuality?: boolean;
+}
+
 export function getConsumptionBreakdownColumns(
-  report: ConsumptionReportResponse
+  report: ConsumptionReportResponse,
+  options?: ConsumptionColumnOptions,
 ): ColumnDef<ConsumptionBreakdownRow>[] {
+  const showShare = options?.showShare !== false;
+  const showLogs = options?.showLogs !== false;
+  const showBadQuality = options?.showBadQuality !== false;
   const isSingleTag = report.tags.length === 1;
   const hasPrev = report.summary.previousTotalConsumption !== null;
   const hasCost = report.costPerUnit !== null;
@@ -88,14 +98,7 @@ export function getConsumptionBreakdownColumns(
               const pct = row.original.changePercent;
               return (
                 <span
-                  className={cn(
-                    "font-medium tabular-nums",
-                    pct === null
-                      ? "text-muted-foreground"
-                      : pct > 0
-                        ? "text-rose-600 dark:text-rose-400"
-                        : "text-emerald-600 dark:text-emerald-400"
-                  )}
+                  className={cn("font-medium tabular-nums", pct === null ? "text-muted-foreground" : pct > 0 ? "text-destructive" : "text-primary")}
                 >
                   {pct === null ? "-" : `${pct > 0 ? "+" : ""}${fmtNum(pct, 1)}%`}
                 </span>
@@ -104,39 +107,53 @@ export function getConsumptionBreakdownColumns(
           },
         ]
       : []),
-    {
-      accessorKey: "sharePercent",
-      header: "Share %",
-      meta: { align: "right" },
-      cell: ({ row }) => <span className="tabular-nums">{fmtNum(row.original.sharePercent, 1)}%</span>,
-    },
+    ...(showShare
+      ? [
+          {
+            accessorKey: "sharePercent",
+            header: "Share %",
+            meta: { align: "right" as const },
+            cell: ({ row }: { row: { original: ConsumptionBreakdownRow } }) => (
+              <span className="tabular-nums">{fmtNum(row.original.sharePercent, 1)}%</span>
+            ),
+          },
+        ]
+      : []),
     ...(hasCost
       ? [
           {
             accessorKey: "cost",
             header: "Est. Cost",
             meta: { align: "right" as const },
+            cell: ({ row }: { row: { original: ConsumptionBreakdownRow } }) => <span className="tabular-nums">{fmtNum(row.original.cost)}</span>,
+          },
+        ]
+      : []),
+    ...(showLogs
+      ? [
+          {
+            accessorKey: "dataPoints",
+            header: "Logs",
+            meta: { align: "right" as const },
             cell: ({ row }: { row: { original: ConsumptionBreakdownRow } }) => (
-              <span className="tabular-nums">{fmtNum(row.original.cost)}</span>
+              <span className="tabular-nums text-muted-foreground">{row.original.dataPoints}</span>
             ),
           },
         ]
       : []),
-    {
-      accessorKey: "dataPoints",
-      header: "Logs",
-      meta: { align: "right" },
-      cell: ({ row }) => <span className="tabular-nums text-muted-foreground">{row.original.dataPoints}</span>,
-    },
-    {
-      accessorKey: "badQualityCount",
-      header: "Bad Quality",
-      meta: { align: "right" },
-      cell: ({ row }) => (
-        <span className={cn("tabular-nums", row.original.badQualityCount > 0 ? "font-medium text-destructive" : "text-muted-foreground")}>
-          {row.original.badQualityCount}
-        </span>
-      ),
-    },
+    ...(showBadQuality
+      ? [
+          {
+            accessorKey: "badQualityCount",
+            header: "Bad Quality",
+            meta: { align: "right" as const },
+            cell: ({ row }: { row: { original: ConsumptionBreakdownRow } }) => (
+              <span className={cn("tabular-nums", row.original.badQualityCount > 0 ? "font-medium text-destructive" : "text-muted-foreground")}>
+                {row.original.badQualityCount}
+              </span>
+            ),
+          },
+        ]
+      : []),
   ];
 }

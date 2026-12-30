@@ -2,7 +2,6 @@ package com.supertech.superbatch.report.dto;
 
 import java.time.LocalDateTime;
 import java.util.List;
-import com.supertech.superbatch.report.enums.ConsumptionGranularity;
 import jakarta.validation.constraints.*;
 import lombok.*;
 
@@ -22,13 +21,19 @@ public class OnOffReportRequest {
     private LocalDateTime endDate;
 
     @Builder.Default
-    private ConsumptionGranularity granularity = ConsumptionGranularity.DAILY;
-
-    @Builder.Default
     private Boolean includePreviousPeriod = true;
 
     @Builder.Default
     private Boolean goodQualityOnly = false;
+
+    @Builder.Default
+    private Boolean showLogs = true;
+
+    @Builder.Default
+    private Boolean showBadQuality = true;
+
+    @Builder.Default
+    private Boolean showSessions = true;
 
     @Min(0)
     @Max(23)

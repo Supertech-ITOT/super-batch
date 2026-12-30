@@ -1,22 +1,17 @@
 package com.supertech.superbatch.report.service.impl;
 
-import java.time.Duration;
 import java.time.LocalDateTime;
-import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.EnumSet;
-import java.util.LinkedHashMap;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.supertech.superbatch.common.exception.BadRequestException;
-import com.supertech.superbatch.common.exception.ResourceNotFoundException;
 import com.supertech.superbatch.manager.license.annotation.RequiresLicense;
 import com.supertech.superbatch.manager.module.enums.ModuleType;
 import com.supertech.superbatch.manager.permission.annotation.RequiresPermission;
@@ -27,17 +22,19 @@ import com.supertech.superbatch.plant.taglog.entity.TagLog;
 import com.supertech.superbatch.plant.taglog.repository.TagLogRepository;
 import com.supertech.superbatch.report.dto.OnOffReportRequest;
 import com.supertech.superbatch.report.dto.OnOffReportResponse;
-import com.supertech.superbatch.report.dto.OnOffReportResponse.OnOffBucket;
 import com.supertech.superbatch.report.dto.OnOffReportResponse.OnOffPeriodRow;
 import com.supertech.superbatch.report.dto.OnOffReportResponse.OnOffSession;
 import com.supertech.superbatch.report.dto.OnOffReportResponse.OnOffSummary;
 import com.supertech.superbatch.report.dto.OnOffReportResponse.TagOnOffSeries;
-import com.supertech.superbatch.report.enums.ConsumptionGranularity;
 import com.supertech.superbatch.report.helper.ConsumptionPeriodBucketer;
 import com.supertech.superbatch.report.helper.ConsumptionPeriodBucketer.PeriodBucketDef;
 import com.supertech.superbatch.report.helper.OnOffCalculator;
 import com.supertech.superbatch.report.helper.OnOffCalculator.ComputeResult;
 import com.supertech.superbatch.report.helper.OnOffCalculator.ParseResult;
+import com.supertech.superbatch.report.helper.OnOffReportBuilder;
+import com.supertech.superbatch.report.helper.ReportWindowHelper;
+import com.supertech.superbatch.report.helper.ReportWindowHelper.ReportWindow;
+import com.supertech.superbatch.report.helper.ReportWindowHelper.SplitTagLogs;
 import com.supertech.superbatch.report.service.OnOffReportService;
 
 import lombok.RequiredArgsConstructor;
@@ -48,8 +45,7 @@ import lombok.RequiredArgsConstructor;
 @RequiresLicense()
 public class OnOffReportServiceImpl implements OnOffReportService {
 
-    private static final Set<TagDataType> ALLOWED_TYPES = EnumSet.of(
-            TagDataType.BOOLEAN);
+    private static final Set<TagDataType> ALLOWED_TYPES = EnumSet.of(TagDataType.BOOLEAN);
 
     private final TagRepository tagRepository;
     private final TagLogRepository tagLogRepository;
@@ -57,89 +53,101 @@ public class OnOffReportServiceImpl implements OnOffReportService {
     @Override
     @Transactional(readOnly = true)
     public OnOffReportResponse generateOnOffReport(OnOffReportRequest req) {
-        if (req.getTagIds() == null || req.getTagIds().isEmpty()) {
-            throw new BadRequestException("At least one tag must be selected");
-        }
-        if (req.getEndDate().isBefore(req.getStartDate())) {
-            throw new BadRequestException("End date must be on or after start date");
-        }
+        ReportWindow window = ReportWindowHelper.resolveWindow(
+                req.getTagIds(), req.getStartDate(), req.getEndDate(), req.getDayStartHour());
 
-        ConsumptionGranularity granularity = req.getGranularity() != null ? req.getGranularity() : ConsumptionGranularity.DAILY;
         boolean includePrev = Boolean.TRUE.equals(req.getIncludePreviousPeriod());
         boolean goodOnly = Boolean.TRUE.equals(req.getGoodQualityOnly());
-        int dayStartHour = req.getDayStartHour() != null ? Math.max(0, Math.min(23, req.getDayStartHour())) : 7;
+        boolean showLogs = !Boolean.FALSE.equals(req.getShowLogs());
+        boolean showBadQuality = !Boolean.FALSE.equals(req.getShowBadQuality());
+        boolean showSessions = !Boolean.FALSE.equals(req.getShowSessions());
 
-        long totalDays = ChronoUnit.DAYS.between(req.getStartDate().toLocalDate(), req.getEndDate().toLocalDate()) + 1;
-        if (granularity == ConsumptionGranularity.HOURLY && totalDays > 7) {
-            throw new BadRequestException("Hourly granularity supports a maximum range of 7 days");
-        }
+        List<Tag> tags = ReportWindowHelper.fetchOrderedTags(
+                tagRepository,
+                req.getTagIds(),
+                ALLOWED_TYPES,
+                "ON-OFF report only supports BOOLEAN data type tags");
+        List<Long> validTagIds = tags.stream().map(Tag::getId).toList();
 
-        List<Long> ids = req.getTagIds().stream().distinct().toList();
-        List<Tag> tags = fetchOrderedTags(ids);
-        if (tags.stream().anyMatch(t -> !ALLOWED_TYPES.contains(t.getDataType()))) {
-            throw new BadRequestException("ON-OFF report only supports BOOLEAN data type tags");
-        }
-
-        LocalDateTime currStart = req.getStartDate();
-        LocalDateTime currEnd = req.getEndDate();
-        Duration windowSpan = Duration.between(currStart, currEnd).plusNanos(1);
-        LocalDateTime prevStart = currStart.minus(windowSpan);
-        LocalDateTime prevEnd = currStart.minusNanos(1);
-
-        Map<Long, List<TagLog>> currByTag = tagLogRepository
-                .findByTagIdInAndTimestampBetweenOrderByTimestampAsc(ids, currStart, currEnd)
-                .stream().collect(Collectors.groupingBy(l -> l.getTag().getId()));
-        Map<Long, List<TagLog>> prevByTag = includePrev
-                ? tagLogRepository.findByTagIdInAndTimestampBetweenOrderByTimestampAsc(ids, prevStart, prevEnd)
-                        .stream().collect(Collectors.groupingBy(l -> l.getTag().getId()))
+        SplitTagLogs logs = ReportWindowHelper.fetchSplitLogs(tagLogRepository, validTagIds, window, includePrev);
+        Map<Long, Boolean> currInitialStates = resolveInitialStates(validTagIds, window.currStart(), goodOnly);
+        Map<Long, Boolean> prevInitialStates = includePrev
+                ? resolveInitialStates(validTagIds, window.prevStart(), goodOnly)
                 : Map.of();
 
-        List<PeriodBucketDef> currDefs = ConsumptionPeriodBucketer.buildClamped(currStart, currEnd, granularity, dayStartHour);
-        List<PeriodBucketDef> prevDefs = includePrev ? ConsumptionPeriodBucketer.buildClamped(prevStart, prevEnd, granularity, dayStartHour) : List.of();
+        List<PeriodBucketDef> currDefs = ConsumptionPeriodBucketer.buildClamped(
+                window.currStart(), window.currEnd(), window.dayStartHour());
+        List<PeriodBucketDef> prevDefs = includePrev
+                ? ConsumptionPeriodBucketer.buildClamped(window.prevStart(), window.prevEnd(), window.dayStartHour())
+                : List.of();
 
-        List<TagOnOffSeries> series = new ArrayList<>();
-        List<OnOffSession> allSessions = new ArrayList<>();
+        List<TagOnOffSeries> series = new ArrayList<>(tags.size());
+        List<OnOffSession> allSessions = showSessions ? new ArrayList<>() : List.of();
         int badTotal = 0;
         int skippedTotal = 0;
+        int totalSessionCount = 0;
+        long totalSessionSeconds = 0;
         long maxSessionSeconds = 0;
 
         for (Tag tag : tags) {
-            Boolean currInitial = resolveInitialState(tag.getId(), currStart);
-            ParseResult currParsed = OnOffCalculator.parseLogs(currByTag.getOrDefault(tag.getId(), List.of()), goodOnly);
-            badTotal += currParsed.badQualityCount();
+            ParseResult currParsed = OnOffCalculator.parseLogs(
+                    logs.currByTag().getOrDefault(tag.getId(), List.of()), goodOnly, showBadQuality);
+            if (showBadQuality) {
+                badTotal += currParsed.badQualityCount();
+            }
             skippedTotal += currParsed.skippedCount();
 
-            ComputeResult currResult = OnOffCalculator.compute(tag, currDefs, currParsed.logs(), currInitial, currStart, currEnd);
-            allSessions.addAll(currResult.sessions());
+            ComputeResult currResult = OnOffCalculator.compute(
+                    tag, currDefs, currParsed.logs(),
+                    currInitialStates.getOrDefault(tag.getId(), Boolean.FALSE),
+                    window.currStart(), window.currEnd(),
+                    showLogs, showBadQuality, showSessions);
+            if (showSessions) {
+                allSessions.addAll(currResult.sessions());
+            }
+            totalSessionCount += currResult.sessionCount();
+            totalSessionSeconds += currResult.totalSessionSeconds();
             maxSessionSeconds = Math.max(maxSessionSeconds, currResult.longestSessionSeconds());
 
             ComputeResult prevResult = null;
             if (includePrev) {
-                Boolean prevInitial = resolveInitialState(tag.getId(), prevStart);
-                ParseResult prevParsed = OnOffCalculator.parseLogs(prevByTag.getOrDefault(tag.getId(), List.of()), goodOnly);
-                prevResult = OnOffCalculator.compute(tag, prevDefs, prevParsed.logs(), prevInitial, prevStart, prevEnd);
+                ParseResult prevParsed = OnOffCalculator.parseLogs(
+                        logs.prevByTag().getOrDefault(tag.getId(), List.of()), goodOnly, false);
+                prevResult = OnOffCalculator.compute(
+                        tag, prevDefs, prevParsed.logs(),
+                        prevInitialStates.getOrDefault(tag.getId(), Boolean.FALSE),
+                        window.prevStart(), window.prevEnd(),
+                        false, false, false);
             }
 
-            series.add(buildSeries(tag, currResult, prevResult, currParsed.badQualityCount(), includePrev));
+            series.add(OnOffReportBuilder.buildSeries(
+                    tag, currResult, prevResult,
+                    showBadQuality ? currParsed.badQualityCount() : 0,
+                    includePrev, showLogs));
         }
 
-        allSessions.sort(Comparator.comparing(OnOffSession::getStartTime).thenComparing(OnOffSession::getTagName));
+        if (showSessions) {
+            allSessions.sort(Comparator.comparing(OnOffSession::getStartTime).thenComparing(OnOffSession::getTagName));
+        }
 
         long grandRunSeconds = series.stream().mapToLong(TagOnOffSeries::getTotalRunSeconds).sum();
-        series.forEach(s -> s.setSharePercent(grandRunSeconds > 0 ? OnOffCalculator.round((s.getTotalRunSeconds() * 100.0) / grandRunSeconds) : 0.0));
+        series.forEach(s -> s.setSharePercent(
+                grandRunSeconds > 0 ? OnOffCalculator.round((s.getTotalRunSeconds() * 100.0) / grandRunSeconds) : 0.0));
 
-        List<OnOffPeriodRow> rows = buildPeriodRows(currDefs, series, includePrev);
-        OnOffSummary summary = buildSummary(series, rows, allSessions, grandRunSeconds, maxSessionSeconds, includePrev, badTotal, skippedTotal);
+        List<OnOffPeriodRow> rows = OnOffReportBuilder.buildPeriodRows(currDefs, series, includePrev, showLogs, showBadQuality);
+        long avgSessionSeconds = totalSessionCount > 0 ? totalSessionSeconds / totalSessionCount : 0L;
+        OnOffSummary summary = OnOffReportBuilder.buildSummary(
+                series, rows, grandRunSeconds, avgSessionSeconds, maxSessionSeconds,
+                includePrev, showLogs, showBadQuality ? badTotal : 0, skippedTotal);
 
         return OnOffReportResponse.builder()
-                .startDate(currStart)
-                .endDate(currEnd)
-                .totalDays(totalDays)
-                .previousPeriodStart(includePrev ? prevStart : null)
-                .previousPeriodEnd(includePrev ? prevEnd : null)
-                .granularity(granularity)
+                .startDate(window.currStart())
+                .endDate(window.currEnd())
+                .totalDays(window.totalDays())
+                .previousPeriodStart(includePrev ? window.prevStart() : null)
+                .previousPeriodEnd(includePrev ? window.prevEnd() : null)
                 .goodQualityOnly(goodOnly)
-                .dayStartHour(dayStartHour)
+                .dayStartHour(window.dayStartHour())
                 .summary(summary)
                 .tags(series)
                 .rows(rows)
@@ -147,138 +155,13 @@ public class OnOffReportServiceImpl implements OnOffReportService {
                 .build();
     }
 
-    private Boolean resolveInitialState(Long tagId, LocalDateTime before) {
-        return tagLogRepository.findFirstByTagIdAndTimestampLessThanOrderByTimestampDesc(tagId, before)
-                .map(log -> OnOffCalculator.parseState(log.getValue()))
-                .orElse(Boolean.FALSE);
-    }
-
-    private List<Tag> fetchOrderedTags(List<Long> ids) {
-        Map<Long, Tag> map = tagRepository.findAllById(ids).stream().collect(Collectors.toMap(Tag::getId, t -> t));
-        if (map.isEmpty()) {
-            throw new ResourceNotFoundException("No matching tags found for the provided IDs");
+    private Map<Long, Boolean> resolveInitialStates(List<Long> tagIds, LocalDateTime before, boolean goodOnly) {
+        List<TagLog> latest = tagLogRepository.findLatestBeforeForTags(tagIds, before, goodOnly);
+        Map<Long, Boolean> states = new HashMap<>(latest.size());
+        for (TagLog log : latest) {
+            Boolean state = OnOffCalculator.parseState(log.getValue());
+            states.put(log.getTag().getId(), Boolean.TRUE.equals(state));
         }
-        return ids.stream().filter(map::containsKey).map(map::get).toList();
-    }
-
-    private TagOnOffSeries buildSeries(
-            Tag tag, ComputeResult curr, ComputeResult prev, int badCount, boolean includePrev) {
-        List<OnOffBucket> buckets = curr.buckets();
-        if (includePrev && prev != null) {
-            for (int i = 0; i < buckets.size() && i < prev.buckets().size(); i++) {
-                OnOffBucket b = buckets.get(i);
-                long prevSec = prev.buckets().get(i).getRunSeconds();
-                b.setPreviousRunSeconds(prevSec);
-                b.setChangePercent(OnOffCalculator.changePercent(b.getRunSeconds(), prevSec));
-            }
-        }
-        long span = curr.totalRunSeconds() + curr.totalOffSeconds();
-        long avgSession = curr.sessions().isEmpty()
-                ? 0L
-                : curr.sessions().stream().mapToLong(OnOffSession::getDurationSeconds).sum() / curr.sessions().size();
-        Long prevRun = includePrev && prev != null ? prev.totalRunSeconds() : null;
-
-        return TagOnOffSeries.builder()
-                .tagId(tag.getId())
-                .description(tag.getDescription())
-                .tagName(tag.getTagName())
-                .dataType(tag.getDataType().name())
-                .controlModuleName(tag.getControlModule() != null ? tag.getControlModule().getName() : null)
-                .totalRunSeconds(curr.totalRunSeconds())
-                .totalRunHours(OnOffCalculator.roundHours(curr.totalRunSeconds()))
-                .totalOffSeconds(curr.totalOffSeconds())
-                .utilizationPercent(span > 0 ? OnOffCalculator.round((curr.totalRunSeconds() * 100.0) / span) : 0.0)
-                .previousTotalRunSeconds(prevRun)
-                .changePercent(includePrev ? OnOffCalculator.changePercent(curr.totalRunSeconds(), prevRun) : null)
-                .startCount(curr.totalStarts())
-                .averageSessionSeconds(avgSession)
-                .longestSessionSeconds(curr.longestSessionSeconds())
-                .currentlyOn(curr.endsOn())
-                .trueStateText(tag.getTrueStateText())
-                .falseStateText(tag.getFalseStateText())
-                .dataPoints(buckets.stream().mapToInt(OnOffBucket::getDataPoints).sum())
-                .badQualityCount(badCount)
-                .buckets(buckets)
-                .build();
-    }
-
-    private List<OnOffPeriodRow> buildPeriodRows(
-            List<PeriodBucketDef> defs, List<TagOnOffSeries> series, boolean includePrev) {
-        List<OnOffPeriodRow> rows = new ArrayList<>(defs.size());
-        for (int i = 0; i < defs.size(); i++) {
-            long totalRun = 0;
-            long prevRun = 0;
-            int starts = 0;
-            int points = 0;
-            int bad = 0;
-            Map<String, Double> tagRunHours = new LinkedHashMap<>();
-            for (TagOnOffSeries s : series) {
-                OnOffBucket b = s.getBuckets().get(i);
-                tagRunHours.put(s.getTagName(), b.getRunHours());
-                totalRun += b.getRunSeconds();
-                if (includePrev && b.getPreviousRunSeconds() != null) {
-                    prevRun += b.getPreviousRunSeconds();
-                }
-                starts += b.getStartCount();
-                points += b.getDataPoints();
-                bad += b.getBadQualityCount();
-            }
-            rows.add(OnOffPeriodRow.builder()
-                    .key(defs.get(i).key())
-                    .label(defs.get(i).label())
-                    .startDate(defs.get(i).startDateTime())
-                    .endDate(defs.get(i).endDateTime())
-                    .totalRunSeconds(totalRun)
-                    .totalRunHours(OnOffCalculator.roundHours(totalRun))
-                    .previousTotalRunSeconds(includePrev ? prevRun : null)
-                    .changePercent(includePrev ? OnOffCalculator.changePercent(totalRun, prevRun) : null)
-                    .startCount(starts)
-                    .dataPoints(points)
-                    .badQualityCount(bad)
-                    .tagRunHours(tagRunHours)
-                    .build());
-        }
-        return rows;
-    }
-
-    private OnOffSummary buildSummary(
-            List<TagOnOffSeries> series,
-            List<OnOffPeriodRow> rows,
-            List<OnOffSession> sessions,
-            long grandRunSeconds,
-            long maxSessionSeconds,
-            boolean includePrev,
-            int badTotal,
-            int skippedTotal) {
-        long grandOffSeconds = series.stream().mapToLong(TagOnOffSeries::getTotalOffSeconds).sum();
-        long grandSpan = grandRunSeconds + grandOffSeconds;
-        Long prevRun = includePrev
-                ? series.stream().mapToLong(s -> s.getPreviousTotalRunSeconds() != null ? s.getPreviousTotalRunSeconds() : 0L).sum()
-                : null;
-        int totalStarts = series.stream().mapToInt(TagOnOffSeries::getStartCount).sum();
-        long avgSession = sessions.isEmpty()
-                ? 0L
-                : sessions.stream().mapToLong(OnOffSession::getDurationSeconds).sum() / sessions.size();
-        OnOffPeriodRow peak = rows.stream().max(Comparator.comparingLong(OnOffPeriodRow::getTotalRunSeconds)).orElse(null);
-        String peakTag = series.stream().max(Comparator.comparingLong(TagOnOffSeries::getTotalRunSeconds)).map(TagOnOffSeries::getTagName).orElse(null);
-
-        return OnOffSummary.builder()
-                .totalRunSeconds(grandRunSeconds)
-                .totalRunHours(OnOffCalculator.roundHours(grandRunSeconds))
-                .totalOffSeconds(grandOffSeconds)
-                .utilizationPercent(grandSpan > 0 ? OnOffCalculator.round((grandRunSeconds * 100.0) / grandSpan) : 0.0)
-                .previousTotalRunSeconds(prevRun)
-                .changePercent(includePrev ? OnOffCalculator.changePercent(grandRunSeconds, prevRun) : null)
-                .totalStartCount(totalStarts)
-                .averageSessionSeconds(avgSession)
-                .longestSessionSeconds(maxSessionSeconds)
-                .peakBucketSeconds(peak != null ? peak.getTotalRunSeconds() : 0L)
-                .peakLabel(peak != null ? peak.getLabel() : "-")
-                .peakTagName(peakTag)
-                .totalDataPoints(series.stream().mapToInt(TagOnOffSeries::getDataPoints).sum())
-                .badQualityCount(badTotal)
-                .skippedInvalidCount(skippedTotal)
-                .periodCount(rows.size())
-                .build();
+        return states;
     }
 }

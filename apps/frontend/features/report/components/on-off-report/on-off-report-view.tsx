@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { format, subDays } from "date-fns";
-import { ChartColumnBig, List, Loader2, SlidersHorizontal, Table2 } from "lucide-react";
+import { ChartColumnBig, List, SlidersHorizontal, Table2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/common/components/ui/button";
 import { Badge } from "@/common/components/ui/badge";
@@ -12,9 +12,9 @@ import { DataTable } from "@/common/components/data-table/data-table";
 import FeedbackState from "@/common/components/feedback-state";
 import { useGetMetadata } from "../../hooks/use-report-export";
 import { useOnOffReport } from "../../hooks/use-on-off-report";
-import { ConsumptionGranularity } from "../../types/consumption-report.types";
 import { OnOffReportRequest } from "../../types/on-off-report.types";
 import ReportCatalogDialog from "../report-catalog/report-catalog-dialog";
+import ReportAnalyticsSkeleton from "../common/report-analytics-skeleton";
 import { exportOnOffCsv } from "./export/on-off-format.utils";
 import { downloadOnOffPdf, printOnOffPdf } from "./export/on-off-export.utils";
 import { getOnOffPeriodColumns } from "./table/on-off-period-columns";
@@ -35,6 +35,15 @@ export default function OnOffReportView() {
   const [downloadingPdf, setDownloadingPdf] = useState(false);
   const [includeSessionsInPdf, setIncludeSessionsInPdf] = useState(true);
 
+  const columnOptions = useMemo(
+    () => ({
+      showLogs: searchParams.get("showLogs") !== "0",
+      showBadQuality: searchParams.get("showBadQuality") !== "0",
+      showSessions: searchParams.get("showSessions") !== "0",
+    }),
+    [searchParams],
+  );
+
   const request = useMemo<OnOffReportRequest | null>(() => {
     const tagIds = (searchParams.get("tagIds") ?? "")
       .split(",")
@@ -42,26 +51,28 @@ export default function OnOffReportView() {
       .filter((n) => Number.isFinite(n) && n > 0);
     if (!tagIds.length) return null;
     const today = new Date();
-    const rawGran = (searchParams.get("granularity") ?? "DAILY").toUpperCase();
     return {
       tagIds,
       startDate: toDateTime(searchParams.get("startDate") ?? format(subDays(today, 6), "yyyy-MM-dd'T'00:00:00"), false),
       endDate: toDateTime(searchParams.get("endDate") ?? format(today, "yyyy-MM-dd'T'23:59:59"), true),
-      granularity: Object.values(ConsumptionGranularity).includes(rawGran as ConsumptionGranularity)
-        ? (rawGran as ConsumptionGranularity)
-        : ConsumptionGranularity.DAILY,
       includePreviousPeriod: searchParams.get("compare") !== "0",
       goodQualityOnly: searchParams.get("goodOnly") === "1",
+      showLogs: columnOptions.showLogs,
+      showBadQuality: columnOptions.showBadQuality,
+      showSessions: columnOptions.showSessions,
       dayStartHour:
         searchParams.get("dayStartHour") !== null && Number.isFinite(Number(searchParams.get("dayStartHour")))
           ? Number(searchParams.get("dayStartHour"))
           : 7,
     };
-  }, [searchParams]);
+  }, [searchParams, columnOptions]);
 
   const { data: report, isLoading, isError } = useOnOffReport(request);
   const { data: metadata } = useGetMetadata();
-  const periodColumns = useMemo(() => (report ? getOnOffPeriodColumns(report) : []), [report]);
+  const periodColumns = useMemo(
+    () => (report ? getOnOffPeriodColumns(report, columnOptions) : []),
+    [report, columnOptions],
+  );
   const sessionColumns = useMemo(() => getOnOffSessionColumns(), []);
 
   const updateParam = (updates: Record<string, string>) => {
@@ -84,12 +95,7 @@ export default function OnOffReportView() {
   }
 
   if (isLoading) {
-    return (
-      <div className="flex flex-col items-center justify-center gap-3 py-24 text-muted-foreground">
-        <Loader2 className="size-6 animate-spin text-primary" />
-        <p className="text-sm">Calculating ON-OFF runtime from TagLog...</p>
-      </div>
-    );
+    return <ReportAnalyticsSkeleton />;
   }
 
   if (isError || !report) {
@@ -109,7 +115,11 @@ export default function OnOffReportView() {
     const setBusy = action === "print" ? setPrintingPdf : setDownloadingPdf;
     try {
       setBusy(true);
-      const opts = { includeSessions: includeSessionsInPdf };
+      const opts = {
+        includeSessions: columnOptions.showSessions && includeSessionsInPdf,
+        showLogs: columnOptions.showLogs,
+        showBadQuality: columnOptions.showBadQuality,
+      };
       await (action === "print" ? printOnOffPdf(report, metadata, opts) : downloadOnOffPdf(report, metadata, opts));
     } catch {
       toast.error(action === "print" ? "Failed to prepare PDF for printing" : "Failed to generate PDF");
@@ -125,21 +135,20 @@ export default function OnOffReportView() {
         canExportPdf={Boolean(metadata)}
         downloadingPdf={downloadingPdf}
         printingPdf={printingPdf}
+        showSessionsEnabled={columnOptions.showSessions}
         includeSessionsInPdf={includeSessionsInPdf}
         onToggleSessionsInPdf={setIncludeSessionsInPdf}
         onConfigure={() => setCatalogOpen(true)}
         onDownloadPdf={() => runPdf("download")}
-        onExportCsv={() => exportOnOffCsv(report)}
+        onExportCsv={() => exportOnOffCsv(report, columnOptions)}
         onPrint={() => runPdf("print")}
-        onQuickRange={(days, granularity) => {
+        onQuickRange={(days) => {
           const today = new Date();
           updateParam({
             startDate: format(subDays(today, days - 1), "yyyy-MM-dd'T'00:00:00"),
             endDate: format(today, "yyyy-MM-dd'T'23:59:59"),
-            granularity,
           });
         }}
-        onGranularity={(granularity) => updateParam({ granularity })}
       />
 
       <OnOffKpiCards report={report} />
@@ -150,17 +159,19 @@ export default function OnOffReportView() {
             <ChartColumnBig className="text-primary size-4.5" />
             <strong className="text-sm font-semibold text-primary sm:text-base">ON-OFF Analytics</strong>
           </div>
-          <TabsList className="grid h-auto w-full grid-cols-3 bg-background! sm:flex sm:w-auto">
+          <TabsList className={columnOptions.showSessions ? "grid h-auto w-full grid-cols-3 bg-background! sm:flex sm:w-auto" : "grid h-auto w-full grid-cols-2 bg-background! sm:flex sm:w-auto"}>
             <TabsTrigger value="chart" className="gap-1.5 px-3 py-1.5 text-xs sm:text-sm data-[state=active]:bg-primary! data-[state=active]:text-primary-foreground! data-[state=active]:shadow-sm">
               <ChartColumnBig className="size-4" /> Chart
             </TabsTrigger>
             <TabsTrigger value="table" className="gap-1.5 px-3 py-1.5 text-xs sm:text-sm data-[state=active]:bg-primary! data-[state=active]:text-primary-foreground! data-[state=active]:shadow-sm">
               <Table2 className="size-4" /> Table
             </TabsTrigger>
-            <TabsTrigger value="sessions" className="gap-1.5 px-3 py-1.5 text-xs sm:text-sm data-[state=active]:bg-primary! data-[state=active]:text-primary-foreground! data-[state=active]:shadow-sm">
-              <List className="size-4" /> Sessions
-              <Badge variant="secondary" className="ml-1 px-1.5 py-0 text-[10px] h-4">{report.sessions.length}</Badge>
-            </TabsTrigger>
+            {columnOptions.showSessions && (
+              <TabsTrigger value="sessions" className="gap-1.5 px-3 py-1.5 text-xs sm:text-sm data-[state=active]:bg-primary! data-[state=active]:text-primary-foreground! data-[state=active]:shadow-sm">
+                <List className="size-4" /> Sessions
+                <Badge variant="secondary" className="ml-1 px-1.5 py-0 text-[10px] h-4">{report.sessions.length}</Badge>
+              </TabsTrigger>
+            )}
           </TabsList>
         </div>
 
@@ -182,18 +193,20 @@ export default function OnOffReportView() {
           </div>
         </TabsContent>
 
-        <TabsContent value="sessions" className="mt-0 flex flex-col lg:flex-1 lg:min-h-0 data-[state=inactive]:hidden">
-          <div className="rounded-2xl border bg-card overflow-hidden flex flex-col lg:flex-1 lg:min-h-0">
-            <div className="px-4 py-3 border-b flex items-center justify-between shrink-0">
-              <div>
-                <h3 className="text-sm font-semibold">ON-OFF Sessions</h3>
-                <p className="text-xs text-muted-foreground">Each 1 (start) → 0 (stop) run cycle.</p>
+        {columnOptions.showSessions && (
+          <TabsContent value="sessions" className="mt-0 flex flex-col lg:flex-1 lg:min-h-0 data-[state=inactive]:hidden">
+            <div className="rounded-2xl border bg-card overflow-hidden flex flex-col lg:flex-1 lg:min-h-0">
+              <div className="px-4 py-3 border-b flex items-center justify-between shrink-0">
+                <div>
+                  <h3 className="text-sm font-semibold">ON-OFF Sessions</h3>
+                  <p className="text-xs text-muted-foreground">Each 1 (start) → 0 (stop) run cycle.</p>
+                </div>
+                <Badge variant="secondary" className="text-xs">{report.sessions.length} sessions</Badge>
               </div>
-              <Badge variant="secondary" className="text-xs">{report.sessions.length} sessions</Badge>
+              <DataTable columns={sessionColumns} data={report.sessions} compact pageSize={12} showEmptyRows={false} className="flex-1 min-h-0" tableClassName="min-h-0" rowClassName="h-9" emptyMessage="No ON sessions recorded in the selected date range." />
             </div>
-            <DataTable columns={sessionColumns} data={report.sessions} compact pageSize={12} showEmptyRows={false} className="flex-1 min-h-0" tableClassName="min-h-0" rowClassName="h-9" emptyMessage="No ON sessions recorded in the selected date range." />
-          </div>
-        </TabsContent>
+          </TabsContent>
+        )}
       </Tabs>
 
       <ReportCatalogDialog open={catalogOpen} onOpenChange={setCatalogOpen} />

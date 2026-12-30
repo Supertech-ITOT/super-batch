@@ -24,24 +24,30 @@ public final class ConsumptionCalculator {
     public record ParseResult(List<ParsedLog> logs, int badQualityCount, int skippedCount) {
     }
 
-    public static ParseResult parseLogs(List<TagLog> rawLogs, boolean goodQualityOnly) {
+    public static ParseResult parseLogs(List<TagLog> rawLogs, boolean goodQualityOnly, boolean trackBadQuality) {
         List<ParsedLog> parsed = new ArrayList<>(rawLogs.size());
         int bad = 0;
         int skipped = 0;
+        boolean checkQuality = goodQualityOnly || trackBadQuality;
         for (TagLog log : rawLogs) {
-            boolean isBad = log.getQuality() != null
-                    && !log.getQuality().equalsIgnoreCase("GOOD")
-                    && !log.getQuality().equalsIgnoreCase("OK");
-            if (isBad) {
-                bad++;
-                if (goodQualityOnly) {
-                    continue;
+            boolean isBad = false;
+            if (checkQuality) {
+                isBad = log.getQuality() != null
+                        && !log.getQuality().equalsIgnoreCase("GOOD")
+                        && !log.getQuality().equalsIgnoreCase("OK");
+                if (isBad) {
+                    if (trackBadQuality) {
+                        bad++;
+                    }
+                    if (goodQualityOnly) {
+                        continue;
+                    }
                 }
             }
             try {
                 double val = Double.parseDouble(log.getValue().trim());
                 if (Double.isFinite(val)) {
-                    parsed.add(new ParsedLog(log.getTimestamp(), val, isBad));
+                    parsed.add(new ParsedLog(log.getTimestamp(), val, trackBadQuality && isBad));
                 } else {
                     skipped++;
                 }
@@ -57,7 +63,9 @@ public final class ConsumptionCalculator {
             List<ParsedLog> logs,
             ConsumptionCalculationMode mode,
             Double costPerUnit,
-            Double targetPerPeriod) {
+            Double targetPerPeriod,
+            boolean showLogs,
+            boolean showBadQuality) {
         Map<Integer, List<ParsedLog>> grouped = groupByBucket(defs, logs);
         List<ConsumptionBucket> result = new ArrayList<>(defs.size());
         Double prevClosing = null;
@@ -81,7 +89,14 @@ public final class ConsumptionCalculator {
             }
 
             double rounded = round(consumption);
-            int badCount = (int) bucketLogs.stream().filter(ParsedLog::badQuality).count();
+            int badCount = 0;
+            if (showBadQuality && !bucketLogs.isEmpty()) {
+                for (ParsedLog l : bucketLogs) {
+                    if (l.badQuality()) {
+                        badCount++;
+                    }
+                }
+            }
             result.add(ConsumptionBucket.builder()
                     .key(def.key())
                     .label(def.label())
@@ -91,7 +106,7 @@ public final class ConsumptionCalculator {
                     .closingValue(closing != null ? round(closing) : null)
                     .consumption(rounded)
                     .cost(costPerUnit != null ? round(rounded * costPerUnit) : null)
-                    .dataPoints(bucketLogs.size())
+                    .dataPoints(showLogs ? bucketLogs.size() : 0)
                     .badQualityCount(badCount)
                     .targetExceeded(targetPerPeriod != null && rounded > targetPerPeriod)
                     .build());

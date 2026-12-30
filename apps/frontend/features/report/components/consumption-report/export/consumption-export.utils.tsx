@@ -1,70 +1,101 @@
+import { toast } from "sonner";
 import { ReportMetadataResponse } from "../../../types/report.types";
 import { ConsumptionReportResponse } from "../../../types/consumption-report.types";
 import { downloadPdfDocument, printPdfDocument, triggerBlobDownload } from "../../common/report-pdf.utils";
-import { toast } from "sonner";
+import { csvCell, formatReportDateTime, formatReportFileDate, formatReportNumber } from "../../common/report-format.utils";
 import ConsumptionReportPdf from "./consumption-report-pdf";
+import type { ConsumptionPdfColumnOptions } from "./consumption-pdf-columns";
 
-export const fmtNum = (val: number | null | undefined, digits = 2) =>
-  val === null || val === undefined || Number.isNaN(val)
-    ? "-"
-    : val.toLocaleString(undefined, { minimumFractionDigits: digits, maximumFractionDigits: digits });
+export const fmtNum = formatReportNumber;
 
-export async function downloadConsumptionPdf(report: ConsumptionReportResponse, metadata: ReportMetadataResponse) {
+export async function downloadConsumptionPdf(
+  report: ConsumptionReportResponse,
+  metadata: ReportMetadataResponse,
+  options?: ConsumptionPdfColumnOptions,
+) {
   await downloadPdfDocument(
-    <ConsumptionReportPdf report={report} metadata={metadata} />,
-    `consumption-report-${report.startDate}-to-${report.endDate}.pdf`,
+    <ConsumptionReportPdf report={report} metadata={metadata} options={options} />,
+    `consumption-report-${formatReportFileDate(report.startDate)}-to-${formatReportFileDate(report.endDate)}.pdf`,
     "Consumption report PDF downloaded",
   );
 }
 
-export async function printConsumptionPdf(report: ConsumptionReportResponse, metadata: ReportMetadataResponse) {
-  await printPdfDocument(<ConsumptionReportPdf report={report} metadata={metadata} />);
+export async function printConsumptionPdf(
+  report: ConsumptionReportResponse,
+  metadata: ReportMetadataResponse,
+  options?: ConsumptionPdfColumnOptions,
+) {
+  await printPdfDocument(<ConsumptionReportPdf report={report} metadata={metadata} options={options} />);
 }
 
-export function exportConsumptionCsv(report: ConsumptionReportResponse) {
+export function exportConsumptionCsv(report: ConsumptionReportResponse, options?: ConsumptionPdfColumnOptions) {
+  const showShare = options?.showShare ?? true;
+  const showLogs = options?.showLogs ?? true;
+  const showBadQuality = options?.showBadQuality ?? true;
+  const isSingleTag = report.tags.length === 1;
   const hasPrev = report.summary.previousTotalConsumption !== null;
-  const unit = report.unit ?? "units";
+  const hasCost = report.costPerUnit !== null;
+  const unitSpace = report.unit ? ` ${report.unit}` : "";
+  const unitSuffix = report.unit ? ` (${report.unit})` : "";
+  const singleBuckets = isSingleTag ? report.tags[0].buckets : null;
+
   const summaryLines = [
     ["CONSUMPTION REPORT SUMMARY"],
-    ["From", report.startDate, "To", report.endDate],
-    ["Granularity", report.granularity, "Mode", report.calculationMode],
-    ["Total Consumption", `${report.summary.totalConsumption.toFixed(2)} ${unit}`, "Avg / Period", `${report.summary.averagePerPeriod.toFixed(2)} ${unit}`],
+    ["From", csvCell(formatReportDateTime(report.startDate)), "To", csvCell(formatReportDateTime(report.endDate))],
+    ["Mode", report.calculationMode, "Tags", String(report.tags.length)],
+    ["Total Consumption", csvCell(`${report.summary.totalConsumption.toFixed(2)}${unitSpace}`), "Avg / Period", csvCell(`${report.summary.averagePerPeriod.toFixed(2)}${unitSpace}`)],
     ...(hasPrev
-      ? [["Previous Total", `${report.summary.previousTotalConsumption?.toFixed(2) ?? "-"} ${unit}`, "Change %", report.summary.changePercent !== null ? `${report.summary.changePercent.toFixed(2)}%` : "-"]]
+      ? [["Previous Total", csvCell(`${report.summary.previousTotalConsumption?.toFixed(2) ?? "-"}${unitSpace}`), "Change %", report.summary.changePercent !== null ? `${report.summary.changePercent.toFixed(2)}%` : "-"]]
       : []),
-    ["Peak Value", `${report.summary.peakValue.toFixed(2)} ${unit}`, "Peak Tag", report.summary.peakTagName ?? "-"],
-    ["Total Logs", String(report.summary.totalDataPoints), "Bad Quality", String(report.summary.badQualityCount)],
+    ["Peak Value", csvCell(`${report.summary.peakValue.toFixed(2)}${unitSpace}`), "Peak Tag", csvCell(report.summary.peakTagName ?? "-")],
+    ...(showLogs || showBadQuality
+      ? [[
+          ...(showLogs ? ["Total Logs", String(report.summary.totalDataPoints)] : []),
+          ...(showBadQuality ? ["Bad Quality", String(report.summary.badQualityCount)] : []),
+        ]]
+      : []),
     [],
   ];
 
   const headers = [
     "Period",
-    "Start Date",
-    "End Date",
-    ...report.tags.map((t) => `"${t.tagName} (${t.description})"`),
-    `Total (${unit})`,
-    ...(hasPrev ? ["Previous Total", "Change %"] : []),
-    "Share %",
-    ...(report.costPerUnit !== null ? ["Estimated Cost"] : []),
-    "Logs",
-    "Bad Quality",
+    ...(isSingleTag ? ["Opening", "Closing"] : report.tags.map((t) => csvCell(t.tagName))),
+    csvCell(`Consumption${unitSuffix}`),
+    ...(hasPrev ? ["Previous", "Change %"] : []),
+    ...(showShare ? ["Share %"] : []),
+    ...(hasCost ? ["Est. Cost"] : []),
+    ...(showLogs ? ["Logs"] : []),
+    ...(showBadQuality ? ["Bad Quality"] : []),
   ];
-  const rows = report.rows.map((row) =>
+
+  const rows = report.rows.map((row, idx) =>
     [
-      `"${row.label}"`,
-      row.startDate,
-      row.endDate,
-      ...report.tags.map((t) => (row.tagValues[t.tagName] ?? 0).toFixed(2)),
+      csvCell(row.targetExceeded ? `${row.label} (Over)` : row.label),
+      ...(isSingleTag
+        ? [
+            singleBuckets?.[idx]?.openingValue != null ? singleBuckets[idx].openingValue!.toFixed(2) : "-",
+            singleBuckets?.[idx]?.closingValue != null ? singleBuckets[idx].closingValue!.toFixed(2) : "-",
+          ]
+        : report.tags.map((t) => (row.tagValues[t.tagName] ?? 0).toFixed(2))),
       row.totalConsumption.toFixed(2),
-      ...(hasPrev ? [row.previousTotalConsumption?.toFixed(2) ?? "", row.changePercent?.toFixed(2) ?? ""] : []),
-      row.sharePercent.toFixed(2),
-      ...(report.costPerUnit !== null ? [row.cost?.toFixed(2) ?? ""] : []),
-      String(row.dataPoints),
-      String(row.badQualityCount),
+      ...(hasPrev
+        ? [
+            row.previousTotalConsumption != null ? row.previousTotalConsumption.toFixed(2) : "-",
+            row.changePercent != null ? `${row.changePercent > 0 ? "+" : ""}${row.changePercent.toFixed(1)}%` : "-",
+          ]
+        : []),
+      ...(showShare ? [`${row.sharePercent.toFixed(1)}%`] : []),
+      ...(hasCost ? [row.cost != null ? row.cost.toFixed(2) : "-"] : []),
+      ...(showLogs ? [String(row.dataPoints)] : []),
+      ...(showBadQuality ? [String(row.badQualityCount)] : []),
     ].join(","),
   );
-  const csvContent = [...summaryLines.map((l) => l.join(",")), headers.join(","), ...rows].join("\n");
+
+  const csvContent = "\uFEFF" + [...summaryLines.map((l) => l.join(",")), headers.join(","), ...rows].join("\r\n");
   const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
-  triggerBlobDownload(blob, `consumption-report-${report.startDate}-to-${report.endDate}.csv`);
+  triggerBlobDownload(
+    blob,
+    `consumption-report-${formatReportFileDate(report.startDate)}-to-${formatReportFileDate(report.endDate)}.csv`,
+  );
   toast.success("CSV exported successfully");
 }

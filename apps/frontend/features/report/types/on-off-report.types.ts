@@ -1,12 +1,12 @@
-import { ConsumptionGranularity } from "./consumption-report.types";
-
 export interface OnOffReportRequest {
   tagIds: number[];
   startDate: string;
   endDate: string;
-  granularity: ConsumptionGranularity;
   includePreviousPeriod?: boolean;
   goodQualityOnly?: boolean;
+  showLogs?: boolean;
+  showBadQuality?: boolean;
+  showSessions?: boolean;
   dayStartHour?: number;
 }
 
@@ -61,7 +61,6 @@ export interface TagOnOffSeries {
   startCount: number;
   averageSessionSeconds: number;
   longestSessionSeconds: number;
-  currentlyOn: boolean;
   trueStateText?: string | null;
   falseStateText?: string | null;
   dataPoints: number;
@@ -102,7 +101,6 @@ export interface OnOffReportResponse {
   totalDays: number;
   previousPeriodStart: string | null;
   previousPeriodEnd: string | null;
-  granularity: ConsumptionGranularity;
   goodQualityOnly: boolean;
   dayStartHour: number;
   summary: OnOffSummary;

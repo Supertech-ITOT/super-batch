@@ -4,7 +4,6 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 import com.supertech.superbatch.report.enums.ConsumptionCalculationMode;
-import com.supertech.superbatch.report.enums.ConsumptionGranularity;
 
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
@@ -31,9 +30,6 @@ public class ConsumptionReportRequest {
     private LocalDateTime endDate;
 
     @Builder.Default
-    private ConsumptionGranularity granularity = ConsumptionGranularity.DAILY;
-
-    @Builder.Default
     private ConsumptionCalculationMode calculationMode = ConsumptionCalculationMode.TOTALIZER;
 
     private String unit;
@@ -47,6 +43,15 @@ public class ConsumptionReportRequest {
 
     @Builder.Default
     private Boolean goodQualityOnly = false;
+
+    @Builder.Default
+    private Boolean showShare = true;
+
+    @Builder.Default
+    private Boolean showLogs = true;
+
+    @Builder.Default
+    private Boolean showBadQuality = true;
 
     @Min(0)
     @Max(23)

@@ -4,7 +4,17 @@ import { ColumnDef } from "@tanstack/react-table";
 import { OnOffPeriodRow, OnOffReportResponse } from "../../../types/on-off-report.types";
 import { formatDuration } from "../export/on-off-format.utils";
 
-export function getOnOffPeriodColumns(report: OnOffReportResponse): ColumnDef<OnOffPeriodRow>[] {
+export interface OnOffColumnOptions {
+  showLogs?: boolean;
+  showBadQuality?: boolean;
+}
+
+export function getOnOffPeriodColumns(
+  report: OnOffReportResponse,
+  options?: OnOffColumnOptions,
+): ColumnDef<OnOffPeriodRow>[] {
+  const showLogs = options?.showLogs !== false;
+  const showBadQuality = options?.showBadQuality !== false;
   const periodColumn: ColumnDef<OnOffPeriodRow> = {
     accessorKey: "label",
     header: "Period",
@@ -32,21 +42,29 @@ export function getOnOffPeriodColumns(report: OnOffReportResponse): ColumnDef<On
       header: "Starts",
       meta: { align: "right" },
     },
-    {
-      accessorKey: "dataPoints",
-      header: "Logs",
-      meta: { align: "right" },
-    },
-    {
-      accessorKey: "badQualityCount",
-      header: "Bad Quality",
-      cell: ({ row }) => (
-        <span className={row.original.badQualityCount > 0 ? "font-medium text-destructive tabular-nums" : "text-muted-foreground tabular-nums"}>
-          {row.original.badQualityCount}
-        </span>
-      ),
-      meta: { align: "right" },
-    },
+    ...(showLogs
+      ? [
+          {
+            accessorKey: "dataPoints",
+            header: "Logs",
+            meta: { align: "right" as const },
+          },
+        ]
+      : []),
+    ...(showBadQuality
+      ? [
+          {
+            accessorKey: "badQualityCount",
+            header: "Bad Quality",
+            cell: ({ row }: { row: { original: OnOffPeriodRow } }) => (
+              <span className={row.original.badQualityCount > 0 ? "font-medium text-destructive tabular-nums" : "text-muted-foreground tabular-nums"}>
+                {row.original.badQualityCount}
+              </span>
+            ),
+            meta: { align: "right" as const },
+          },
+        ]
+      : []),
   ];
 
   return [periodColumn, ...tagColumns, ...summaryColumns];

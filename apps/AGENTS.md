@@ -100,9 +100,11 @@ Rules:
 8. Validate forms appropriately.
 9. Maintain responsive layouts.
 10. Follow existing UI design conventions.
-11. Never use hardcoded `emerald` (or green Tailwind shades like `green-*`) for green accents, badges, progress bars, or status indicators — always use the theme `primary` color tokens (`bg-primary`, `bg-primary/10`, `text-primary`, `border-primary/30`, etc.) since `primary` is already green.
-12. Avoid unnecessary dependencies.
-13. Maintain accessibility and consistent user experience.
+11. Never use hardcoded `emerald` (or green Tailwind shades like `green-*`) for green accents, badges, progress bars, or status indicators - always use the theme `primary` color tokens (`bg-primary`, `bg-primary/10`, `text-primary`, `border-primary/30`, etc.) since `primary` is already green.
+12. Never use hardcoded `red-*` or `rose-*` Tailwind shades for red/error/warning-critical accents, badges, or text - always use the theme `destructive` color tokens (`bg-destructive`, `bg-destructive/10`, `text-destructive`, `border-destructive/30`, etc.).
+13. Never use en-dash (`–`), em-dash (`—`), or other Unicode dash variants in UI text, exports (CSV/PDF), or strings. Only use the standard ASCII hyphen (`-`) where needed, and avoid dashes altogether when unnecessary.
+14. Avoid unnecessary dependencies.
+15. Maintain accessibility and consistent user experience.
 
 Do not introduce a new UI library when existing components can achieve the requirement.
 

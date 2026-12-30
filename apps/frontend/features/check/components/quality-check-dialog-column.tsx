@@ -78,7 +78,7 @@ export const qualityCheckColumns = ({ register, setValue, remove }: QualityCheck
               {...register(fieldName)}
               id={`result-${field.id}`}
               step="any"
-              placeholder={parameter.min != null && parameter.max != null ? `${parameter.min} – ${parameter.max}` : "Enter result"}
+              placeholder={parameter.min != null && parameter.max != null ? `${parameter.min} - ${parameter.max}` : "Enter result"}
               aria-label={`Result for ${parameter.name}`}
             />
           ) : (

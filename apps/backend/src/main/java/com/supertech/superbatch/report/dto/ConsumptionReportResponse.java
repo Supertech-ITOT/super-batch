@@ -15,7 +15,6 @@ public class ConsumptionReportResponse {
     private long totalDays;
     private LocalDateTime previousPeriodStart;
     private LocalDateTime previousPeriodEnd;
-    private ConsumptionGranularity granularity;
     private ConsumptionCalculationMode calculationMode;
     private String unit;
     private Double costPerUnit;

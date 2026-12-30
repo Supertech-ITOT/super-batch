@@ -1,11 +1,28 @@
 import { Text } from "@react-pdf/renderer";
 import { type PDFColumnDef } from "@/common/components/pdf/elements/PDFTable";
 import { PDFTheme } from "@/common/components/pdf/core/PDFStyles";
-import { ConsumptionPeriodRow, TagConsumptionSeries } from "../../../types/consumption-report.types";
+import { ConsumptionPeriodRow, ConsumptionReportResponse, TagConsumptionSeries } from "../../../types/consumption-report.types";
 
 const num = (val: number | null | undefined, digits = 2) => (val === null || val === undefined || Number.isNaN(val) ? "-" : val.toFixed(digits));
 
-export function getTagSummaryPdfColumns(unitLabel: string, hasPrev: boolean): PDFColumnDef<TagConsumptionSeries>[] {
+export interface ConsumptionPdfRow extends ConsumptionPeriodRow {
+  openingValue?: number | null;
+  closingValue?: number | null;
+}
+
+export interface ConsumptionPdfColumnOptions {
+  showShare?: boolean;
+  showLogs?: boolean;
+  showBadQuality?: boolean;
+}
+
+export function getTagSummaryPdfColumns(
+  unitLabel: string,
+  hasPrev: boolean,
+  options?: ConsumptionPdfColumnOptions,
+): PDFColumnDef<TagConsumptionSeries>[] {
+  const showShare = options?.showShare ?? true;
+  const showLogs = options?.showLogs ?? true;
   return [
     { accessorKey: "tagName", header: "Tag Name", width: "18%", meta: { align: "left" } },
     { accessorKey: "description", header: "Description", width: "22%", meta: { align: "left" } },
@@ -13,52 +30,101 @@ export function getTagSummaryPdfColumns(unitLabel: string, hasPrev: boolean): PD
       header: `Total${unitLabel}`,
       width: "14%",
       meta: { align: "right" },
-      cell: ({ row }) => <Text style={{ fontSize: 7, fontWeight: "bold" }}>{num(row.original.totalConsumption)}</Text>,
+      cell: ({ row }) => <Text style={{ fontWeight: "bold" }}>{num(row.original.totalConsumption)}</Text>,
     },
     {
       header: "Avg / Period",
       width: "12%",
       meta: { align: "right" },
-      cell: ({ row }) => <Text style={{ fontSize: 7 }}>{num(row.original.averagePerPeriod)}</Text>,
+      cell: ({ row }) => <Text>{num(row.original.averagePerPeriod)}</Text>,
     },
     {
       header: "Peak",
       width: "12%",
       meta: { align: "right" },
-      cell: ({ row }) => <Text style={{ fontSize: 7 }}>{num(row.original.peakValue)}</Text>,
+      cell: ({ row }) => <Text>{num(row.original.peakValue)}</Text>,
     },
-    {
-      header: "Share %",
-      width: "10%",
-      meta: { align: "right" },
-      cell: ({ row }) => <Text style={{ fontSize: 7 }}>{num(row.original.sharePercent, 1)}%</Text>,
-    },
-    {
-      header: hasPrev ? "vs Prev %" : "Logs",
-      width: "12%",
-      meta: { align: "right" },
-      cell: ({ row }) => (
-        <Text style={{ fontSize: 7 }}>
-          {hasPrev
-            ? row.original.changePercent !== null
-              ? `${row.original.changePercent > 0 ? "+" : ""}${num(row.original.changePercent, 1)}%`
-              : "-"
-            : String(row.original.dataPoints)}
-        </Text>
-      ),
-    },
+    ...(showShare
+      ? [
+          {
+            header: "Share %",
+            width: "10%",
+            meta: { align: "right" as const },
+            cell: ({ row }: { row: { original: TagConsumptionSeries } }) => <Text>{num(row.original.sharePercent, 1)}%</Text>,
+          },
+        ]
+      : []),
+    ...(hasPrev || showLogs
+      ? [
+          {
+            header: hasPrev ? "vs Prev %" : "Logs",
+            width: "12%",
+            meta: { align: "right" as const },
+            cell: ({ row }: { row: { original: TagConsumptionSeries } }) => (
+              <Text>
+                {hasPrev
+                  ? row.original.changePercent !== null
+                    ? `${row.original.changePercent > 0 ? "+" : ""}${num(row.original.changePercent, 1)}%`
+                    : "-"
+                  : String(row.original.dataPoints)}
+              </Text>
+            ),
+          },
+        ]
+      : []),
   ];
 }
 
-export function getPeriodPdfColumns(unitLabel: string, hasPrev: boolean, hasCost: boolean): PDFColumnDef<ConsumptionPeriodRow>[] {
+export function getPeriodPdfColumns(report: ConsumptionReportResponse, options?: ConsumptionPdfColumnOptions): PDFColumnDef<ConsumptionPdfRow>[] {
+  const showShare = options?.showShare ?? true;
+  const showLogs = options?.showLogs ?? true;
+  const showBadQuality = options?.showBadQuality ?? true;
+  const isSingleTag = report.tags.length === 1;
+  const hasPrev = report.summary.previousTotalConsumption !== null;
+  const hasCost = report.costPerUnit !== null;
+  const unitSuffix = report.unit ? ` (${report.unit})` : "";
+
   return [
-    { accessorKey: "label", header: "Period", width: "26%", meta: { align: "left" } },
     {
-      header: `Total${unitLabel}`,
-      width: "15%",
+      accessorKey: "label",
+      header: "Period",
+      meta: { align: "left" },
+      cell: ({ row }) => (
+        <Text style={{ fontWeight: "bold" }}>
+          {row.original.label}
+          {row.original.targetExceeded && <Text style={{ fontSize: 5.5, color: PDFTheme.destructive }}> [Over]</Text>}
+        </Text>
+      ),
+    },
+    ...(isSingleTag
+      ? [
+          {
+            accessorKey: "openingValue" as const,
+            header: "Opening",
+            meta: { align: "right" as const },
+            cell: ({ row }: { row: { original: ConsumptionPdfRow } }) => (
+              <Text style={{ color: PDFTheme.muted }}>{num(row.original.openingValue)}</Text>
+            ),
+          },
+          {
+            accessorKey: "closingValue" as const,
+            header: "Closing",
+            meta: { align: "right" as const },
+            cell: ({ row }: { row: { original: ConsumptionPdfRow } }) => (
+              <Text style={{ color: PDFTheme.muted }}>{num(row.original.closingValue)}</Text>
+            ),
+          },
+        ]
+      : report.tags.map((t) => ({
+          header: t.tagName,
+          meta: { align: "right" as const },
+          cell: ({ row }: { row: { original: ConsumptionPdfRow } }) => <Text>{num(row.original.tagValues[t.tagName] ?? 0)}</Text>,
+        }))),
+    {
+      header: `Consumption${unitSuffix}`,
       meta: { align: "right" },
       cell: ({ row }) => (
-        <Text style={{ fontSize: 7, fontWeight: "bold", color: row.original.targetExceeded ? PDFTheme.destructive : PDFTheme.foreground }}>
+        <Text style={{ fontWeight: "bold", color: row.original.targetExceeded ? PDFTheme.destructive : PDFTheme.foreground }}>
           {num(row.original.totalConsumption)}
         </Text>
       ),
@@ -66,21 +132,19 @@ export function getPeriodPdfColumns(unitLabel: string, hasPrev: boolean, hasCost
     ...(hasPrev
       ? [
           {
-            header: `Previous${unitLabel}`,
-            width: "15%",
+            header: "Previous",
             meta: { align: "right" as const },
-            cell: ({ row }: { row: { original: ConsumptionPeriodRow } }) => (
-              <Text style={{ fontSize: 7 }}>{num(row.original.previousTotalConsumption)}</Text>
+            cell: ({ row }: { row: { original: ConsumptionPdfRow } }) => (
+              <Text style={{ color: PDFTheme.muted }}>{num(row.original.previousTotalConsumption)}</Text>
             ),
           },
           {
             header: "Change %",
-            width: "11%",
             meta: { align: "right" as const },
-            cell: ({ row }: { row: { original: ConsumptionPeriodRow } }) => {
+            cell: ({ row }: { row: { original: ConsumptionPdfRow } }) => {
               const pct = row.original.changePercent;
               return (
-                <Text style={{ fontSize: 7, color: pct === null ? PDFTheme.muted : pct > 0 ? PDFTheme.destructive : PDFTheme.success }}>
+                <Text style={{ color: pct === null ? PDFTheme.muted : pct > 0 ? PDFTheme.destructive : PDFTheme.primary }}>
                   {pct === null ? "-" : `${pct > 0 ? "+" : ""}${num(pct, 1)}%`}
                 </Text>
               );
@@ -88,37 +152,47 @@ export function getPeriodPdfColumns(unitLabel: string, hasPrev: boolean, hasCost
           },
         ]
       : []),
-    {
-      header: "Share %",
-      width: "10%",
-      meta: { align: "right" },
-      cell: ({ row }) => <Text style={{ fontSize: 7 }}>{num(row.original.sharePercent, 1)}%</Text>,
-    },
+    ...(showShare
+      ? [
+          {
+            header: "Share %",
+            meta: { align: "right" as const },
+            cell: ({ row }: { row: { original: ConsumptionPdfRow } }) => <Text>{num(row.original.sharePercent, 1)}%</Text>,
+          },
+        ]
+      : []),
     ...(hasCost
       ? [
           {
             header: "Est. Cost",
-            width: "13%",
             meta: { align: "right" as const },
-            cell: ({ row }: { row: { original: ConsumptionPeriodRow } }) => <Text style={{ fontSize: 7 }}>{num(row.original.cost)}</Text>,
+            cell: ({ row }: { row: { original: ConsumptionPdfRow } }) => <Text>{num(row.original.cost)}</Text>,
           },
         ]
       : []),
-    {
-      header: "Logs",
-      width: "9%",
-      meta: { align: "right" },
-      cell: ({ row }) => <Text style={{ fontSize: 7 }}>{String(row.original.dataPoints)}</Text>,
-    },
-    {
-      header: "Bad Quality",
-      width: "10%",
-      meta: { align: "right" },
-      cell: ({ row }) => (
-        <Text style={{ fontSize: 7, color: row.original.badQualityCount > 0 ? PDFTheme.destructive : PDFTheme.muted }}>
-          {String(row.original.badQualityCount)}
-        </Text>
-      ),
-    },
+    ...(showLogs
+      ? [
+          {
+            header: "Logs",
+            meta: { align: "right" as const },
+            cell: ({ row }: { row: { original: ConsumptionPdfRow } }) => (
+              <Text style={{ color: PDFTheme.muted }}>{String(row.original.dataPoints)}</Text>
+            ),
+          },
+        ]
+      : []),
+    ...(showBadQuality
+      ? [
+          {
+            header: "Bad Quality",
+            meta: { align: "right" as const },
+            cell: ({ row }: { row: { original: ConsumptionPdfRow } }) => (
+              <Text style={{ color: row.original.badQualityCount > 0 ? PDFTheme.destructive : PDFTheme.muted }}>
+                {String(row.original.badQualityCount)}
+              </Text>
+            ),
+          },
+        ]
+      : []),
   ];
 }

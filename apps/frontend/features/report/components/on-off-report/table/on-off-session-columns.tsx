@@ -21,12 +21,7 @@ export function getOnOffSessionColumns(): ColumnDef<OnOffSession>[] {
     {
       accessorKey: "endTime",
       header: "End Time (OFF / 0)",
-      cell: ({ row }) =>
-        row.original.running ? (
-          <span className="whitespace-nowrap text-xs italic text-muted-foreground">Still running</span>
-        ) : (
-          <span className="whitespace-nowrap text-xs">{formatDateTime(row.original.endTime)}</span>
-        ),
+      cell: ({ row }) => <span className="whitespace-nowrap text-xs">{formatDateTime(row.original.endTime)}</span>,
       meta: { align: "left" },
     },
     {
@@ -39,7 +34,7 @@ export function getOnOffSessionColumns(): ColumnDef<OnOffSession>[] {
       accessorKey: "running",
       header: "Status",
       cell: ({ row }) => (
-        <Badge className={row.original.running ? "bg-emerald-600 text-white" : "bg-muted text-muted-foreground"}>
+        <Badge className={row.original.running ? "bg-primary text-white" : "bg-muted text-muted-foreground"}>
           {row.original.statusText || (row.original.running ? "RUNNING" : "COMPLETED")}
         </Badge>
       ),

@@ -34,7 +34,7 @@ export function getTagTrendColumns(unitByTagId: Record<number, string>): ColumnD
         const q = (row.original.quality ?? "UNKNOWN").toUpperCase();
         const badgeClass =
           q === "GOOD"
-            ? "bg-emerald-600/15 text-emerald-700 dark:text-emerald-400 border-emerald-500/30"
+            ? "bg-primary/15 text-primary border-primary/30"
             : q === "BAD"
               ? "bg-destructive/15 text-destructive border-destructive/30"
               : "bg-amber-500/15 text-amber-700 dark:text-amber-400 border-amber-500/30";

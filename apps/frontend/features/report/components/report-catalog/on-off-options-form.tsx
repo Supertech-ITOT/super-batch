@@ -1,14 +1,17 @@
 "use client";
 
-import { CalendarDays } from "lucide-react";
-import { Input } from "@/common/components/ui/input";
+import { Clock, Power, SlidersHorizontal } from "lucide-react";
 import { Label } from "@/common/components/ui/label";
-import { Switch } from "@/common/components/ui/switch";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/common/components/ui/select";
-import { cn } from "@/common/lib/utils";
-import { ConsumptionGranularity } from "../../types/consumption-report.types";
+import {
+  ReportCalcExampleTable,
+  ReportDateRangeSection,
+  ReportDayWindowSelect,
+  ReportSwitchRow,
+  type CalcExampleRow,
+  type PresetKey,
+} from "./report-config-sections";
 
-export type PresetKey = "7d" | "14d" | "30d" | "custom";
+export type { PresetKey };
 
 type Props = {
   preset: PresetKey;
@@ -16,127 +19,75 @@ type Props = {
   startDate: string;
   endDate: string;
   rangeDays: number;
-  onStartDate: (v: string) => void;
-  onEndDate: (v: string) => void;
-  granularity: ConsumptionGranularity;
-  onGranularity: (g: ConsumptionGranularity) => void;
+  onDateRange: (start: string, end: string) => void;
   dayStartHour: number;
   onDayStartHour: (h: number) => void;
   includePreviousPeriod: boolean;
   onIncludePreviousPeriod: (v: boolean) => void;
   goodQualityOnly: boolean;
   onGoodQualityOnly: (v: boolean) => void;
+  showLogs: boolean;
+  onShowLogs: (v: boolean) => void;
+  showBadQuality: boolean;
+  onShowBadQuality: (v: boolean) => void;
+  showSessions: boolean;
+  onShowSessions: (v: boolean) => void;
 };
 
-const PRESETS: { key: PresetKey; label: string }[] = [
-  { key: "7d", label: "7 Days" },
-  { key: "14d", label: "14 Days" },
-  { key: "30d", label: "30 Days" },
-  { key: "custom", label: "Custom" },
-];
-
-const GRANULARITIES: { value: ConsumptionGranularity; label: string; hint: string }[] = [
-  { value: ConsumptionGranularity.HOURLY, label: "Hourly", hint: "≤ 7 days" },
-  { value: ConsumptionGranularity.DAILY, label: "Daily", hint: "Day by day" },
-  { value: ConsumptionGranularity.WEEKLY, label: "7-Day (Weekly)", hint: "7-7 chunks" },
-  { value: ConsumptionGranularity.MONTHLY, label: "Monthly", hint: "By month" },
+const ON_OFF_EXAMPLE: CalcExampleRow[] = [
+  { time: "08:00", value: "1 (ON)", detail: "Start cycle #1", result: "-" },
+  { time: "10:30", value: "0 (OFF)", detail: "Stop cycle #1", result: "2h 30m" },
+  { time: "14:00", value: "1 (ON)", detail: "Start cycle #2", result: "-" },
+  { time: "15:15", value: "0 (OFF)", detail: "Stop cycle #2", result: "1h 15m" },
 ];
 
 export default function OnOffOptionsForm(p: Props) {
-  const hourlyDisabled = p.rangeDays > 7;
-
   return (
-    <div className="lg:col-span-7 flex flex-col gap-4">
-      <div className="space-y-2">
+    <div className="lg:col-span-7 flex flex-col gap-5">
+      <ReportDateRangeSection
+        preset={p.preset}
+        onPreset={p.onPreset}
+        startDate={p.startDate}
+        endDate={p.endDate}
+        rangeDays={p.rangeDays}
+        onDateRange={p.onDateRange}
+      />
+
+      <section className="space-y-1 max-w-xs">
         <Label className="text-sm font-semibold flex items-center gap-1.5">
-          <CalendarDays className="size-4 text-muted-foreground" /> Date Range
-          {p.rangeDays > 0 && (
-            <span className="text-xs font-normal text-muted-foreground">
-              ({p.rangeDays} day{p.rangeDays === 1 ? "" : "s"})
-            </span>
-          )}
+          <Clock className="size-4 text-primary" /> Day Window
         </Label>
-        <div className="grid grid-cols-4 gap-2">
-          {PRESETS.map((item) => (
-            <button
-              key={item.key}
-              type="button"
-              onClick={() => p.onPreset(item.key)}
-              className={cn(
-                "rounded-lg border px-2.5 py-2 text-xs font-medium transition-colors",
-                p.preset === item.key
-                  ? "border-primary bg-primary/10 text-primary"
-                  : "bg-background hover:bg-muted text-muted-foreground",
-              )}
-            >
-              {item.label}
-            </button>
-          ))}
-        </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-          <div className="space-y-1">
-            <Label className="text-xs text-muted-foreground">Start Date &amp; Time</Label>
-            <Input type="datetime-local" value={p.startDate} onChange={(e) => p.onStartDate(e.target.value)} className="h-9" />
-          </div>
-          <div className="space-y-1">
-            <Label className="text-xs text-muted-foreground">End Date &amp; Time</Label>
-            <Input type="datetime-local" value={p.endDate} min={p.startDate} onChange={(e) => p.onEndDate(e.target.value)} className="h-9" />
-          </div>
-        </div>
-      </div>
+        <ReportDayWindowSelect value={p.dayStartHour} onChange={p.onDayStartHour} />
+      </section>
 
-      <div className="space-y-2">
-        <Label className="text-sm font-semibold">Breakdown Interval</Label>
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-          {GRANULARITIES.map((g) => (
-            <button
-              key={g.value}
-              type="button"
-              disabled={g.value === ConsumptionGranularity.HOURLY && hourlyDisabled}
-              onClick={() => p.onGranularity(g.value)}
-              className={cn(
-                "rounded-lg border px-2.5 py-2 text-left transition-colors disabled:opacity-40 disabled:pointer-events-none",
-                p.granularity === g.value ? "border-primary bg-primary/10 text-primary" : "bg-background hover:bg-muted",
-              )}
-            >
-              <div className="text-xs font-medium">{g.label}</div>
-              <div className="text-[10px] text-muted-foreground">{g.hint}</div>
-            </button>
-          ))}
-        </div>
-      </div>
+      <section className="space-y-2">
+        <Label className="text-sm font-semibold flex items-center gap-1.5">
+          <Power className="size-4 text-primary" /> How Runtime is Calculated
+        </Label>
+        <ReportCalcExampleTable
+          title="Example: 0 → 1 Start & 1 → 0 Stop cycles"
+          subtitle="Carries initial state across days"
+          valueHeader="Tag Value"
+          detailHeader="Detection"
+          resultHeader="Runtime Added"
+          rows={ON_OFF_EXAMPLE}
+          totalLabel="Daily Total (2 Starts)"
+          totalValue="3h 45m (3.75 hrs)"
+        />
+      </section>
 
-      <div className="space-y-1 max-w-xs">
-        <Label className="text-xs text-muted-foreground">Day Window (Start)</Label>
-        <Select value={String(p.dayStartHour)} onValueChange={(v) => p.onDayStartHour(Number(v))}>
-          <SelectTrigger className="h-9 w-full">
-            <SelectValue placeholder="Select window" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="7">07:00 – 07:00 (7-7)</SelectItem>
-            <SelectItem value="6">06:00 – 06:00</SelectItem>
-            <SelectItem value="8">08:00 – 08:00</SelectItem>
-            <SelectItem value="0">00:00 – 24:00</SelectItem>
-          </SelectContent>
-        </Select>
-      </div>
-
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-        <div className="flex items-center justify-between rounded-lg border px-3 py-2.5">
-          <div>
-            <p className="text-xs font-medium">Compare Previous Period</p>
-            <p className="text-[10px] text-muted-foreground">Show % trend vs prior window</p>
-          </div>
-          <Switch checked={p.includePreviousPeriod} onCheckedChange={p.onIncludePreviousPeriod} />
+      <section className="space-y-2">
+        <Label className="text-sm font-semibold flex items-center gap-1.5">
+          <SlidersHorizontal className="size-4 text-primary" /> Data &amp; Column Options
+        </Label>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <ReportSwitchRow title="Compare Previous Period" description="Show % trend vs prior window" checked={p.includePreviousPeriod} onCheckedChange={p.onIncludePreviousPeriod} />
+          <ReportSwitchRow title="Good Quality Only" description="Exclude BAD/uncertain logs" checked={p.goodQualityOnly} onCheckedChange={p.onGoodQualityOnly} />
+          <ReportSwitchRow title="Show Logs" description="Calculate & include Logs column" checked={p.showLogs} onCheckedChange={p.onShowLogs} />
+          <ReportSwitchRow title="Show Bad Quality" description="Calculate & include Bad Quality column" checked={p.showBadQuality} onCheckedChange={p.onShowBadQuality} />
+          <ReportSwitchRow title="Show Sessions" description="Build & include ON-OFF session history in UI, PDF & CSV" checked={p.showSessions} onCheckedChange={p.onShowSessions} className="sm:col-span-2" />
         </div>
-        <div className="flex items-center justify-between rounded-lg border px-3 py-2.5">
-          <div>
-            <p className="text-xs font-medium">Good Quality Only</p>
-            <p className="text-[10px] text-muted-foreground">Exclude BAD/uncertain logs</p>
-          </div>
-          <Switch checked={p.goodQualityOnly} onCheckedChange={p.onGoodQualityOnly} />
-        </div>
-      </div>
+      </section>
     </div>
   );
 }

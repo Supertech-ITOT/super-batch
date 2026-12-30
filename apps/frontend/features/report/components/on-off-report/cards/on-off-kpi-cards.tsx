@@ -9,7 +9,7 @@ export default function OnOffKpiCards({ report }: { report: OnOffReportResponse 
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 shrink-0">
       <div className="rounded-xl border bg-card p-4 space-y-1">
         <p className="text-xs text-muted-foreground flex items-center gap-1.5">
-          <Clock className="size-3.5 text-emerald-600" /> Total Runtime
+          <Clock className="size-3.5 text-primary" /> Total Runtime
         </p>
         <p className="text-xl font-bold">{formatDuration(summary.totalRunSeconds)}</p>
         <p className="text-[11px] text-muted-foreground">

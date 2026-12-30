@@ -8,7 +8,8 @@ import { toast } from "sonner";
 import { Button } from "@/common/components/ui/button";
 import { Badge } from "@/common/components/ui/badge";
 import { useGetTags } from "@/features/plant/tag/hooks/use-tag";
-import { ConsumptionCalculationMode, ConsumptionGranularity } from "../../types/consumption-report.types";
+import { ConsumptionCalculationMode } from "../../types/consumption-report.types";
+import { normalizeDateRangeBound } from "../common/report-format.utils";
 import TagMultiSelect from "./tag-multi-select";
 import ConsumptionOptionsForm, { type PresetKey } from "./consumption-options-form";
 
@@ -17,15 +18,7 @@ type Props = {
   onClose: () => void;
 };
 
-const toStartOfDayInput = (d: Date) => format(d, "yyyy-MM-dd'T'00:00");
-const toEndOfDayInput = (d: Date) => format(d, "yyyy-MM-dd'T'23:59");
-const normalizeToDateTime = (value: string, endOfDay: boolean) => {
-  if (!value) return value;
-  if (value.includes("T")) {
-    return value.length === 16 ? `${value}:${endOfDay ? "59" : "00"}` : value;
-  }
-  return `${value}T${endOfDay ? "23:59:59" : "00:00:00"}`;
-};
+const toDateInput = (d: Date) => format(d, "yyyy-MM-dd");
 
 export default function ConsumptionReportConfig({ onBack, onClose }: Props) {
   const router = useRouter();
@@ -34,15 +27,16 @@ export default function ConsumptionReportConfig({ onBack, onClose }: Props) {
 
   const [selectedTagIds, setSelectedTagIds] = useState<number[]>([]);
   const [preset, setPreset] = useState<PresetKey>("30d");
-  const [startDate, setStartDate] = useState(toStartOfDayInput(subDays(today, 29)));
-  const [endDate, setEndDate] = useState(toEndOfDayInput(today));
-  const [granularity, setGranularity] = useState(ConsumptionGranularity.WEEKLY);
+  const [startDate, setStartDate] = useState(toDateInput(subDays(today, 29)));
+  const [endDate, setEndDate] = useState(toDateInput(today));
   const [calculationMode, setCalculationMode] = useState(ConsumptionCalculationMode.TOTALIZER);
-  const [unit, setUnit] = useState("kWh");
   const [costPerUnit, setCostPerUnit] = useState("");
   const [targetPerPeriod, setTargetPerPeriod] = useState("");
   const [includePreviousPeriod, setIncludePreviousPeriod] = useState(true);
   const [goodQualityOnly, setGoodQualityOnly] = useState(false);
+  const [showShare, setShowShare] = useState(true);
+  const [showLogs, setShowLogs] = useState(true);
+  const [showBadQuality, setShowBadQuality] = useState(true);
   const [dayStartHour, setDayStartHour] = useState(7);
 
   const rangeDays = useMemo(() => {
@@ -57,10 +51,8 @@ export default function ConsumptionReportConfig({ onBack, onClose }: Props) {
     setPreset(next);
     if (next === "custom") return;
     const days = next === "7d" ? 7 : next === "14d" ? 14 : 30;
-    setStartDate(toStartOfDayInput(subDays(today, days - 1)));
-    setEndDate(toEndOfDayInput(today));
-    if (next === "7d" && granularity === ConsumptionGranularity.WEEKLY) setGranularity(ConsumptionGranularity.DAILY);
-    if (next === "30d" && granularity === ConsumptionGranularity.HOURLY) setGranularity(ConsumptionGranularity.WEEKLY);
+    setStartDate(toDateInput(subDays(today, days - 1)));
+    setEndDate(toDateInput(today));
   };
 
   const handleGenerate = () => {
@@ -68,15 +60,16 @@ export default function ConsumptionReportConfig({ onBack, onClose }: Props) {
     if (!startDate || !endDate || endDate < startDate) return toast.error("Please choose a valid date range.");
     const params = new URLSearchParams({
       tagIds: selectedTagIds.join(","),
-      startDate: normalizeToDateTime(startDate, false),
-      endDate: normalizeToDateTime(endDate, true),
-      granularity: granularity === ConsumptionGranularity.HOURLY && rangeDays > 7 ? ConsumptionGranularity.DAILY : granularity,
+      startDate: normalizeDateRangeBound(startDate, false),
+      endDate: normalizeDateRangeBound(endDate, true),
       mode: calculationMode,
       compare: includePreviousPeriod ? "1" : "0",
       goodOnly: goodQualityOnly ? "1" : "0",
+      showShare: showShare ? "1" : "0",
+      showLogs: showLogs ? "1" : "0",
+      showBadQuality: showBadQuality ? "1" : "0",
       dayStartHour: String(dayStartHour),
     });
-    if (unit.trim()) params.set("unit", unit.trim());
     if (costPerUnit.trim() && !Number.isNaN(Number(costPerUnit))) params.set("costPerUnit", costPerUnit.trim());
     if (targetPerPeriod.trim() && !Number.isNaN(Number(targetPerPeriod))) params.set("targetPerPeriod", targetPerPeriod.trim());
     onClose();
@@ -96,7 +89,7 @@ export default function ConsumptionReportConfig({ onBack, onClose }: Props) {
               TagLog
             </Badge>
           </div>
-          <p className="text-xs text-muted-foreground truncate">Pick tags, date range, and breakdown interval (7-7 weekly, daily, or monthly).</p>
+          <p className="text-xs text-muted-foreground truncate">Pick tags, date range, and day window for day-by-day consumption analysis.</p>
         </div>
       </div>
 
@@ -115,20 +108,13 @@ export default function ConsumptionReportConfig({ onBack, onClose }: Props) {
             startDate={startDate}
             endDate={endDate}
             rangeDays={rangeDays}
-            onStartDate={(v) => {
+            onDateRange={(s, e) => {
               setPreset("custom");
-              setStartDate(v);
+              setStartDate(s);
+              setEndDate(e);
             }}
-            onEndDate={(v) => {
-              setPreset("custom");
-              setEndDate(v);
-            }}
-            granularity={granularity}
-            onGranularity={setGranularity}
             calculationMode={calculationMode}
             onCalculationMode={setCalculationMode}
-            unit={unit}
-            onUnit={setUnit}
             costPerUnit={costPerUnit}
             onCostPerUnit={setCostPerUnit}
             targetPerPeriod={targetPerPeriod}
@@ -137,6 +123,12 @@ export default function ConsumptionReportConfig({ onBack, onClose }: Props) {
             onIncludePreviousPeriod={setIncludePreviousPeriod}
             goodQualityOnly={goodQualityOnly}
             onGoodQualityOnly={setGoodQualityOnly}
+            showShare={showShare}
+            onShowShare={setShowShare}
+            showLogs={showLogs}
+            onShowLogs={setShowLogs}
+            showBadQuality={showBadQuality}
+            onShowBadQuality={setShowBadQuality}
             dayStartHour={dayStartHour}
             onDayStartHour={setDayStartHour}
           />
