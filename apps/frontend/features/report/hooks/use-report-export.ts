@@ -26,13 +26,14 @@ export const useGenerateBatchReport = (id: number) => {
         staleTime: 0,
     });
 };
-export const useGetMetadata = () => {
+export const useGetMetadata = (enabled = true) => {
     return useQuery({
         queryKey: queryKeys.reportsExport.metadata,
         queryFn: async () => {
             const res = await getMetadata();
             return res.data;
         },
+        enabled,
         staleTime: 0,
     });
 };

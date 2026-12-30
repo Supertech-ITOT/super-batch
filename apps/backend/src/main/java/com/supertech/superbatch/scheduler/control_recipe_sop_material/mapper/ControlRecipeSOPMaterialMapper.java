@@ -1,5 +1,6 @@
 package com.supertech.superbatch.scheduler.control_recipe_sop_material.mapper;
 
+import java.util.Comparator;
 import java.util.List;
 import java.util.Set;
 
@@ -26,7 +27,11 @@ public class ControlRecipeSOPMaterialMapper {
 
     public List<ControlRecipeSOPMaterialResponse> toResponseList(
             Set<ControlRecipeSOPMaterial> controlRecipeSOPMaterials) {
-        return controlRecipeSOPMaterials.stream().map(this::toResponse).toList();
+        return controlRecipeSOPMaterials.stream()
+                .map(this::toResponse)
+                .sorted(Comparator.comparing(ControlRecipeSOPMaterialResponse::materialName,
+                        Comparator.nullsLast(String.CASE_INSENSITIVE_ORDER)))
+                .toList();
     }
 
     public ControlRecipeSOPMaterial toEntity(ControlRecipeSOP controlRecipeSOP, Material material,

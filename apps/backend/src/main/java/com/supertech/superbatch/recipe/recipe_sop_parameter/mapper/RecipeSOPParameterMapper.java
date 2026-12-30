@@ -1,5 +1,6 @@
 package com.supertech.superbatch.recipe.recipe_sop_parameter.mapper;
 
+import java.util.Comparator;
 import java.util.List;
 import java.util.Set;
 
@@ -25,7 +26,11 @@ public class RecipeSOPParameterMapper {
     }
 
     public List<RecipeSOPParameterResponse> toResponseList(Set<RecipeSOPParameter> recipeSOPParameters) {
-        return recipeSOPParameters.stream().map(this::toResponse).toList();
+        return recipeSOPParameters.stream()
+                .map(this::toResponse)
+                .sorted(Comparator.comparing(RecipeSOPParameterResponse::parameterName,
+                        Comparator.nullsLast(String.CASE_INSENSITIVE_ORDER)))
+                .toList();
     }
 
     public RecipeSOPParameter toEntity(RecipeSOP recipeSOP, Parameter parameter, RecipeSOPParameterRequest request) {

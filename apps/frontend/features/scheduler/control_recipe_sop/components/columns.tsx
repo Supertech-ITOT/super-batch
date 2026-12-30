@@ -83,10 +83,6 @@ export const columns: ColumnDef<ControlRecipeSOPResponse>[] = [
         data={row.original.parameters}
         columns={[
           {
-            header: "Sr.",
-            render: (_, index) => index + 1,
-          },
-          {
             header: "Name",
             cellClassName: "text-left",
             render: (i) => i.parameterName,
@@ -111,10 +107,6 @@ export const columns: ColumnDef<ControlRecipeSOPResponse>[] = [
         title="Material(s)"
         data={row.original.materials}
         columns={[
-          {
-            header: "Sr.",
-            render: (_, index) => index + 1,
-          },
           {
             header: "Name",
             cellClassName: "text-left",

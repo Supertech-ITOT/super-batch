@@ -42,6 +42,7 @@ export function PDFTable<T>({ columns, data }: Props<T>) {
               fontSize: 6,
               fontWeight: "bold",
               textAlign: col.meta?.align || "center",
+              paddingHorizontal: 3,
             }}
           >
             {col.header}
@@ -66,6 +67,7 @@ export function PDFTable<T>({ columns, data }: Props<T>) {
               style={{
                 ...columnStyle(col),
                 justifyContent: "center",
+                paddingHorizontal: 3,
                 alignItems: col.meta?.align === "left" ? "flex-start" : col.meta?.align === "right" ? "flex-end" : "center",
               }}
             >

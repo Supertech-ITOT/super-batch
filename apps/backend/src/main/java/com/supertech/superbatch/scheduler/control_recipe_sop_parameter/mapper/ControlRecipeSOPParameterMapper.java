@@ -1,5 +1,6 @@
 package com.supertech.superbatch.scheduler.control_recipe_sop_parameter.mapper;
 
+import java.util.Comparator;
 import java.util.List;
 import java.util.Set;
 
@@ -27,7 +28,11 @@ public class ControlRecipeSOPParameterMapper {
 
     public List<ControlRecipeSOPParameterResponse> toResponseList(
             Set<ControlRecipeSOPParameter> controlRecipeSOPParameters) {
-        return controlRecipeSOPParameters.stream().map(this::toResponse).toList();
+        return controlRecipeSOPParameters.stream()
+                .map(this::toResponse)
+                .sorted(Comparator.comparing(ControlRecipeSOPParameterResponse::parameterName,
+                        Comparator.nullsLast(String.CASE_INSENSITIVE_ORDER)))
+                .toList();
     }
 
     public ControlRecipeSOPParameter toEntity(ControlRecipeSOP controlRecipeSOP, Parameter parameter,

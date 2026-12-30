@@ -1,5 +1,6 @@
 package com.supertech.superbatch.recipe.recipe_sop_material.mapper;
 
+import java.util.Comparator;
 import java.util.List;
 import java.util.Set;
 
@@ -25,7 +26,11 @@ public class RecipeSOPMaterialMapper {
     }
 
     public List<RecipeSOPMaterialResponse> toResponseList(Set<RecipeSOPMaterial> recipeSOPMaterials) {
-        return recipeSOPMaterials.stream().map(this::toResponse).toList();
+        return recipeSOPMaterials.stream()
+                .map(this::toResponse)
+                .sorted(Comparator.comparing(RecipeSOPMaterialResponse::materialName,
+                        Comparator.nullsLast(String.CASE_INSENSITIVE_ORDER)))
+                .toList();
     }
 
     public RecipeSOPMaterial toEntity(RecipeSOP recipeSOP, Material material, RecipeSOPMaterialRequest request) {
