@@ -13,13 +13,14 @@ import {
 
 import { ReportFilterRequest } from "../types/report.types";
 
-export const useGetBatches = (request: ReportFilterRequest) => {
+export const useGetBatches = (request: ReportFilterRequest, enabled = true) => {
   return useQuery({
     queryKey: queryKeys.reports.batches.list(request),
     queryFn: async () => {
       const res = await getBatches(request);
       return res.data;
     },
+    enabled,
     placeholderData: keepPreviousData,
     staleTime: 5 * 60 * 1000,
   });

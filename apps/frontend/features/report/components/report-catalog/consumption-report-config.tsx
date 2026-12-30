@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { differenceInCalendarDays, format, parseISO, subDays } from "date-fns";
 import { ArrowLeft, FileBarChart2 } from "lucide-react";
@@ -10,6 +10,7 @@ import { Badge } from "@/common/components/ui/badge";
 import { useGetTags } from "@/features/plant/tag/hooks/use-tag";
 import { ConsumptionCalculationMode } from "../../types/consumption-report.types";
 import { normalizeDateRangeBound } from "../common/report-format.utils";
+import { loadConsumptionConfig, saveConsumptionConfig } from "../common/report-storage.utils";
 import TagMultiSelect from "./tag-multi-select";
 import ConsumptionOptionsForm, { type PresetKey } from "./consumption-options-form";
 
@@ -24,20 +25,61 @@ export default function ConsumptionReportConfig({ onBack, onClose }: Props) {
   const router = useRouter();
   const { data: tags = [], isLoading: tagsLoading } = useGetTags();
   const today = useMemo(() => new Date(), []);
+  const saved = useMemo(() => loadConsumptionConfig(), []);
 
-  const [selectedTagIds, setSelectedTagIds] = useState<number[]>([]);
-  const [preset, setPreset] = useState<PresetKey>("30d");
-  const [startDate, setStartDate] = useState(toDateInput(subDays(today, 29)));
-  const [endDate, setEndDate] = useState(toDateInput(today));
-  const [calculationMode, setCalculationMode] = useState(ConsumptionCalculationMode.TOTALIZER);
-  const [costPerUnit, setCostPerUnit] = useState("");
-  const [targetPerPeriod, setTargetPerPeriod] = useState("");
-  const [includePreviousPeriod, setIncludePreviousPeriod] = useState(true);
-  const [goodQualityOnly, setGoodQualityOnly] = useState(false);
-  const [showShare, setShowShare] = useState(true);
-  const [showLogs, setShowLogs] = useState(true);
-  const [showBadQuality, setShowBadQuality] = useState(true);
-  const [dayStartHour, setDayStartHour] = useState(7);
+  const [selectedTagIds, setSelectedTagIds] = useState<number[]>(() =>
+    Array.isArray(saved?.selectedTagIds) ? saved.selectedTagIds : [],
+  );
+  const [preset, setPreset] = useState<PresetKey>(() => saved?.preset ?? "30d");
+  const [startDate, setStartDate] = useState(() => saved?.startDate ?? toDateInput(subDays(today, 29)));
+  const [endDate, setEndDate] = useState(() => saved?.endDate ?? toDateInput(today));
+  const [calculationMode, setCalculationMode] = useState(
+    () => saved?.calculationMode ?? ConsumptionCalculationMode.TOTALIZER,
+  );
+  const [costPerUnit, setCostPerUnit] = useState(() => saved?.costPerUnit ?? "");
+  const [targetPerPeriod, setTargetPerPeriod] = useState(() => saved?.targetPerPeriod ?? "");
+  const [includePreviousPeriod, setIncludePreviousPeriod] = useState(() => saved?.includePreviousPeriod ?? true);
+  const [goodQualityOnly, setGoodQualityOnly] = useState(() => saved?.goodQualityOnly ?? false);
+  const [showShare, setShowShare] = useState(() => saved?.showShare ?? true);
+  const [showLogs, setShowLogs] = useState(() => saved?.showLogs ?? true);
+  const [showBadQuality, setShowBadQuality] = useState(() => saved?.showBadQuality ?? true);
+  const [dayStartHour, setDayStartHour] = useState(() => saved?.dayStartHour ?? 7);
+
+  // Debounced persist so toggling/typing stays instant
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      saveConsumptionConfig({
+        selectedTagIds,
+        preset,
+        startDate,
+        endDate,
+        calculationMode,
+        costPerUnit,
+        targetPerPeriod,
+        includePreviousPeriod,
+        goodQualityOnly,
+        showShare,
+        showLogs,
+        showBadQuality,
+        dayStartHour,
+      });
+    }, 200);
+    return () => window.clearTimeout(timer);
+  }, [
+    selectedTagIds,
+    preset,
+    startDate,
+    endDate,
+    calculationMode,
+    costPerUnit,
+    targetPerPeriod,
+    includePreviousPeriod,
+    goodQualityOnly,
+    showShare,
+    showLogs,
+    showBadQuality,
+    dayStartHour,
+  ]);
 
   const rangeDays = useMemo(() => {
     try {

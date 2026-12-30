@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { DataTable } from "@/common/components/data-table/data-table";
 import { INITIAL_REPORT_FILTER } from "./report-filter-constant";
 import { useGetBatches } from "../hooks/use-report";
@@ -12,26 +12,47 @@ import batchListColumns from "./batch-list-columns";
 import { useDebounce } from "@/features/audit/hook/use-debaounce-audit";
 import { Eye } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { clearReportFilterState, loadReportFilterState, saveReportFilterState } from "./common/report-storage.utils";
 
 const PAGE_SIZE = 16;
+
 export default function ReportView() {
   const router = useRouter();
+  const [hydrated, setHydrated] = useState(false);
   const [filter, setFilter] = useState<ReportFilterRequest>(INITIAL_REPORT_FILTER);
+  const [page, setPage] = useState(0);
   const debouncedFilter = useDebounce(filter, 500);
   const [selectedBatchId, setSelectedBatchId] = useState<number | null>(null);
-  const [page, setPage] = useState(0);
+
+  // Restore saved filters & page from localStorage once on mount
+  useEffect(() => {
+    const saved = loadReportFilterState(INITIAL_REPORT_FILTER);
+    setFilter(saved.filter);
+    setPage(saved.page);
+    setHydrated(true);
+  }, []);
+
+  // Persist filters & page with a short debounce to avoid writing on every keystroke
+  useEffect(() => {
+    if (!hydrated) return;
+    const timer = window.setTimeout(() => saveReportFilterState(filter, page), 200);
+    return () => window.clearTimeout(timer);
+  }, [hydrated, filter, page]);
+
   const handleFilterChange = (nextFilter: ReportFilterRequest) => {
     setPage(0);
     setFilter(nextFilter);
   };
+
   const resetFilter = () => {
     setFilter(INITIAL_REPORT_FILTER);
     setPage(0);
+    clearReportFilterState();
   };
 
-  const { data: batches, isLoading, isError } = useGetBatches({ ...debouncedFilter, page: page, size: PAGE_SIZE });
+  const { data: batches, isLoading, isError } = useGetBatches({ ...debouncedFilter, page, size: PAGE_SIZE }, hydrated);
 
-  if (isLoading) {
+  if (!hydrated || isLoading) {
     return <ReportSkeleton />;
   }
   if (isError) {
@@ -40,6 +61,7 @@ export default function ReportView() {
   if (!batches) {
     return <FeedbackState variant="empty" />;
   }
+
   return (
     <div className="flex flex-col flex-1 gap-2 overflow-hidden h-full min-h-0 w-full">
       <ReportFilter filter={filter} onFilterChange={handleFilterChange} onReset={resetFilter} />

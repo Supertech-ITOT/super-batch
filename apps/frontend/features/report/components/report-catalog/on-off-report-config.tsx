@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { differenceInCalendarDays, format, parseISO, subDays } from "date-fns";
 import { ArrowLeft, Power } from "lucide-react";
@@ -10,6 +10,7 @@ import { Badge } from "@/common/components/ui/badge";
 import { useGetTags } from "@/features/plant/tag/hooks/use-tag";
 import { TagDataType } from "@/features/plant/tag/types/tag.types";
 import { normalizeDateRangeBound } from "../common/report-format.utils";
+import { loadOnOffConfig, saveOnOffConfig } from "../common/report-storage.utils";
 import TagMultiSelect from "./tag-multi-select";
 import OnOffOptionsForm, { type PresetKey } from "./on-off-options-form";
 
@@ -25,17 +26,50 @@ export default function OnOffReportConfig({ onBack, onClose }: Props) {
   const router = useRouter();
   const { data: tags = [], isLoading: tagsLoading } = useGetTags();
   const today = useMemo(() => new Date(), []);
+  const saved = useMemo(() => loadOnOffConfig(), []);
 
-  const [selectedTagIds, setSelectedTagIds] = useState<number[]>([]);
-  const [preset, setPreset] = useState<PresetKey>("7d");
-  const [startDate, setStartDate] = useState(toDateInput(subDays(today, 6)));
-  const [endDate, setEndDate] = useState(toDateInput(today));
-  const [includePreviousPeriod, setIncludePreviousPeriod] = useState(true);
-  const [goodQualityOnly, setGoodQualityOnly] = useState(false);
-  const [showLogs, setShowLogs] = useState(true);
-  const [showBadQuality, setShowBadQuality] = useState(true);
-  const [showSessions, setShowSessions] = useState(true);
-  const [dayStartHour, setDayStartHour] = useState(7);
+  const [selectedTagIds, setSelectedTagIds] = useState<number[]>(() =>
+    Array.isArray(saved?.selectedTagIds) ? saved.selectedTagIds : [],
+  );
+  const [preset, setPreset] = useState<PresetKey>(() => saved?.preset ?? "7d");
+  const [startDate, setStartDate] = useState(() => saved?.startDate ?? toDateInput(subDays(today, 6)));
+  const [endDate, setEndDate] = useState(() => saved?.endDate ?? toDateInput(today));
+  const [includePreviousPeriod, setIncludePreviousPeriod] = useState(() => saved?.includePreviousPeriod ?? true);
+  const [goodQualityOnly, setGoodQualityOnly] = useState(() => saved?.goodQualityOnly ?? false);
+  const [showLogs, setShowLogs] = useState(() => saved?.showLogs ?? true);
+  const [showBadQuality, setShowBadQuality] = useState(() => saved?.showBadQuality ?? true);
+  const [showSessions, setShowSessions] = useState(() => saved?.showSessions ?? true);
+  const [dayStartHour, setDayStartHour] = useState(() => saved?.dayStartHour ?? 7);
+
+  // Debounced persist so toggling/typing stays instant
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      saveOnOffConfig({
+        selectedTagIds,
+        preset,
+        startDate,
+        endDate,
+        includePreviousPeriod,
+        goodQualityOnly,
+        showLogs,
+        showBadQuality,
+        showSessions,
+        dayStartHour,
+      });
+    }, 200);
+    return () => window.clearTimeout(timer);
+  }, [
+    selectedTagIds,
+    preset,
+    startDate,
+    endDate,
+    includePreviousPeriod,
+    goodQualityOnly,
+    showLogs,
+    showBadQuality,
+    showSessions,
+    dayStartHour,
+  ]);
 
   const rangeDays = useMemo(() => {
     try {
