@@ -1,10 +1,11 @@
-
 package com.supertech.superbatch.plant.common.service.Impl;
 
+import java.util.Comparator;
 import java.util.List;
 
 import org.springframework.stereotype.Service;
 
+import com.supertech.superbatch.common.util.NaturalOrderComparator;
 import com.supertech.superbatch.manager.license.annotation.RequiresLicense;
 import com.supertech.superbatch.manager.module.enums.ModuleType;
 import com.supertech.superbatch.manager.permission.annotation.RequiresPermission;
@@ -24,19 +25,21 @@ import lombok.RequiredArgsConstructor;
 @RequiresLicense()
 public class PlantHierarchyServiceImpl implements PlantHierarchyService {
 
+        private static final Comparator<PlantHierarchyResponse> BY_NAME = Comparator.comparing(
+                        PlantHierarchyResponse::name, NaturalOrderComparator.STRING_COMPARATOR);
+
         private final PlantRepository plantRepository;
 
         @Override
         public List<PlantHierarchyResponse> getHierarchy() {
-
                 return plantRepository.findAllHierarchy()
                                 .stream()
                                 .map(this::mapPlant)
+                                .sorted(BY_NAME)
                                 .toList();
         }
 
         private PlantHierarchyResponse mapPlant(Plant plant) {
-
                 return PlantHierarchyResponse.builder()
                                 .id(plant.getId())
                                 .name(plant.getName())
@@ -46,12 +49,12 @@ public class PlantHierarchyServiceImpl implements PlantHierarchyService {
                                                 : plant.getAreas().stream()
                                                                 .filter(area -> !area.isDeleted())
                                                                 .map(this::mapArea)
+                                                                .sorted(BY_NAME)
                                                                 .toList())
                                 .build();
         }
 
         private PlantHierarchyResponse mapArea(Area area) {
-
                 return PlantHierarchyResponse.builder()
                                 .id(area.getId())
                                 .name(area.getName())
@@ -61,12 +64,12 @@ public class PlantHierarchyServiceImpl implements PlantHierarchyService {
                                                 : area.getUnits().stream()
                                                                 .filter(unit -> !unit.isDeleted())
                                                                 .map(this::mapUnit)
+                                                                .sorted(BY_NAME)
                                                                 .toList())
                                 .build();
         }
 
         private PlantHierarchyResponse mapUnit(Unit unit) {
-
                 return PlantHierarchyResponse.builder()
                                 .id(unit.getId())
                                 .name(unit.getName())
@@ -76,12 +79,12 @@ public class PlantHierarchyServiceImpl implements PlantHierarchyService {
                                                 : unit.getEquipments().stream()
                                                                 .filter(equipment -> !equipment.isDeleted())
                                                                 .map(this::mapEquipment)
+                                                                .sorted(BY_NAME)
                                                                 .toList())
                                 .build();
         }
 
         private PlantHierarchyResponse mapEquipment(Equipment equipment) {
-
                 return PlantHierarchyResponse.builder()
                                 .id(equipment.getId())
                                 .name(equipment.getName())
