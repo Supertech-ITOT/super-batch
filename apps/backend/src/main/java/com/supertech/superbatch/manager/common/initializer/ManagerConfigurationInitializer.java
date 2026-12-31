@@ -1,8 +1,16 @@
 package com.supertech.superbatch.manager.common.initializer;
 
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.supertech.superbatch.common.exception.ResourceNotFoundException;
 import com.supertech.superbatch.manager.module.entity.Module;
@@ -28,63 +36,104 @@ public class ManagerConfigurationInitializer implements CommandLineRunner {
     private final PasswordEncoder passwordEncoder;
 
     @Override
+    @Transactional
     public void run(String... args) {
-        seedModule();
-        seedRole();
-        seedPermission();
-        seedUser();
+        Map<Long, Module> modulesById = seedModules();
+        Map<String, Role> rolesByName = seedRoles();
+        seedPermissions(rolesByName, modulesById);
+        seedUser(rolesByName);
     }
 
-    private void seedModule() {
+    private Map<Long, Module> seedModules() {
+        Map<Long, Module> existing = new HashMap<>();
+        for (Module m : moduleRepository.findAll()) {
+            existing.put(m.getId(), m);
+        }
+        List<Module> toSave = new ArrayList<>();
         for (ModuleType type : ModuleType.values()) {
-            if (!moduleRepository.existsById(type.getId())) {
-                Module module = Module.builder()
+            if (!existing.containsKey(type.getId())) {
+                toSave.add(Module.builder()
                         .id(type.getId())
                         .name(type.name())
-                        .build();
-
-                moduleRepository.save(module);
+                        .build());
             }
         }
-    }
-
-    private void createRoleIfNotExists(String name, String description, boolean systemRole) {
-        if (!roleRepository.existsByNameAndDeletedFalse(name)) {
-            roleRepository.save(Role.builder().name(name).description(description).systemRole(systemRole).build());
-        }
-    }
-
-    private void seedRole() {
-        createRoleIfNotExists("System", "Internal system account", true);
-        createRoleIfNotExists("Administrator", "Full administrative access", false);
-    }
-
-    private void seedPermission() {
-        seedPermissionsForRole(DefaultRole.SYSTEM);
-        seedPermissionsForRole(DefaultRole.ADMINISTRATOR);
-    }
-
-    private void seedPermissionsForRole(String roleName) {
-        Role role = roleRepository.findByNameAndDeletedFalse(roleName)
-                .orElseThrow(() -> new ResourceNotFoundException("Role not found: " + roleName));
-        for (ModuleType type : ModuleType.values()) {
-            Module module = moduleRepository.findById(type.getId())
-                    .orElseThrow(() -> new ResourceNotFoundException("Module not found."));
-            if (!permissionRepository.existsByRoleIdAndModuleId(role.getId(), module.getId())) {
-                Permission permission = Permission.builder()
-                        .role(role)
-                        .module(module)
-                        .access(true)
-                        .build();
-                permissionRepository.save(permission);
+        if (!toSave.isEmpty()) {
+            for (Module saved : moduleRepository.saveAll(toSave)) {
+                existing.put(saved.getId(), saved);
             }
         }
+        return existing;
     }
 
-    private void seedUser() {
+    private Map<String, Role> seedRoles() {
+        Map<String, Role> existing = new HashMap<>();
+        for (Role r : roleRepository.findAll()) {
+            if (!r.isDeleted()) {
+                existing.put(r.getName(), r);
+            }
+        }
+        List<Role> toSave = new ArrayList<>();
+        if (!existing.containsKey(DefaultRole.SYSTEM)) {
+            toSave.add(Role.builder()
+                    .name(DefaultRole.SYSTEM)
+                    .description("Internal system account")
+                    .systemRole(true)
+                    .build());
+        }
+        if (!existing.containsKey(DefaultRole.ADMINISTRATOR)) {
+            toSave.add(Role.builder()
+                    .name(DefaultRole.ADMINISTRATOR)
+                    .description("Full administrative access")
+                    .systemRole(false)
+                    .build());
+        }
+        if (!toSave.isEmpty()) {
+            for (Role saved : roleRepository.saveAll(toSave)) {
+                existing.put(saved.getName(), saved);
+            }
+        }
+        return existing;
+    }
+
+    private void seedPermissions(Map<String, Role> rolesByName, Map<Long, Module> modulesById) {
+        List<Permission> existingPerms = permissionRepository.findAll();
+        Set<String> existingPairs = new HashSet<>(existingPerms.size());
+        for (Permission p : existingPerms) {
+            existingPairs.add(p.getRole().getId() + ":" + p.getModule().getId());
+        }
+
+        List<Permission> toSave = new ArrayList<>();
+        for (String roleName : List.of(DefaultRole.SYSTEM, DefaultRole.ADMINISTRATOR)) {
+            Role role = rolesByName.get(roleName);
+            if (role == null) {
+                throw new ResourceNotFoundException("Role not found: " + roleName);
+            }
+            for (ModuleType type : ModuleType.values()) {
+                Module module = modulesById.get(type.getId());
+                if (module == null) {
+                    throw new ResourceNotFoundException("Module not found.");
+                }
+                if (existingPairs.add(role.getId() + ":" + module.getId())) {
+                    toSave.add(Permission.builder()
+                            .role(role)
+                            .module(module)
+                            .access(true)
+                            .build());
+                }
+            }
+        }
+        if (!toSave.isEmpty()) {
+            permissionRepository.saveAll(toSave);
+        }
+    }
+
+    private void seedUser(Map<String, Role> rolesByName) {
         if (!userRepository.existsByNameAndDeletedFalse("Super Admin")) {
-            Role role = roleRepository.findByNameAndDeletedFalse("System")
-                    .orElseThrow(() -> new ResourceNotFoundException("Role not found."));
+            Role role = rolesByName.get(DefaultRole.SYSTEM);
+            if (role == null) {
+                throw new ResourceNotFoundException("Role not found.");
+            }
             User user = User.builder()
                     .name("Super Admin")
                     .email("itotsoftware@supertech.co.in")
@@ -97,5 +146,4 @@ public class ManagerConfigurationInitializer implements CommandLineRunner {
             userRepository.save(user);
         }
     }
-
 }
